@@ -3,8 +3,10 @@
  * - Drifting cloudy sky & glowing bokeh sparkles
  * - Rolling green parks/gardens with blossoming trees & flowers
  * - Colorful animated steam train passing through the park
- * - Vibrant bouncy outlined numbers + Uzbek word cards
+ * - Cute modular 3-second animated animals inside 3x3 safe zones
+ * - Vibrant bouncy outlined numbers + word cards
  */
+import { drawFeaturedAnimals } from "./animals.js";
 
 const NUM_COLORS = [
   { fill: "#ff3b3b", stroke: "#8c0000" }, // 0
@@ -436,6 +438,7 @@ export function renderCountingFrame(ctx, t, timeline) {
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
   renderScenicBackdrop(ctx, t);
+  drawFeaturedAnimals(ctx, t);
 
   if (!timeline || !timeline.items) return;
 
