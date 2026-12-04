@@ -62,7 +62,7 @@ function attachCountingMiddleware(middlewares) {
     const voice = (url.searchParams.get("voice") || "random").replace(/[^a-zA-Z0-9_]/g, "");
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
 
-    if (Number.isNaN(fromNum) || Number.isNaN(toNum) || Math.abs(toNum - fromNum) > 200) {
+    if (Number.isNaN(fromNum) || Number.isNaN(toNum) || Math.abs(toNum - fromNum) > 1000) {
       res.statusCode = 400;
       res.end("Invalid range");
       return;

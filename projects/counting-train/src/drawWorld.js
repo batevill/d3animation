@@ -503,11 +503,13 @@ export function renderCountingFrame(ctx, t, timeline) {
         }
       }
 
-      drawOutlinedNumber(ctx, numStr, W / 2, centerY + floatY, heroSize, colObj.fill, colObj.stroke, bounce);
+      const heroScale = pop >= 1 ? 1 + 0.045 * Math.sin((localT - 0.28) * Math.PI * 2.2) : bounce;
+      drawOutlinedNumber(ctx, numStr, W / 2, centerY + floatY, heroSize, colObj.fill, colObj.stroke, heroScale);
+      const pillY = centerY + heroSize * 0.56;
       drawPill(
         ctx,
         W / 2,
-        centerY + heroSize * 0.56,
+        pillY,
         active.word.toUpperCase(),
         "#0f172a",
         "#ffd43b",
@@ -515,6 +517,37 @@ export function renderCountingFrame(ctx, t, timeline) {
         Math.round(34 * sc),
         W * 0.7
       );
+
+      // Visual counting beads (1..10) so 3-5 year olds connect the digit with object count
+      if (active.num >= 1 && active.num <= 10) {
+        const count = active.num;
+        const beadR = (count > 6 ? 15 : 18) * sc;
+        const beadStep = (count > 6 ? 44 : 52) * sc;
+        const beadsY = pillY + 68 * sc;
+        for (let i = 0; i < count; i++) {
+          const beadPop = clamp01((localT - i * 0.05) / 0.20);
+          if (beadPop <= 0) continue;
+          const bScale = easeOutBack(beadPop);
+          const bx = W / 2 + (i - (count - 1) / 2) * beadStep;
+          const by = beadsY + Math.sin(t * 4 + i * 0.7) * (3 * sc);
+          const bCol = NUM_COLORS[(i + 1) % NUM_COLORS.length];
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.scale(bScale, bScale);
+          ctx.fillStyle = bCol.fill;
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = Math.max(3, beadR * 0.22);
+          ctx.beginPath();
+          ctx.arc(0, 0, beadR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.beginPath();
+          ctx.arc(-beadR * 0.3, -beadR * 0.3, beadR * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
     }
   }
 }

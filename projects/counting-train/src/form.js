@@ -48,13 +48,13 @@ if (langSelect) {
 form.addEventListener("submit", (e) => {
   const a = parseInt(fromInput.value, 10);
   const b = parseInt(toInput.value, 10);
-  if (Number.isNaN(a) || Number.isNaN(b) || Math.abs(b - a) > 200) {
+  if (Number.isNaN(a) || Number.isNaN(b) || Math.abs(b - a) > 1000) {
     e.preventDefault();
     const isEn = langSelect && langSelect.value === "en";
     alert(
       isEn
-        ? "Please enter valid numbers with a range of at most 200."
-        : "Iltimos, oraliq 200 tadan oshmaydigan to‘g‘ri sonlarni kiriting."
+        ? "Please enter valid numbers with a range of at most 1000."
+        : "Iltimos, oraliq 1000 tadan oshmaydigan to‘g‘ri sonlarni kiriting."
     );
   }
 });

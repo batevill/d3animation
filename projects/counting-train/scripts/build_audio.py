@@ -5,6 +5,7 @@ Fast Dynamic Uzbek Counting Audio & Timeline Builder.
 - Randomly switches voices every 2, 3, or 4 numbers so long sequences stay lively.
 """
 import argparse
+import concurrent.futures
 import json
 import math
 import os
@@ -125,16 +126,22 @@ def main():
     parser.add_argument("--to", dest="end_num", type=int, default=5)
     parser.add_argument("--voice", default="random")
     parser.add_argument("--lang", choices=["uz", "en"], default="uz")
+    parser.add_argument("--speed", type=float, default=0.84, help="Playback tempo for numbers (0.5..1.5)")
+    parser.add_argument("--gap", type=float, default=0.55, help="Minimum pause duration in seconds between numbers")
+    parser.add_argument("--min-beat", dest="min_beat", type=float, default=1.40, help="Minimum total duration (speech + pause) per number so young kids can repeat")
     args = parser.parse_args()
 
+    num_speed = max(0.5, min(1.5, args.speed))
+    num_gap = max(0.1, args.gap)
+    min_beat = max(0.4, args.min_beat)
     lang = args.lang
     voice_pool = EN_VOICES if lang == "en" else UZ_VOICES
     num_to_word = number_to_english if lang == "en" else number_to_uzbek
 
     start_num = args.start_num
     end_num = args.end_num
-    if abs(end_num - start_num) > 200:
-        raise ValueError("Range too large (max 201 numbers).")
+    if abs(end_num - start_num) > 1000:
+        raise ValueError("Range too large (max 1001 numbers).")
 
     step = 1 if end_num >= start_num else -1
     numbers = list(range(start_num, end_num + step, step))
@@ -161,7 +168,7 @@ def main():
         intro_display = f"Hozir sizlar bilan {start_num} dan {end_num} gacha sonlarni oʻrganamiz!"
         outro_text = "Barakalla!"
 
-    entries.append({"kind": "intro", "num": None, "text": intro_spoken, "display": intro_display, "voice": intro_voice, "gap": 0.28})
+    entries.append({"kind": "intro", "num": None, "text": intro_spoken, "display": intro_display, "voice": intro_voice, "gap": 0.55})
 
     current_voice = intro_voice
     block_left = 0
@@ -169,46 +176,60 @@ def main():
         if block_left <= 0:
             block_left = random.choice([2, 3, 4])
             current_voice = pick_other_voice(voice_pool, current_voice, args.voice)
-        entries.append({"kind": "number", "num": n, "text": f"{num_to_word(n)}!", "voice": current_voice, "gap": 0.30})
+        entries.append({"kind": "number", "num": n, "text": f"{num_to_word(n)}!", "voice": current_voice, "gap": num_gap})
         block_left -= 1
 
     outro_voice = pick_other_voice(voice_pool, current_voice, args.voice)
-    entries.append({"kind": "outro", "num": None, "text": outro_text, "voice": outro_voice, "gap": 0.45})
+    entries.append({"kind": "outro", "num": None, "text": outro_text, "voice": outro_voice, "gap": 0.55})
 
     # Resolve each entry from voices/<id>/<n>.mp3 or phrases/ or synthesize on demand
     jobs = []
     conversions = []
+    bank_conversions = []
+    speed_tag = int(round(num_speed * 100))
     for idx, ent in enumerate(entries):
         v = ent["voice"]
-        safe_tag = f"{lang}_{v['id']}_{ent['kind']}_{start_num}_{end_num}_{ent['num']}".replace("-", "m")
+        item_speed = num_speed if ent["kind"] == "number" else 1.0
+        item_tag = speed_tag if ent["kind"] == "number" else 100
+        safe_tag = f"{lang}_{v['id']}_s{item_tag}_{ent['kind']}_{start_num}_{end_num}_{ent['num']}".replace("-", "m")
         wav_path = os.path.join(tmp_dir, f"{safe_tag}.wav")
         ent["wav_path"] = wav_path
+
+        tempo_args = ["-af", f"atempo={item_speed:.2f}"] if abs(item_speed - 1.0) > 1e-3 else []
 
         if ent["kind"] == "number":
             src_mp3 = os.path.join(voices_dir, v["id"], f"{ent['num']}.mp3")
             if os.path.exists(src_mp3) and os.path.getsize(src_mp3) > 400:
                 if not os.path.exists(wav_path):
-                    subprocess.run(["ffmpeg", "-y", "-i", src_mp3, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"], check=True)
+                    bank_conversions.append((src_mp3, tempo_args, wav_path))
                 continue
         elif ent["kind"] == "outro":
             src_mp3 = os.path.join(phrases_dir, v["id"], "outro.mp3")
             if os.path.exists(src_mp3) and os.path.getsize(src_mp3) > 400:
                 if not os.path.exists(wav_path):
-                    subprocess.run(["ffmpeg", "-y", "-i", src_mp3, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"], check=True)
+                    bank_conversions.append((src_mp3, [], wav_path))
                 continue
 
-        # Dynamic fallback (e.g. intro sentence or numbers outside 0..99)
+        # Dynamic fallback (e.g. intro sentence or unbaked numbers)
         if not (os.path.exists(wav_path) and os.path.getsize(wav_path) > 500):
             mp3_path = os.path.join(tmp_dir, f"{safe_tag}.tmp.mp3")
             jobs.append((mp3_path, v["voice"], v["pitch"], v["rate"], ent["text"]))
-            conversions.append((mp3_path, wav_path))
+            conversions.append((mp3_path, wav_path, item_speed))
+
+    if bank_conversions:
+        def _conv_bank(item):
+            src_mp3, t_args, wav_path = item
+            subprocess.run(["ffmpeg", "-y", "-i", src_mp3, *t_args, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"], check=True)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            list(ex.map(_conv_bank, bank_conversions))
 
     if jobs:
         edge_py = find_edge_python()
         subprocess.run([edge_py, "-c", SYNTH_WORKER, json.dumps(jobs)], check=True)
-        for mp3_path, wav_path in conversions:
+        for mp3_path, wav_path, item_speed in conversions:
+            af_chain = f"{TRIM_FILTER},atempo={item_speed:.2f}" if abs(item_speed - 1.0) > 1e-3 else TRIM_FILTER
             subprocess.run(
-                ["ffmpeg", "-y", "-i", mp3_path, "-af", TRIM_FILTER, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"],
+                ["ffmpeg", "-y", "-i", mp3_path, "-af", af_chain, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"],
                 check=True,
             )
             if os.path.exists(mp3_path):
@@ -237,8 +258,9 @@ def main():
             "end": item_end,
         })
 
-        all_pcm.extend(b"\x00\x00" * int(ent["gap"] * sr))
-        cursor += dur + ent["gap"]
+        actual_gap = max(num_gap, min_beat - dur) if ent["kind"] == "number" else ent["gap"]
+        all_pcm.extend(b"\x00\x00" * int(actual_gap * sr))
+        cursor += dur + actual_gap
 
     speech_wav = os.path.join(tmp_dir, "speech_only.wav")
     with wave.open(speech_wav, "wb") as wf:

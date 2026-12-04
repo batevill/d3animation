@@ -91,6 +91,12 @@ async function startDirectFolderPlayer() {
   const toParam = params.get("to");
   const voiceParam = params.get("voice") || "random";
   const lang = params.get("lang") === "en" ? "en" : "uz";
+  const speedParam = parseFloat(params.get("speed") || "0.84");
+  const gapParam = parseFloat(params.get("gap") || "0.55");
+  const minBeatParam = parseFloat(params.get("minBeat") || "1.40");
+  const numSpeed = Number.isFinite(speedParam) ? Math.max(0.5, Math.min(1.5, speedParam)) : 0.84;
+  const numGapMs = Number.isFinite(gapParam) ? Math.max(100, gapParam * 1000) : 550;
+  const minBeatMs = Number.isFinite(minBeatParam) ? Math.max(400, minBeatParam * 1000) : 1400;
 
   const fromNum = fromParam !== null ? parseInt(fromParam, 10) : 0;
   const toNum = toParam !== null ? parseInt(toParam, 10) : 5;
@@ -202,12 +208,16 @@ async function startDirectFolderPlayer() {
     if (!isPlaying) return;
 
     const audio = new Audio(url);
+    audio.preservesPitch = true;
+    audio.playbackRate = item.kind === "number" ? numSpeed : 1.0;
     currentAudio = audio;
     audio.onended = () => {
       if (!isPlaying) return;
+      const playedMs = Number.isFinite(audio.duration) ? (audio.duration / (audio.playbackRate || 1)) * 1000 : 400;
+      const waitMs = item.kind === "number" ? Math.max(item.gapMs, minBeatMs - playedMs) : item.gapMs;
       pauseTimer = setTimeout(() => {
         playStep(idx + 1).catch(console.error);
-      }, item.gapMs);
+      }, waitMs);
     };
     await audio.play();
   }
@@ -242,7 +252,7 @@ async function startDirectFolderPlayer() {
         word: introData.text,
         voice: { id: introData.voiceId, label: introData.voiceLabel },
         url: introData.audioUrl,
-        gapMs: 250,
+        gapMs: 550,
       },
     ];
 
@@ -262,7 +272,7 @@ async function startDirectFolderPlayer() {
         word: numberToWord(n, lang),
         voice: curVoice,
         url: directUrl,
-        gapMs: 240,
+        gapMs: numGapMs,
       });
       blockLeft--;
     }
