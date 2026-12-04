@@ -5,11 +5,13 @@ import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
+const rootDir = path.resolve(projectDir, "..", "..");
 
-// Parse CLI args: supports `node render.mjs 0 5` or `--from 0 --to 5 --voice random`
+// Parse CLI args: supports `node render.mjs 0 5 [en|uz]` or `--from 0 --to 5 --lang en --voice random`
 const argv = process.argv.slice(2);
 let fromNum = "0";
 let toNum = "5";
+let lang = "uz";
 let voice = "random";
 
 const positional = [];
@@ -18,6 +20,8 @@ for (let i = 0; i < argv.length; i++) {
     fromNum = argv[++i];
   } else if (argv[i] === "--to" && argv[i + 1] !== undefined) {
     toNum = argv[++i];
+  } else if (argv[i] === "--lang" && argv[i + 1] !== undefined) {
+    lang = argv[++i] === "en" ? "en" : "uz";
   } else if (argv[i] === "--voice" && argv[i + 1] !== undefined) {
     voice = argv[++i];
   } else if (!argv[i].startsWith("--")) {
@@ -29,19 +33,30 @@ if (positional.length >= 2) {
   toNum = positional[1];
 }
 if (positional.length >= 3) {
-  voice = positional[2];
+  if (positional[2] === "uz" || positional[2] === "en") {
+    lang = positional[2];
+  } else {
+    voice = positional[2];
+  }
+}
+if (positional.length >= 4) {
+  if (positional[3] === "uz" || positional[3] === "en") {
+    lang = positional[3];
+  } else {
+    voice = positional[3];
+  }
 }
 
-console.log(`Generating Uzbek counting Short: ${fromNum} -> ${toNum} (voice=${voice})`);
+console.log(`Generating ${lang.toUpperCase()} counting Short: ${fromNum} -> ${toNum} (voice=${voice})`);
 const audioScript = path.join(__dirname, "build_audio.py");
-const audioRes = spawnSync("python3", [audioScript, "--from", String(fromNum), "--to", String(toNum), "--voice", voice], {
+const audioRes = spawnSync("python3", [audioScript, "--from", String(fromNum), "--to", String(toNum), "--lang", lang, "--voice", voice], {
   stdio: "inherit",
 });
 if (audioRes.status !== 0) {
   process.exit(audioRes.status ?? 1);
 }
 
-const outVideoPath = path.join(projectDir, "out", `count_${fromNum}_${toNum}.mp4`);
+const outVideoPath = path.join(rootDir, "videos", lang, `count_${fromNum}_${toNum}.mp4`);
 const outAudioPath = path.join(projectDir, "out", "audio.wav");
 
 await exportShortsVideo({

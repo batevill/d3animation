@@ -43,6 +43,33 @@ function numberToUzbek(n) {
   return String(n);
 }
 
+const EN_0_19 = [
+  "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen",
+];
+const EN_TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+function numberToEnglish(n) {
+  if (n < 0) return "minus " + numberToEnglish(-n);
+  if (n < 20) return EN_0_19[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    return o === 0 ? EN_TENS[t] : `${EN_TENS[t]}-${EN_0_19[o].toLowerCase()}`;
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    const prefix = `${EN_0_19[h]} hundred`;
+    return rem === 0 ? prefix : `${prefix} ${numberToEnglish(rem)}`;
+  }
+  return String(n);
+}
+
+function numberToWord(n, lang) {
+  return lang === "en" ? numberToEnglish(n) : numberToUzbek(n);
+}
+
 function pickRandomVoice(voices, avoidId) {
   const pool = voices.filter((v) => v.id !== avoidId);
   return pool[Math.floor(Math.random() * pool.length)] || voices[0];
@@ -63,6 +90,7 @@ async function startDirectFolderPlayer() {
   const fromParam = params.get("from");
   const toParam = params.get("to");
   const voiceParam = params.get("voice") || "random";
+  const lang = params.get("lang") === "en" ? "en" : "uz";
 
   const fromNum = fromParam !== null ? parseInt(fromParam, 10) : 0;
   const toNum = toParam !== null ? parseInt(toParam, 10) : 5;
@@ -72,6 +100,13 @@ async function startDirectFolderPlayer() {
   const overlayTitle = document.getElementById("overlay-title");
   const manualPlayBtn = document.getElementById("manual-play-btn");
   const replayBtn = document.getElementById("replay-btn");
+  const backBtn = document.querySelector(".top-bar a.btn");
+
+  if (lang === "en") {
+    if (backBtn) backBtn.textContent = "← Back";
+    replayBtn.textContent = "Replay";
+    manualPlayBtn.textContent = "▶ Play";
+  }
 
   const step = toNum >= fromNum ? 1 : -1;
   const numbers = [];
@@ -106,6 +141,7 @@ async function startDirectFolderPlayer() {
       });
     }
     return {
+      lang,
       from: fromNum,
       to: toNum,
       numbers,
@@ -143,7 +179,7 @@ async function startDirectFolderPlayer() {
 
   async function resolveClipUrl(item) {
     if (item.url) return item.url;
-    const r = await fetch(`/api/counting-word?num=${encodeURIComponent(item.num)}&voice=${encodeURIComponent(item.voice.id)}`);
+    const r = await fetch(`/api/counting-word?num=${encodeURIComponent(item.num)}&voice=${encodeURIComponent(item.voice.id)}&lang=${lang}`);
     const j = await r.json();
     item.url = j.audioUrl;
     return item.url;
@@ -160,7 +196,7 @@ async function startDirectFolderPlayer() {
     item.appearedAt = bgClock;
     stepStartClock = bgClock;
 
-    voiceBadge.textContent = `Ovoz: ${item.voice.label}`;
+    voiceBadge.textContent = `${lang === "en" ? "Voice" : "Ovoz"}: ${item.voice.label}`;
 
     const url = await resolveClipUrl(item);
     if (!isPlaying) return;
@@ -190,9 +226,9 @@ async function startDirectFolderPlayer() {
   }
 
   try {
-    overlayTitle.textContent = "Tayyorlanmoqda...";
+    overlayTitle.textContent = lang === "en" ? "Preparing audio..." : "Tayyorlanmoqda...";
     const introResp = await fetch(
-      `/api/counting-intro?from=${encodeURIComponent(fromNum)}&to=${encodeURIComponent(toNum)}&voice=${encodeURIComponent(voiceParam)}`
+      `/api/counting-intro?from=${encodeURIComponent(fromNum)}&to=${encodeURIComponent(toNum)}&voice=${encodeURIComponent(voiceParam)}&lang=${lang}`
     );
     if (!introResp.ok) throw new Error(await introResp.text());
     const introData = await introResp.json();
@@ -218,11 +254,11 @@ async function startDirectFolderPlayer() {
         blockLeft = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 numbers per voice!
         curVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
       }
-      const directUrl = n >= 0 && n <= 99 ? `/counting-media/voices/${curVoice.id}/${n}.mp3` : null;
+      const directUrl = n >= 0 && n <= 99 ? `/counting-media/voices/${lang}/${curVoice.id}/${n}.mp3` : null;
       list.push({
         kind: "number",
         num: n,
-        word: numberToUzbek(n),
+        word: numberToWord(n, lang),
         voice: curVoice,
         url: directUrl,
         gapMs: 240,
@@ -234,7 +270,7 @@ async function startDirectFolderPlayer() {
     list.push({
       kind: "outro",
       num: null,
-      word: "Barakalla!",
+      word: lang === "en" ? "Great job!" : "Barakalla!",
       voice: outroVoice,
       url: `/counting-media/phrases/${outroVoice.id}/outro.mp3`,
       gapMs: 0,
@@ -253,10 +289,10 @@ async function startDirectFolderPlayer() {
       await startSequence();
     } catch {
       stopCurrent();
-      overlayTitle.textContent = `${fromNum} dan ${toNum} gacha tayyor!`;
+      overlayTitle.textContent = lang === "en" ? `Ready: ${fromNum} to ${toNum}!` : `${fromNum} dan ${toNum} gacha tayyor!`;
       manualPlayBtn.classList.remove("hidden");
     }
   } catch (err) {
-    overlayTitle.textContent = `Xatolik: ${err.message}`;
+    overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
   }
 }

@@ -95,10 +95,23 @@
         color: #0f172a;
         outline: none;
       }
-      input[type="number"]:focus {
+      input[type="number"]:focus,
+      select:focus {
         border-color: #228be6;
         background: #ffffff;
         box-shadow: 0 0 0 4px rgba(34, 139, 230, 0.16);
+      }
+      select {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 16px;
+        font-weight: 800;
+        border-radius: 14px;
+        border: 2px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        outline: none;
+        cursor: pointer;
       }
       .submit-btn {
         width: 100%;
@@ -128,23 +141,30 @@
 
     <div class="center-wrap">
       <div class="card">
-        <span class="badge">O‘ZBEKCHA • HAR 2–4 SONDA RANDOM OVOZ</span>
-        <h1>Sonlarni o‘rganamiz!</h1>
-        <p class="sub">Boshlang‘ich va oxirgi sonni kiriting (masalan 0 dan 99 gacha) — har 2–4 sonda ovoz almashib, poyezd fonida birga sanaymiz.</p>
+        <span class="badge" id="form-badge">O‘ZBEKCHA / ENGLISH • HAR 2–4 SONDA RANDOM OVOZ</span>
+        <h1 id="form-title">Sonlarni o‘rganamiz!</h1>
+        <p class="sub" id="form-sub">Boshlang‘ich va oxirgi sonni kiriting (masalan 0 dan 99 gacha) — har 2–4 sonda ovoz almashib, poyezd fonida birga sanaymiz.</p>
 
         <form id="range-form" action="./player.html" method="GET">
           <div class="inputs-grid">
             <label>
-              1-son (Dan)
+              <span id="from-label">1-son (Dan)</span>
               <input id="from-input" name="from" type="number" value="0" required />
             </label>
             <label>
-              2-son (Gacha)
+              <span id="to-label">2-son (Gacha)</span>
               <input id="to-input" name="to" type="number" value="5" required />
             </label>
           </div>
+          <label style="text-align: left;">
+            <span id="lang-label">Til (Language)</span>
+            <select id="lang-select" name="lang">
+              <option value="uz" selected>O‘zbekcha (uz)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </label>
           <input type="hidden" name="voice" value="random" />
-          <button type="submit" class="submit-btn">Boshlash →</button>
+          <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
         </form>
 
         <div class="note">Masalan: 0 dan 5 gacha yoki 10 dan 20 gacha</div>

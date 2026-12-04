@@ -4,6 +4,7 @@ dist/
 .vite/
 
 # Generated videos, temp caches & large WAV outputs
+videos/
 projects/*/out/
 **/tts_tmp/
 **/live_cache/
@@ -14,8 +15,9 @@ projects/*/out/
 vois/uz/
 vois/en/
 
-# Generated preview MP3s (regenerable via build_audio.py)
+# Generated preview MP3s & timelines (regenerable via build_audio.py)
 projects/*/assets/*.mp3
+projects/*/assets/timeline.json
 projects/*/assets/timeline-*.json
 projects/*/phrases/
 

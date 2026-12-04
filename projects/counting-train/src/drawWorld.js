@@ -473,10 +473,15 @@ export function renderCountingFrame(ctx, t, timeline) {
     const floatY = Math.sin(t * 4) * 8;
 
     if (active.kind === "intro") {
-      const msg = `Hozir sizlar bilan ${timeline.from} dan ${timeline.to} gacha sonlarni oʻrganamiz!`;
+      const msg =
+        active.word ||
+        (timeline.lang === "en"
+          ? `Let's learn numbers from ${timeline.from} to ${timeline.to}!`
+          : `Hozir sizlar bilan ${timeline.from} dan ${timeline.to} gacha sonlarni oʻrganamiz!`);
       drawPill(ctx, W / 2, centerY + floatY, msg, "#0f172a", "#ffd43b", "#ffffff", Math.round(36 * sc), W * 0.86);
     } else if (active.kind === "outro") {
-      drawPill(ctx, W / 2, centerY + floatY, "BARAKALLA! 🎉", "#40c057", "#ffffff", "#ffffff", Math.round(48 * sc), W * 0.8);
+      const outroMsg = timeline.lang === "en" ? "GREAT JOB! 🎉" : "BARAKALLA! 🎉";
+      drawPill(ctx, W / 2, centerY + floatY, outroMsg, "#40c057", "#ffffff", "#ffffff", Math.round(48 * sc), W * 0.8);
     } else if (active.num !== null) {
       const colObj = NUM_COLORS[Math.abs(active.num) % NUM_COLORS.length];
       const numStr = String(active.num);

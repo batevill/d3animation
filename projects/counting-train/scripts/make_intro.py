@@ -12,7 +12,14 @@ import sys
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(ROOT_DIR, "vois"))
-from generate_vois import TRIM_FILTER, UZ_VOICES, find_edge_python, number_to_uzbek
+from generate_vois import (
+    EN_VOICES,
+    TRIM_FILTER,
+    UZ_VOICES,
+    find_edge_python,
+    number_to_english,
+    number_to_uzbek,
+)
 
 SYNTH_ONE = r'''
 import asyncio, sys, edge_tts
@@ -54,22 +61,30 @@ def main():
     parser.add_argument("--to", dest="end_num", type=int, default=5)
     parser.add_argument("--num", type=int, default=0)
     parser.add_argument("--voice", default="random")
+    parser.add_argument("--lang", choices=["uz", "en"], default="uz")
     args = parser.parse_args()
 
-    vp = random.choice(UZ_VOICES) if args.voice == "random" else next((v for v in UZ_VOICES if v["id"] == args.voice), random.choice(UZ_VOICES))
+    lang = args.lang
+    voice_pool = EN_VOICES if lang == "en" else UZ_VOICES
+    num_to_word = number_to_english if lang == "en" else number_to_uzbek
+    vp = random.choice(voice_pool) if args.voice == "random" else next((v for v in voice_pool if v["id"] == args.voice), random.choice(voice_pool))
 
     project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = os.path.join(project_dir, "out", "live_cache")
     os.makedirs(cache_dir, exist_ok=True)
 
     if args.mode == "intro":
-        spoken_text = f"Hozir sizlar bilan {number_to_uzbek(args.start_num)} dan {number_to_uzbek(args.end_num)} gacha sonlarni oʻrganamiz!"
-        display_text = f"Hozir sizlar bilan {args.start_num} dan {args.end_num} gacha sonlarni oʻrganamiz!"
-        fname = f"intro_v2_{vp['id']}_{args.start_num}_{args.end_num}.mp3".replace("-", "m")
+        if lang == "en":
+            spoken_text = f"Now let's learn numbers from {num_to_word(args.start_num)} to {num_to_word(args.end_num)}!"
+            display_text = f"Let's learn numbers from {args.start_num} to {args.end_num}!"
+        else:
+            spoken_text = f"Hozir sizlar bilan {num_to_word(args.start_num)} dan {num_to_word(args.end_num)} gacha sonlarni oʻrganamiz!"
+            display_text = f"Hozir sizlar bilan {args.start_num} dan {args.end_num} gacha sonlarni oʻrganamiz!"
+        fname = f"{lang}_intro_v2_{vp['id']}_{args.start_num}_{args.end_num}.mp3".replace("-", "m")
     else:
-        spoken_text = f"{number_to_uzbek(args.num)}!"
-        display_text = spoken_text
-        fname = f"word_{vp['id']}_{args.num}.mp3".replace("-", "m")
+        spoken_text = f"{num_to_word(args.num)}!"
+        display_text = num_to_word(args.num)
+        fname = f"{lang}_word_{vp['id']}_{args.num}.mp3".replace("-", "m")
 
     out_mp3 = os.path.join(cache_dir, fname)
     synth_clip(spoken_text, vp, out_mp3)

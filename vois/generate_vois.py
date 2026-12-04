@@ -63,10 +63,22 @@ def number_to_uzbek(n: int) -> str:
 
 
 def number_to_english(n: int) -> str:
+    if n < 0:
+        return "minus " + number_to_english(-n)
     if n < 20:
         return EN_0_19[n]
-    t, o = divmod(n, 10)
-    return EN_TENS[t] if o == 0 else f"{EN_TENS[t]}-{EN_0_19[o].lower()}"
+    if n < 100:
+        t, o = divmod(n, 10)
+        return EN_TENS[t] if o == 0 else f"{EN_TENS[t]}-{EN_0_19[o].lower()}"
+    if n < 1000:
+        h, rem = divmod(n, 100)
+        p = f"{EN_0_19[h]} hundred"
+        return p if rem == 0 else f"{p} {number_to_english(rem)}"
+    if n < 1_000_000:
+        th, rem = divmod(n, 1000)
+        p = f"{number_to_english(th)} thousand"
+        return p if rem == 0 else f"{p} {number_to_english(rem)}"
+    return str(n)
 
 
 def find_edge_python():
@@ -159,10 +171,12 @@ def main():
             jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], "Barakalla!"))
             conversions.append((tmp_mp3, outro_mp3))
 
-    # 2. 7 English folders (0.mp3..99.mp3)
+    # 2. 7 English folders (0.mp3..99.mp3) + outro phrases
     for vp in EN_VOICES:
         vdir = os.path.join(vois_dir, "en", vp["id"])
+        pdir = os.path.join(phrases_dir, vp["id"])
         os.makedirs(vdir, exist_ok=True)
+        os.makedirs(pdir, exist_ok=True)
         for n in range(100):
             out_mp3 = os.path.join(vdir, f"{n}.mp3")
             if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 400:
@@ -170,6 +184,12 @@ def main():
             tmp_mp3 = os.path.join(vdir, f"{n}.raw.mp3")
             jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], f"{number_to_english(n)}!"))
             conversions.append((tmp_mp3, out_mp3))
+
+        outro_mp3 = os.path.join(pdir, "outro.mp3")
+        if not (os.path.exists(outro_mp3) and os.path.getsize(outro_mp3) > 400):
+            tmp_mp3 = os.path.join(pdir, "outro.raw.mp3")
+            jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], "Great job!"))
+            conversions.append((tmp_mp3, outro_mp3))
 
     if jobs:
         print(f"Generating {len(jobs)} missing MP3 files...")

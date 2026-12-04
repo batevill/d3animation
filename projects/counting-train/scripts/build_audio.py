@@ -17,9 +17,11 @@ import wave
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(ROOT_DIR, "vois"))
 from generate_vois import (
+    EN_VOICES,
     TRIM_FILTER,
-    UZ_VOICES as VOICE_POOL,
+    UZ_VOICES,
     find_edge_python,
+    number_to_english,
     number_to_uzbek,
 )
 
@@ -108,12 +110,12 @@ def mix_pops_fast(speech_wav, number_items):
         wf.writeframes(arr.tobytes())
 
 
-def pick_other_voice(current_voice, forced_id="random"):
+def pick_other_voice(voice_pool, current_voice, forced_id="random"):
     if forced_id != "random":
-        match = next((v for v in VOICE_POOL if v["id"] == forced_id), None)
+        match = next((v for v in voice_pool if v["id"] == forced_id), None)
         if match:
             return match
-    choices = [v for v in VOICE_POOL if not current_voice or v["id"] != current_voice["id"]]
+    choices = [v for v in voice_pool if not current_voice or v["id"] != current_voice["id"]]
     return random.choice(choices)
 
 
@@ -122,7 +124,12 @@ def main():
     parser.add_argument("--from", dest="start_num", type=int, default=0)
     parser.add_argument("--to", dest="end_num", type=int, default=5)
     parser.add_argument("--voice", default="random")
+    parser.add_argument("--lang", choices=["uz", "en"], default="uz")
     args = parser.parse_args()
+
+    lang = args.lang
+    voice_pool = EN_VOICES if lang == "en" else UZ_VOICES
+    num_to_word = number_to_english if lang == "en" else number_to_uzbek
 
     start_num = args.start_num
     end_num = args.end_num
@@ -133,7 +140,7 @@ def main():
     numbers = list(range(start_num, end_num + step, step))
 
     project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    voices_dir = os.path.join(ROOT_DIR, "vois", "uz")
+    voices_dir = os.path.join(ROOT_DIR, "vois", lang)
     phrases_dir = os.path.join(project_dir, "phrases")
     tmp_dir = os.path.join(project_dir, "out", "tts_tmp")
     assets_dir = os.path.join(project_dir, "assets")
@@ -144,9 +151,16 @@ def main():
 
     # Assign voices: random switch every 2, 3, or 4 numbers!
     entries = []
-    intro_voice = pick_other_voice(None, args.voice)
-    intro_spoken = f"Hozir sizlar bilan {number_to_uzbek(start_num)} dan {number_to_uzbek(end_num)} gacha sonlarni oʻrganamiz!"
-    intro_display = f"Hozir sizlar bilan {start_num} dan {end_num} gacha sonlarni oʻrganamiz!"
+    intro_voice = pick_other_voice(voice_pool, None, args.voice)
+    if lang == "en":
+        intro_spoken = f"Now let's learn numbers from {num_to_word(start_num)} to {num_to_word(end_num)}!"
+        intro_display = f"Let's learn numbers from {start_num} to {end_num}!"
+        outro_text = "Great job!"
+    else:
+        intro_spoken = f"Hozir sizlar bilan {num_to_word(start_num)} dan {num_to_word(end_num)} gacha sonlarni oʻrganamiz!"
+        intro_display = f"Hozir sizlar bilan {start_num} dan {end_num} gacha sonlarni oʻrganamiz!"
+        outro_text = "Barakalla!"
+
     entries.append({"kind": "intro", "num": None, "text": intro_spoken, "display": intro_display, "voice": intro_voice, "gap": 0.28})
 
     current_voice = intro_voice
@@ -154,19 +168,19 @@ def main():
     for n in numbers:
         if block_left <= 0:
             block_left = random.choice([2, 3, 4])
-            current_voice = pick_other_voice(current_voice, args.voice)
-        entries.append({"kind": "number", "num": n, "text": f"{number_to_uzbek(n)}!", "voice": current_voice, "gap": 0.30})
+            current_voice = pick_other_voice(voice_pool, current_voice, args.voice)
+        entries.append({"kind": "number", "num": n, "text": f"{num_to_word(n)}!", "voice": current_voice, "gap": 0.30})
         block_left -= 1
 
-    outro_voice = pick_other_voice(current_voice, args.voice)
-    entries.append({"kind": "outro", "num": None, "text": "Barakalla!", "voice": outro_voice, "gap": 0.45})
+    outro_voice = pick_other_voice(voice_pool, current_voice, args.voice)
+    entries.append({"kind": "outro", "num": None, "text": outro_text, "voice": outro_voice, "gap": 0.45})
 
     # Resolve each entry from voices/<id>/<n>.mp3 or phrases/ or synthesize on demand
     jobs = []
     conversions = []
     for idx, ent in enumerate(entries):
         v = ent["voice"]
-        safe_tag = f"{v['id']}_{ent['kind']}_{start_num}_{end_num}_{ent['num']}".replace("-", "m")
+        safe_tag = f"{lang}_{v['id']}_{ent['kind']}_{start_num}_{end_num}_{ent['num']}".replace("-", "m")
         wav_path = os.path.join(tmp_dir, f"{safe_tag}.wav")
         ent["wav_path"] = wav_path
 
@@ -216,7 +230,7 @@ def main():
         timeline_items.append({
             "kind": ent["kind"],
             "num": ent["num"],
-            "word": number_to_uzbek(ent["num"]) if ent["num"] is not None else ent.get("display", ent["text"]),
+            "word": num_to_word(ent["num"]) if ent["num"] is not None else ent.get("display", ent["text"]),
             "voiceId": ent["voice"]["id"],
             "voiceLabel": ent["voice"]["label"],
             "start": item_start,
@@ -254,12 +268,14 @@ def main():
     )
 
     voices_used = list(dict.fromkeys(x["voiceLabel"] for x in timeline_items))
+    random_label = "Random (switching)" if lang == "en" else "Tasodifiy (almashuvchi)"
     timeline = {
+        "lang": lang,
         "from": start_num,
         "to": end_num,
         "numbers": numbers,
         "voiceId": intro_voice["id"],
-        "voiceLabel": "Tasodifiy (almashuvchi)" if args.voice == "random" else intro_voice["label"],
+        "voiceLabel": random_label if args.voice == "random" else intro_voice["label"],
         "voicesUsed": voices_used,
         "duration": round(cursor, 3),
         "items": timeline_items,
@@ -268,7 +284,7 @@ def main():
     with open(timeline_path, "w") as f:
         json.dump(timeline, f, indent=2, ensure_ascii=False)
 
-    print(f"Range {start_num}..{end_num} | Voices: {len(voices_used)} | Duration: {timeline['duration']}s")
+    print(f"Lang: {lang} | Range {start_num}..{end_num} | Voices: {len(voices_used)} | Duration: {timeline['duration']}s")
 
 
 if __name__ == "__main__":

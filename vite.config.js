@@ -15,13 +15,29 @@ const UZ_VOICE_POOL = [
   { id: "09_sardor_shodon_tez", label: "Sardor (Chaqqon, tez)" },
 ];
 
+const EN_VOICE_POOL = [
+  { id: "01_teen_girl_ana_us_warm", label: "Ana (US Teen Girl)" },
+  { id: "02_teen_girl_maisie_uk_sweet", label: "Maisie (UK Teen Girl)" },
+  { id: "03_teen_girl_ava_us_cheerful", label: "Ava (US Cheerful)" },
+  { id: "04_teen_girl_emma_us_clear", label: "Emma (US Clear)" },
+  { id: "05_teen_boy_brian_us_chill", label: "Brian (US Teen Boy)" },
+  { id: "06_teen_boy_andrew_us_friendly", label: "Andrew (US Friendly)" },
+  { id: "07_teen_boy_ryan_uk_energetic", label: "Ryan (UK Teen Boy)" },
+];
+
 function attachCountingMiddleware(middlewares) {
-  // Serve /counting-media/voices/<vid>/<n>.mp3 from vois/uz/, and phrases/ & out/ from counting-train
+  // Serve /counting-media/voices/<lang>/<vid>/<n>.mp3 from vois/<lang>/, and phrases/ & out/ from counting-train
   middlewares.use("/counting-media", (req, res) => {
     const cleanRel = decodeURIComponent((req.url || "").split("?")[0]).replace(/^\/+/, "");
     let target;
     let allowedRoot;
-    if (cleanRel.startsWith("voices/")) {
+    if (cleanRel.startsWith("voices/en/")) {
+      allowedRoot = path.resolve("vois/en");
+      target = path.resolve(allowedRoot, cleanRel.slice("voices/en/".length));
+    } else if (cleanRel.startsWith("voices/uz/")) {
+      allowedRoot = path.resolve("vois/uz");
+      target = path.resolve(allowedRoot, cleanRel.slice("voices/uz/".length));
+    } else if (cleanRel.startsWith("voices/")) {
       allowedRoot = path.resolve("vois/uz");
       target = path.resolve(allowedRoot, cleanRel.slice("voices/".length));
     } else {
@@ -38,12 +54,13 @@ function attachCountingMiddleware(middlewares) {
     fs.createReadStream(target).pipe(res);
   });
 
-  // Fast endpoint returning 9 UZ voices + 1 synthesized intro MP3
+  // Fast endpoint returning UZ or EN voices + 1 synthesized intro MP3
   middlewares.use("/api/counting-intro", (req, res) => {
     const url = new URL(req.url || "", "http://localhost");
     const fromNum = parseInt(url.searchParams.get("from") ?? "0", 10);
     const toNum = parseInt(url.searchParams.get("to") ?? "5", 10);
     const voice = (url.searchParams.get("voice") || "random").replace(/[^a-zA-Z0-9_]/g, "");
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
 
     if (Number.isNaN(fromNum) || Number.isNaN(toNum) || Math.abs(toNum - fromNum) > 200) {
       res.statusCode = 400;
@@ -52,7 +69,7 @@ function attachCountingMiddleware(middlewares) {
     }
 
     const scriptPath = path.resolve("projects/counting-train/scripts/make_intro.py");
-    const proc = spawn("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--voice", voice]);
+    const proc = spawn("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--voice", voice, "--lang", lang]);
     let stdout = "";
     let stderr = "";
     proc.stdout.on("data", (d) => (stdout += d.toString()));
@@ -65,7 +82,7 @@ function attachCountingMiddleware(middlewares) {
       }
       const meta = JSON.parse(stdout.trim());
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ ...meta, voices: UZ_VOICE_POOL }));
+      res.end(JSON.stringify({ ...meta, lang, voices: lang === "en" ? EN_VOICE_POOL : UZ_VOICE_POOL }));
     });
   });
 
@@ -74,8 +91,9 @@ function attachCountingMiddleware(middlewares) {
     const url = new URL(req.url || "", "http://localhost");
     const num = parseInt(url.searchParams.get("num") ?? "0", 10);
     const voice = (url.searchParams.get("voice") || "random").replace(/[^a-zA-Z0-9_]/g, "");
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
     const scriptPath = path.resolve("projects/counting-train/scripts/make_intro.py");
-    const proc = spawn("python3", [scriptPath, "--mode", "word", "--num", String(num), "--voice", voice]);
+    const proc = spawn("python3", [scriptPath, "--mode", "word", "--num", String(num), "--voice", voice, "--lang", lang]);
     let stdout = "";
     let stderr = "";
     proc.stdout.on("data", (d) => (stdout += d.toString()));
