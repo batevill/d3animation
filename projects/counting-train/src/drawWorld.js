@@ -146,14 +146,16 @@ function drawTrain(ctx, frontX, trackY, scale, t) {
     { body: "#228be6", roof: "#ffd43b" },
     { body: "#40c057", roof: "#ff922b" },
     { body: "#be4bdb", roof: "#38bdf8" },
+    { body: "#ff922b", roof: "#f06595" },
+    { body: "#f06595", roof: "#ffd43b" },
   ];
 
   carColors.forEach((col, idx) => {
-    const cx = -245 - idx * 215;
+    const cx = -328 - idx * 215;
     const cy = -18 + Math.sin(t * 16 + idx + 1) * 1.8;
 
     ctx.fillStyle = "#334155";
-    ctx.fillRect(cx + 88, cy - 28, 30, 10);
+    ctx.fillRect(cx + 88, cy - 28, 38, 10);
 
     ctx.fillStyle = col.body;
     ctx.strokeStyle = "#0f172a";
@@ -406,7 +408,7 @@ export function renderScenicBackdrop(ctx, t) {
 
   // Train gliding left-to-right across the park
   const trainScale = sc * 0.88;
-  const trainCycle = W + 950 * trainScale;
+  const trainCycle = W + 1450 * trainScale;
   const trainFrontX = ((t * 195) % trainCycle) - 60;
   drawTrain(ctx, trainFrontX, trackY, trainScale, t);
 
