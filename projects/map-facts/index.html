@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>5 Wild Facts About Uzbekistan — Shorts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #070b14;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        background: #0f172a;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      body:not(.export-mode) #stage {
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+      }
+      body.export-mode #hud {
+        display: none;
+      }
+      #hud {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        background: rgba(15, 23, 42, 0.92);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        z-index: 30;
+      }
+      #hud button {
+        background: #0ea5e9;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #scene-canvas {
+        display: block;
+        width: 1080px;
+        height: 1920px;
+      }
+      /* Top Original Editorial HUD */
+      .top-hud {
+        position: absolute;
+        top: 64px;
+        left: 56px;
+        right: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .top-bar {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .fact-pill {
+        background: rgba(15, 23, 42, 0.85);
+        border: 2px solid rgba(56, 189, 248, 0.45);
+        color: #38bdf8;
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        padding: 10px 26px;
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      }
+      .dots-wrap {
+        display: flex;
+        gap: 12px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        padding: 10px 20px;
+        border-radius: 999px;
+      }
+      .dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #334155;
+      }
+      .dot.active {
+        background: #fbbf24;
+        box-shadow: 0 0 14px #fbbf24;
+      }
+      .dot.done {
+        background: #10b981;
+      }
+      .question-banner {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: #0f172a;
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        padding: 14px 40px;
+        border-radius: 18px;
+        border: 4px solid #ffffff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        text-align: center;
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      .question-banner.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      /* Punchy 2-3 word captions in Shorts safe zone */
+      .caption-box {
+        position: absolute;
+        left: 70px;
+        right: 70px;
+        bottom: 240px;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 6;
+      }
+      .caption-words {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px 26px;
+        font-size: 62px;
+        font-weight: 900;
+        line-height: 1.15;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+        text-align: center;
+        text-shadow:
+          -4px -4px 0 #090d16,
+           4px -4px 0 #090d16,
+          -4px  4px 0 #090d16,
+           4px  4px 0 #090d16,
+           0px  8px 20px rgba(0, 0, 0, 0.85);
+      }
+      .cw {
+        color: #f8fafc;
+        display: inline-block;
+        padding: 0 3px;
+      }
+      .cw.active {
+        color: #fbbf24;
+        transform: scale(1.08);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <button id="toggle-play">Play with Audio</button>
+      <button id="restart">Restart</button>
+      <span id="time-label">0.00s</span>
+    </div>
+
+    <div id="stage">
+      <canvas id="scene-canvas" width="1080" height="1920"></canvas>
+
+      <div class="top-hud">
+        <div class="top-bar">
+          <div class="fact-pill" id="fact-pill">5 WILD FACTS</div>
+          <div class="dots-wrap" id="dots-wrap">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+        <div class="question-banner" id="question-banner"></div>
+      </div>
+
+      <div class="caption-box">
+        <div class="caption-words" id="caption-words"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,262 @@
+import { renderCountingFrame, renderScenicBackdrop } from "./drawWorld.js";
+import fallbackTimeline from "../assets/timeline.json";
+
+const params = new URLSearchParams(window.location.search);
+const isExport = params.get("export") === "1";
+
+if (isExport) {
+  document.body.classList.add("export-mode");
+}
+
+const canvas = document.getElementById("world-canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  if (isExport) {
+    canvas.width = 1080;
+    canvas.height = 1920;
+  } else {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+}
+resize();
+window.addEventListener("resize", resize);
+
+const ONES = ["nol", "bir", "ikki", "uch", "toʻrt", "besh", "olti", "yetti", "sakkiz", "toʻqqiz"];
+const TENS = ["", "oʻn", "yigirma", "oʻttiz", "qirq", "ellik", "oltmish", "yetmish", "sakson", "toʻqson"];
+
+function numberToUzbek(n) {
+  if (n < 0) return "minus " + numberToUzbek(-n);
+  if (n < 10) return ONES[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    return o === 0 ? TENS[t] : `${TENS[t]} ${ONES[o]}`;
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    const prefix = h === 1 ? "yuz" : `${ONES[h]} yuz`;
+    return rem === 0 ? prefix : `${prefix} ${numberToUzbek(rem)}`;
+  }
+  return String(n);
+}
+
+function pickRandomVoice(voices, avoidId) {
+  const pool = voices.filter((v) => v.id !== avoidId);
+  return pool[Math.floor(Math.random() * pool.length)] || voices[0];
+}
+
+// Export mode compatibility
+window.__DURATION = fallbackTimeline.duration;
+window.__renderAt = (t) => renderCountingFrame(ctx, t, fallbackTimeline);
+
+if (isExport) {
+  renderCountingFrame(ctx, 0, fallbackTimeline);
+  window.__READY = true;
+} else {
+  startDirectFolderPlayer();
+}
+
+async function startDirectFolderPlayer() {
+  const fromParam = params.get("from");
+  const toParam = params.get("to");
+  const voiceParam = params.get("voice") || "random";
+
+  const fromNum = fromParam !== null ? parseInt(fromParam, 10) : 0;
+  const toNum = toParam !== null ? parseInt(toParam, 10) : 5;
+
+  const voiceBadge = document.getElementById("voice-badge");
+  const overlay = document.getElementById("status-overlay");
+  const overlayTitle = document.getElementById("overlay-title");
+  const manualPlayBtn = document.getElementById("manual-play-btn");
+  const replayBtn = document.getElementById("replay-btn");
+
+  const step = toNum >= fromNum ? 1 : -1;
+  const numbers = [];
+  for (let n = fromNum; step > 0 ? n <= toNum : n >= toNum; n += step) {
+    numbers.push(n);
+  }
+
+  let playlist = [];
+  let currentIndex = -1;
+  let stepStartClock = 0;
+  let bgClock = 0;
+  let lastNow = performance.now();
+  let isPlaying = false;
+  let currentAudio = null;
+  let pauseTimer = null;
+
+  const bgMusic = new Audio("/counting-media/phrases/marimba_loop.mp3");
+  bgMusic.loop = true;
+  bgMusic.volume = 0.28;
+
+  // Build virtual timeline snapshot for renderCountingFrame
+  function buildLiveSnapshot() {
+    const items = [];
+    for (let i = 0; i <= currentIndex && i < playlist.length; i++) {
+      const p = playlist[i];
+      items.push({
+        kind: p.kind,
+        num: p.num,
+        word: p.word,
+        start: p.appearedAt ?? 0,
+        end: i === currentIndex ? bgClock + 10 : (p.appearedAt ?? 0) - 0.001,
+      });
+    }
+    return {
+      from: fromNum,
+      to: toNum,
+      numbers,
+      items,
+    };
+  }
+
+  function frameLoop(now) {
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    bgClock += dt;
+
+    if (currentIndex >= 0 && playlist.length > 0) {
+      renderCountingFrame(ctx, bgClock, buildLiveSnapshot());
+    } else {
+      renderScenicBackdrop(ctx, bgClock);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+
+  function stopCurrent() {
+    isPlaying = false;
+    if (pauseTimer) {
+      clearTimeout(pauseTimer);
+      pauseTimer = null;
+    }
+    if (currentAudio) {
+      currentAudio.onended = null;
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    bgMusic.pause();
+  }
+
+  async function resolveClipUrl(item) {
+    if (item.url) return item.url;
+    const r = await fetch(`/api/counting-word?num=${encodeURIComponent(item.num)}&voice=${encodeURIComponent(item.voice.id)}`);
+    const j = await r.json();
+    item.url = j.audioUrl;
+    return item.url;
+  }
+
+  async function playStep(idx) {
+    if (!isPlaying || idx >= playlist.length) {
+      isPlaying = false;
+      bgMusic.pause();
+      return;
+    }
+    currentIndex = idx;
+    const item = playlist[idx];
+    item.appearedAt = bgClock;
+    stepStartClock = bgClock;
+
+    voiceBadge.textContent = `Ovoz: ${item.voice.label}`;
+
+    const url = await resolveClipUrl(item);
+    if (!isPlaying) return;
+
+    const audio = new Audio(url);
+    currentAudio = audio;
+    audio.onended = () => {
+      if (!isPlaying) return;
+      pauseTimer = setTimeout(() => {
+        playStep(idx + 1).catch(console.error);
+      }, item.gapMs);
+    };
+    await audio.play();
+  }
+
+  async function startSequence() {
+    stopCurrent();
+    isPlaying = true;
+    bgMusic.currentTime = 0;
+    try {
+      await bgMusic.play();
+    } catch {
+      // Ignore if music fails before user interaction
+    }
+    await playStep(0);
+    overlay.classList.add("hidden");
+  }
+
+  try {
+    overlayTitle.textContent = "Tayyorlanmoqda...";
+    const introResp = await fetch(
+      `/api/counting-intro?from=${encodeURIComponent(fromNum)}&to=${encodeURIComponent(toNum)}&voice=${encodeURIComponent(voiceParam)}`
+    );
+    if (!introResp.ok) throw new Error(await introResp.text());
+    const introData = await introResp.json();
+    const voices = introData.voices;
+
+    // Build playlist: Intro + numbers (switching random voice folder every 2, 3, or 4 numbers!) + Outro
+    const list = [
+      {
+        kind: "intro",
+        num: null,
+        word: introData.text,
+        voice: { id: introData.voiceId, label: introData.voiceLabel },
+        url: introData.audioUrl,
+        gapMs: 250,
+      },
+    ];
+
+    let curVoice = { id: introData.voiceId, label: introData.voiceLabel };
+    let blockLeft = 0;
+
+    for (const n of numbers) {
+      if (blockLeft <= 0) {
+        blockLeft = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 numbers per voice!
+        curVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
+      }
+      const directUrl = n >= 0 && n <= 99 ? `/counting-media/voices/${curVoice.id}/${n}.mp3` : null;
+      list.push({
+        kind: "number",
+        num: n,
+        word: numberToUzbek(n),
+        voice: curVoice,
+        url: directUrl,
+        gapMs: 240,
+      });
+      blockLeft--;
+    }
+
+    const outroVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
+    list.push({
+      kind: "outro",
+      num: null,
+      word: "Barakalla!",
+      voice: outroVoice,
+      url: `/counting-media/phrases/${outroVoice.id}/outro.mp3`,
+      gapMs: 0,
+    });
+
+    playlist = list;
+
+    replayBtn.addEventListener("click", () => {
+      startSequence().catch(console.error);
+    });
+    manualPlayBtn.addEventListener("click", () => {
+      startSequence().catch(console.error);
+    });
+
+    try {
+      await startSequence();
+    } catch {
+      stopCurrent();
+      overlayTitle.textContent = `${fromNum} dan ${toNum} gacha tayyor!`;
+      manualPlayBtn.classList.remove("hidden");
+    }
+  } catch (err) {
+    overlayTitle.textContent = `Xatolik: ${err.message}`;
+  }
+}

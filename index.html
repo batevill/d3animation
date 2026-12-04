@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shorts Animation Studio — Projects</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: #0b1120;
+        color: #f8fafc;
+        font-family: "Inter", system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+      }
+      .wrap { max-width: 860px; width: 100%; }
+      h1 { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+      p { color: #94a3b8; margin-bottom: 28px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+      }
+      a.card {
+        display: block;
+        text-decoration: none;
+        background: #1e293b;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        padding: 22px;
+        color: inherit;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      a.card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+        background: rgba(56,189,248,0.16);
+        color: #38bdf8;
+      }
+      h2 { font-size: 20px; margin-bottom: 8px; }
+      .desc { font-size: 14px; color: #cbd5e1; line-height: 1.45; }
+      code {
+        display: block;
+        margin-top: 14px;
+        font-size: 12px;
+        color: #fbbf24;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Shorts Animation Studio</h1>
+      <p>Select a video direction to preview live in the browser:</p>
+      <div class="grid">
+        <a class="card" href="/projects/map-facts/index.html">
+          <span class="tag">GEOGRAPHY &amp; FACTS</span>
+          <h2>Map Facts (2D)</h2>
+          <div class="desc">Real Natural Earth globe &amp; country borders, animated charts, Atlas mascot, and synced English TTS.</div>
+          <code>npm run render:map-facts</code>
+        </a>
+        <a class="card" href="/projects/road-rules/index.html">
+          <span class="tag">AUTO &amp; TRAFFIC</span>
+          <h2>Road Rules (2D Top-Down)</h2>
+          <div class="desc">Top-down driving simulation with progress checklist, two-voice dialogue, and karaoke subtitles.</div>
+          <code>npm run render:road-rules</code>
+        </a>
+        <a class="card" href="/projects/counting-train/index.html">
+          <span class="tag">KIDS &amp; NUMBERS (UZ)</span>
+          <h2>Counting Train (Dynamic Range)</h2>
+          <div class="desc">Enter any Start &amp; End number (e.g. 0 to 5) with random Uzbek voices, cloudy skies &amp; park train.</div>
+          <code>npm run render:counting -- 0 5</code>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>
+

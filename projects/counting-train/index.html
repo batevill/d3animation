@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Sonlarni O‘rganamiz — Bosh sahifa</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      #bg-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .center-wrap {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        border: 4px solid #ffffff;
+        border-radius: 28px;
+        padding: 34px 30px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+        text-align: center;
+      }
+      .badge {
+        display: inline-block;
+        background: #ffd43b;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 900;
+        padding: 6px 16px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+        letter-spacing: 0.04em;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 8px;
+      }
+      .sub {
+        font-size: 15px;
+        color: #475569;
+        margin-bottom: 26px;
+        line-height: 1.45;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .inputs-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        text-align: left;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #334155;
+      }
+      input[type="number"] {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 24px;
+        font-weight: 900;
+        text-align: center;
+        border-radius: 16px;
+        border: 2px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        outline: none;
+      }
+      input[type="number"]:focus {
+        border-color: #228be6;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(34, 139, 230, 0.16);
+      }
+      .submit-btn {
+        width: 100%;
+        padding: 16px 24px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #228be6, #10b981);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+        transition: transform 0.12s ease;
+      }
+      .submit-btn:hover { transform: translateY(-2px); }
+      .submit-btn:active { transform: translateY(1px); }
+      .note {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="center-wrap">
+      <div class="card">
+        <span class="badge">O‘ZBEKCHA • HAR 2–4 SONDA RANDOM OVOZ</span>
+        <h1>Sonlarni o‘rganamiz!</h1>
+        <p class="sub">Boshlang‘ich va oxirgi sonni kiriting (masalan 0 dan 99 gacha) — har 2–4 sonda ovoz almashib, poyezd fonida birga sanaymiz.</p>
+
+        <form id="range-form" action="./player.html" method="GET">
+          <div class="inputs-grid">
+            <label>
+              1-son (Dan)
+              <input id="from-input" name="from" type="number" value="0" required />
+            </label>
+            <label>
+              2-son (Gacha)
+              <input id="to-input" name="to" type="number" value="5" required />
+            </label>
+          </div>
+          <input type="hidden" name="voice" value="random" />
+          <button type="submit" class="submit-btn">Boshlash →</button>
+        </form>
+
+        <div class="note">Masalan: 0 dan 5 gacha yoki 10 dan 20 gacha</div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/form.js"></script>
+  </body>
+</html>

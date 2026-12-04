@@ -1,0 +1,24 @@
+{
+  "name": "d3animation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-project Shorts animation studio (Map Facts, Road Rules, Stickman 3D)",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "audio:map-facts": "python3 projects/map-facts/scripts/build_audio.py",
+    "render:map-facts": "python3 projects/map-facts/scripts/build_audio.py && node projects/map-facts/scripts/render.mjs",
+    "audio:road-rules": "python3 projects/road-rules/scripts/build_audio.py",
+    "render:road-rules": "python3 projects/road-rules/scripts/build_audio.py && node projects/road-rules/scripts/render.mjs",
+    "render:counting": "node projects/counting-train/scripts/render.mjs"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.1",
+    "playwright-core": "^1.59.1",
+    "three": "^0.184.0",
+    "topojson-client": "^3.1.0",
+    "vite": "^8.0.0",
+    "world-atlas": "^2.0.2"
+  }
+}

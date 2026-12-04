@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>5 Places Where Overtaking Is Forbidden — 2D Shorts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #0d0f14;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        background: #f4f6f9;
+        color: #161922;
+        overflow: hidden;
+        transform-origin: center center;
+        display: flex;
+        flex-direction: column;
+      }
+      body:not(.export-mode) #stage {
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+      }
+      body.export-mode #hud {
+        display: none;
+      }
+      #hud {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        background: rgba(15, 18, 28, 0.9);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        z-index: 30;
+      }
+      #hud button {
+        background: #3a86ff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      /* Header Area */
+      .header {
+        padding: 68px 48px 26px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: #f4f6f9;
+        z-index: 4;
+      }
+      .title-top {
+        font-size: 46px;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        color: #181c24;
+        margin-bottom: 14px;
+      }
+      .title-badge {
+        background: #ffd84d;
+        color: #181c24;
+        font-size: 46px;
+        font-weight: 900;
+        padding: 12px 38px;
+        border-radius: 20px;
+        box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+        margin-bottom: 34px;
+      }
+      .progress-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        align-items: start;
+        margin-bottom: 22px;
+      }
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .step-circle {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        background: #232730;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 46px;
+        font-weight: 900;
+        border: 5px solid #ffffff;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+        transition: none;
+      }
+      .step-circle.active {
+        background: #ffd84d;
+        color: #181c24;
+        transform: scale(1.08);
+        box-shadow: 0 0 0 6px rgba(255, 216, 77, 0.35), 0 8px 18px rgba(0, 0, 0, 0.16);
+      }
+      .step-circle.done {
+        background: #e03131;
+        color: #ffffff;
+      }
+      .step-check {
+        display: none;
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #20c997;
+        font-size: 20px;
+        font-weight: 900;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      }
+      .step-circle.done .step-check {
+        display: flex;
+      }
+      .step-label {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        color: #495057;
+        text-align: center;
+      }
+      .step-item.is-active .step-label {
+        color: #181c24;
+      }
+      .timer-pill {
+        background: #232730;
+        color: #ffffff;
+        font-size: 26px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        padding: 8px 24px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      }
+      .timer-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff4d4d;
+      }
+      /* Road Canvas Viewport */
+      .sim-wrap {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        overflow: hidden;
+        border-top: 3px solid #dee2e6;
+        border-bottom: 3px solid #dee2e6;
+      }
+      #sim-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      /* Bottom Dialogue Card */
+      .footer {
+        padding: 26px 48px 54px;
+        background: #f4f6f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        z-index: 4;
+      }
+      .caption-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+      .avatar-ring {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background: #ffffff;
+        padding: 7px;
+        border: 6px solid #20c997;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        flex-shrink: 0;
+        z-index: 2;
+        overflow: hidden;
+      }
+      .avatar-ring.alex {
+        border-color: #fab005;
+      }
+      .avatar-ring svg {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: block;
+      }
+      .caption-card {
+        flex: 1;
+        margin-left: -34px;
+        padding: 26px 32px 26px 56px;
+        background: #232730;
+        color: #a9b1bd;
+        border-radius: 26px;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.32;
+        min-height: 146px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      }
+      .caption-text .w {
+        transition: none;
+      }
+      .caption-text .w.spoken {
+        color: #ffffff;
+      }
+      .caption-text .w.current {
+        color: #40d99f;
+      }
+      .brand-tag {
+        font-size: 22px;
+        font-weight: 700;
+        color: #868e96;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <button id="toggle-play">Play with Audio</button>
+      <button id="restart">Restart</button>
+      <span id="time-label">0.00s</span>
+    </div>
+
+    <div id="stage">
+      <header class="header">
+        <div class="title-top">OVERTAKING</div>
+        <div class="title-badge">BANNED IN 5 PLACES</div>
+        <div class="progress-row" id="progress-row"></div>
+        <div class="timer-pill">
+          <span class="timer-dot" id="timer-dot"></span>
+          <span id="timer-text">0:00</span>
+        </div>
+      </header>
+
+      <main class="sim-wrap">
+        <canvas id="sim-canvas" width="1080" height="1010"></canvas>
+      </main>
+
+      <footer class="footer">
+        <div class="caption-row">
+          <div class="avatar-ring" id="avatar-ring"></div>
+          <div class="caption-card">
+            <div class="caption-text" id="caption-text"></div>
+          </div>
+        </div>
+        <div class="brand-tag">Road Rules Visualized • Drive Safe</div>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+

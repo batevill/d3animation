@@ -1,0 +1,95 @@
+{
+  "from": 0,
+  "to": 5,
+  "numbers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "voiceId": "09_sardor_shodon_tez",
+  "voiceLabel": "Tasodifiy (almashuvchi)",
+  "voicesUsed": [
+    "Sardor (Chaqqon, tez)",
+    "Sardor (Tabiiy)",
+    "Madina (Quvnoq, chaqqon)",
+    "Sardor (Oʻsmir, shodon)"
+  ],
+  "duration": 7.81,
+  "items": [
+    {
+      "kind": "intro",
+      "num": null,
+      "word": "Hozir sizlar bilan 0 dan 5 gacha sonlarni oʻrganamiz!",
+      "voiceId": "09_sardor_shodon_tez",
+      "voiceLabel": "Sardor (Chaqqon, tez)",
+      "start": 0.25,
+      "end": 3.0723
+    },
+    {
+      "kind": "number",
+      "num": 0,
+      "word": "nol",
+      "voiceId": "06_sardor_tabiiy",
+      "voiceLabel": "Sardor (Tabiiy)",
+      "start": 3.3523,
+      "end": 3.6117
+    },
+    {
+      "kind": "number",
+      "num": 1,
+      "word": "bir",
+      "voiceId": "06_sardor_tabiiy",
+      "voiceLabel": "Sardor (Tabiiy)",
+      "start": 3.9117,
+      "end": 4.1465
+    },
+    {
+      "kind": "number",
+      "num": 2,
+      "word": "ikki",
+      "voiceId": "05_madina_quvnoq_tez",
+      "voiceLabel": "Madina (Quvnoq, chaqqon)",
+      "start": 4.4465,
+      "end": 4.7915
+    },
+    {
+      "kind": "number",
+      "num": 3,
+      "word": "uch",
+      "voiceId": "05_madina_quvnoq_tez",
+      "voiceLabel": "Madina (Quvnoq, chaqqon)",
+      "start": 5.0915,
+      "end": 5.3244
+    },
+    {
+      "kind": "number",
+      "num": 4,
+      "word": "toʻrt",
+      "voiceId": "05_madina_quvnoq_tez",
+      "voiceLabel": "Madina (Quvnoq, chaqqon)",
+      "start": 5.6244,
+      "end": 5.9069
+    },
+    {
+      "kind": "number",
+      "num": 5,
+      "word": "besh",
+      "voiceId": "09_sardor_shodon_tez",
+      "voiceLabel": "Sardor (Chaqqon, tez)",
+      "start": 6.2069,
+      "end": 6.4842
+    },
+    {
+      "kind": "outro",
+      "num": null,
+      "word": "Barakalla!",
+      "voiceId": "08_sardor_osmir",
+      "voiceLabel": "Sardor (Oʻsmir, shodon)",
+      "start": 6.7842,
+      "end": 7.3601
+    }
+  ]
+}

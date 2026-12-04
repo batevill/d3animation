@@ -1,0 +1,37 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.vite/
+
+# Generated videos, temp caches & large WAV outputs
+projects/*/out/
+**/tts_tmp/
+**/live_cache/
+*.mp4
+*.wav
+
+# Generated 0..99 MP3 voice bank (regenerable via: python3 vois/generate_vois.py)
+vois/uz/
+vois/en/
+
+# Generated preview MP3s (regenerable via build_audio.py)
+projects/*/assets/*.mp3
+projects/*/assets/timeline-*.json
+projects/*/phrases/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
