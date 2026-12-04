@@ -1,8 +1,8 @@
-# `vois` — 0 dan 99 gacha alohida raqam ovozlari papkalari
+# `vois` — raqam ovozlari bazasi (`0..99`, `100..199`, ...)
 
-Har bir ovoz uchun alohida papka ochilgan va har bir papkada **100 ta fayl (`0.mp3` dan `99.mp3` gacha)** joylashgan:
+Har bir ovoz uchun alohida papka ochilgan va har bir papkada raqam MP3 fayllari (`0.mp3`, `1.mp3`, ... `199.mp3`) joylashgan:
 
-## O‘zbekcha (`vois/uz/` — 9 ta papka × 100 ta fayl = 900 ta MP3)
+## O‘zbekcha (`vois/uz/` — 9 ta papka)
 - `01_madina_tabiiy/` — Madina (Tabiiy)
 - `02_madina_yosh/` — Madina (Yosh, quvnoq)
 - `03_madina_osmir/` — Madina (O‘smir, shodon)
@@ -13,7 +13,7 @@ Har bir ovoz uchun alohida papka ochilgan va har bir papkada **100 ta fayl (`0.m
 - `08_sardor_osmir/` — Sardor (O‘smir, shodon)
 - `09_sardor_shodon_tez/` — Sardor (Chaqqon, tez)
 
-## Inglizcha (`vois/en/` — 7 ta papka × 100 ta fayl = 700 ta MP3)
+## Inglizcha (`vois/en/` — 7 ta papka)
 - `01_teen_girl_ana_us_warm/` — Ana (US Teen Girl)
 - `02_teen_girl_maisie_uk_sweet/` — Maisie (UK Teen Girl)
 - `03_teen_girl_ava_us_cheerful/` — Ava (US Cheerful)
@@ -24,4 +24,4 @@ Har bir ovoz uchun alohida papka ochilgan va har bir papkada **100 ta fayl (`0.m
 
 *(Eslatma: `edge-tts` tizimida ona tilidagi o‘zbek ovozlari faqat 2 ta — `Madina` va `Sardor`; `uz/` ichidagi 9 ta papka shu ikki ovozning 9 xil ohang va tempdagi variantlaridir, `en/` ichidagi 7 ta papka esa 7 ta mustaqil inglizcha ovozdir.)*
 
-Qayta tekshirish / to‘ldirish uchun: `python3 vois/generate_vois.py`
+Qayta tekshirish / bosqichma-bosqich to‘ldirish uchun: `python3 vois/generate_vois.py --from 100 --to 199`

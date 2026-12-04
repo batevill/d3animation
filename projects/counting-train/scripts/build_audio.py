@@ -184,7 +184,7 @@ def main():
         wav_path = os.path.join(tmp_dir, f"{safe_tag}.wav")
         ent["wav_path"] = wav_path
 
-        if ent["kind"] == "number" and 0 <= ent["num"] <= 99:
+        if ent["kind"] == "number":
             src_mp3 = os.path.join(voices_dir, v["id"], f"{ent['num']}.mp3")
             if os.path.exists(src_mp3) and os.path.getsize(src_mp3) > 400:
                 if not os.path.exists(wav_path):

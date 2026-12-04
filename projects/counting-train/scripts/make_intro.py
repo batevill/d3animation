@@ -82,6 +82,15 @@ def main():
             display_text = f"Hozir sizlar bilan {args.start_num} dan {args.end_num} gacha sonlarni oʻrganamiz!"
         fname = f"{lang}_intro_v2_{vp['id']}_{args.start_num}_{args.end_num}.mp3".replace("-", "m")
     else:
+        bank_mp3 = os.path.join(ROOT_DIR, "vois", lang, vp["id"], f"{args.num}.mp3")
+        if os.path.exists(bank_mp3) and os.path.getsize(bank_mp3) > 400:
+            print(json.dumps({
+                "audioUrl": f"/counting-media/voices/{lang}/{vp['id']}/{args.num}.mp3",
+                "voiceId": vp["id"],
+                "voiceLabel": vp["label"],
+                "text": num_to_word(args.num),
+            }, ensure_ascii=False))
+            return
         spoken_text = f"{num_to_word(args.num)}!"
         display_text = num_to_word(args.num)
         fname = f"{lang}_word_{vp['id']}_{args.num}.mp3".replace("-", "m")

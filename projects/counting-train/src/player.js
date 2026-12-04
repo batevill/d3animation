@@ -248,13 +248,14 @@ async function startDirectFolderPlayer() {
 
     let curVoice = { id: introData.voiceId, label: introData.voiceLabel };
     let blockLeft = 0;
+    const bankedSet = new Set(introData.banked || []);
 
     for (const n of numbers) {
       if (blockLeft <= 0) {
         blockLeft = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 numbers per voice!
         curVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
       }
-      const directUrl = n >= 0 && n <= 99 ? `/counting-media/voices/${lang}/${curVoice.id}/${n}.mp3` : null;
+      const directUrl = bankedSet.has(n) ? `/counting-media/voices/${lang}/${curVoice.id}/${n}.mp3` : null;
       list.push({
         kind: "number",
         num: n,

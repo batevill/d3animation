@@ -81,8 +81,16 @@ function attachCountingMiddleware(middlewares) {
         return;
       }
       const meta = JSON.parse(stdout.trim());
+      const pool = lang === "en" ? EN_VOICE_POOL : UZ_VOICE_POOL;
+      const step = toNum >= fromNum ? 1 : -1;
+      const banked = [];
+      for (let n = fromNum; step > 0 ? n <= toNum : n >= toNum; n += step) {
+        if (pool.every((v) => fs.existsSync(path.resolve("vois", lang, v.id, `${n}.mp3`)))) {
+          banked.push(n);
+        }
+      }
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ ...meta, lang, voices: lang === "en" ? EN_VOICE_POOL : UZ_VOICE_POOL }));
+      res.end(JSON.stringify({ ...meta, lang, banked, voices: pool }));
     });
   });
 
