@@ -8,7 +8,7 @@ const rootDir = path.resolve(projectDir, "..", "..");
 
 await exportShortsVideo({
   entryUrlPath: "projects/map-facts/index.html",
-  outVideoPath: path.join(rootDir, "videos", "en", "uzbekistan_facts.mp4"),
+  outVideoPath: path.join(rootDir, "videos", "facts", "uzbekistan_facts.mp4"),
   outAudioPath: path.join(projectDir, "out", "audio.wav"),
   port: 5181,
   webgl: false,

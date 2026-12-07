@@ -67,7 +67,7 @@ if (audioRes.status !== 0) {
   process.exit(audioRes.status ?? 1);
 }
 
-const outVideoPath = path.join(rootDir, "videos", lang, `count_${fromNum}_${toNum}.mp4`);
+const outVideoPath = path.join(rootDir, "videos", "numbers", lang, `count_${fromNum}_${toNum}.mp4`);
 const outAudioPath = path.join(projectDir, "out", "audio.wav");
 
 await exportShortsVideo({
