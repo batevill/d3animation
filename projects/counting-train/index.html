@@ -25,6 +25,7 @@
         z-index: 10;
         width: 100%;
         height: 100%;
+        overflow-y: auto;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -156,13 +157,41 @@
               <input id="to-input" name="to" type="number" value="5" required />
             </label>
           </div>
-          <label style="text-align: left;">
-            <span id="lang-label">Til (Language)</span>
-            <select id="lang-select" name="lang">
-              <option value="uz" selected>O‘zbekcha (uz)</option>
-              <option value="en">English (en)</option>
-            </select>
-          </label>
+          <div class="inputs-grid">
+            <label style="text-align: left;">
+              <span id="lang-label">Til (Language)</span>
+              <select id="lang-select" name="lang">
+                <option value="uz" selected>O‘zbekcha (uz)</option>
+                <option value="en">English (en)</option>
+              </select>
+            </label>
+            <label style="text-align: left;">
+              <span id="step-label">Qadam (Step)</span>
+              <select id="step-select" name="step">
+                <option value="1" selected>1 tadan (1s)</option>
+                <option value="2">2 tadan (2s)</option>
+                <option value="5">5 tadan (5s)</option>
+                <option value="10">10 tadan (10s)</option>
+              </select>
+            </label>
+          </div>
+          <div class="inputs-grid">
+            <label style="text-align: left;">
+              <span id="animal-sfx-label">Hayvoncha ovozi</span>
+              <select id="animal-sfx-select" name="animalSfx">
+                <option value="1" selected>Yoqilgan</option>
+                <option value="0">O‘chirilgan</option>
+              </select>
+            </label>
+            <label style="text-align: left;">
+              <span id="encourage-label">Rag‘bat iborasi</span>
+              <select id="encourage-select" name="encourageEvery">
+                <option value="25" selected>Har 25 sonda</option>
+                <option value="50">Har 50 sonda</option>
+                <option value="0">O‘chirilgan (0)</option>
+              </select>
+            </label>
+          </div>
           <input type="hidden" name="voice" value="random" />
           <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
         </form>

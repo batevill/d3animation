@@ -34,6 +34,9 @@ EN_VOICES = [
     {"id": "07_teen_boy_ryan_uk_energetic", "label": "Ryan (UK Teen Boy)", "voice": "en-GB-RyanNeural", "pitch": "+24Hz", "rate": "-4%"},
 ]
 
+UZ_ENCOURAGEMENTS = [("enc_0.mp3", "Zoʻr!"), ("enc_1.mp3", "Davom etamiz!")]
+EN_ENCOURAGEMENTS = [("enc_0.mp3", "Awesome!"), ("enc_1.mp3", "Keep going!")]
+
 UZ_ONES = ["nol", "bir", "ikki", "uch", "toʻrt", "besh", "olti", "yetti", "sakkiz", "toʻqqiz"]
 UZ_TENS = ["", "oʻn", "yigirma", "oʻttiz", "qirq", "ellik", "oltmish", "yetmish", "sakson", "toʻqson"]
 
@@ -198,6 +201,13 @@ def main():
                 jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], "Barakalla!"))
                 conversions.append((tmp_mp3, outro_mp3))
 
+            for enc_fname, enc_text in UZ_ENCOURAGEMENTS:
+                enc_mp3 = os.path.join(pdir, enc_fname)
+                if not (os.path.exists(enc_mp3) and os.path.getsize(enc_mp3) > 400):
+                    tmp_mp3 = os.path.join(pdir, f"{enc_fname}.raw.mp3")
+                    jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], enc_text))
+                    conversions.append((tmp_mp3, enc_mp3))
+
     # 2. 7 English folders + outro phrases
     if args.lang in ("en", "both"):
         for vp in EN_VOICES:
@@ -218,6 +228,13 @@ def main():
                 tmp_mp3 = os.path.join(pdir, "outro.raw.mp3")
                 jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], "Great job!"))
                 conversions.append((tmp_mp3, outro_mp3))
+
+            for enc_fname, enc_text in EN_ENCOURAGEMENTS:
+                enc_mp3 = os.path.join(pdir, enc_fname)
+                if not (os.path.exists(enc_mp3) and os.path.getsize(enc_mp3) > 400):
+                    tmp_mp3 = os.path.join(pdir, f"{enc_fname}.raw.mp3")
+                    jobs.append((tmp_mp3, vp["voice"], vp["pitch"], vp["rate"], enc_text))
+                    conversions.append((tmp_mp3, enc_mp3))
 
     if jobs:
         total = len(jobs)

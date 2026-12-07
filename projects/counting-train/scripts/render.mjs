@@ -13,9 +13,12 @@ let fromNum = "0";
 let toNum = "5";
 let lang = "uz";
 let voice = "random";
+let stepSize = "1";
 let speed = "0.84";
 let gap = "0.55";
 let minBeat = "1.40";
+let encourageEvery = "25";
+let noAnimalSfx = false;
 
 const positional = [];
 for (let i = 0; i < argv.length; i++) {
@@ -23,6 +26,8 @@ for (let i = 0; i < argv.length; i++) {
     fromNum = argv[++i];
   } else if (argv[i] === "--to" && argv[i + 1] !== undefined) {
     toNum = argv[++i];
+  } else if (argv[i] === "--step" && argv[i + 1] !== undefined) {
+    stepSize = argv[++i];
   } else if (argv[i] === "--lang" && argv[i + 1] !== undefined) {
     lang = argv[++i] === "en" ? "en" : "uz";
   } else if (argv[i] === "--voice" && argv[i + 1] !== undefined) {
@@ -33,6 +38,10 @@ for (let i = 0; i < argv.length; i++) {
     gap = argv[++i];
   } else if (argv[i] === "--min-beat" && argv[i + 1] !== undefined) {
     minBeat = argv[++i];
+  } else if (argv[i] === "--encourage-every" && argv[i + 1] !== undefined) {
+    encourageEvery = argv[++i];
+  } else if (argv[i] === "--no-animal-sfx") {
+    noAnimalSfx = true;
   } else if (!argv[i].startsWith("--")) {
     positional.push(argv[i]);
   }
@@ -56,18 +65,29 @@ if (positional.length >= 4) {
   }
 }
 
-console.log(`Generating ${lang.toUpperCase()} counting Short: ${fromNum} -> ${toNum} (voice=${voice}, speed=${speed}, gap=${gap}s, minBeat=${minBeat}s)`);
+const stepMag = Math.max(1, Math.abs(parseInt(stepSize, 10) || 1));
+console.log(`Generating ${lang.toUpperCase()} counting video: ${fromNum} -> ${toNum} (step=${stepMag}, voice=${voice}, speed=${speed}, gap=${gap}s, minBeat=${minBeat}s)`);
 const audioScript = path.join(__dirname, "build_audio.py");
-const audioRes = spawnSync(
-  "python3",
-  [audioScript, "--from", String(fromNum), "--to", String(toNum), "--lang", lang, "--voice", voice, "--speed", speed, "--gap", gap, "--min-beat", minBeat],
-  { stdio: "inherit" }
-);
+const audioArgs = [
+  audioScript,
+  "--from", String(fromNum),
+  "--to", String(toNum),
+  "--step", String(stepMag),
+  "--lang", lang,
+  "--voice", voice,
+  "--speed", speed,
+  "--gap", gap,
+  "--min-beat", minBeat,
+  "--encourage-every", encourageEvery,
+];
+if (noAnimalSfx) audioArgs.push("--no-animal-sfx");
+const audioRes = spawnSync("python3", audioArgs, { stdio: "inherit" });
 if (audioRes.status !== 0) {
   process.exit(audioRes.status ?? 1);
 }
 
-const outVideoPath = path.join(rootDir, "videos", "numbers", lang, `count_${fromNum}_${toNum}.mp4`);
+const fileSuffix = stepMag > 1 ? `_step${stepMag}` : "";
+const outVideoPath = path.join(rootDir, "videos", "numbers", lang, `count_${fromNum}_${toNum}${fileSuffix}.mp4`);
 const outAudioPath = path.join(projectDir, "out", "audio.wav");
 
 await exportShortsVideo({

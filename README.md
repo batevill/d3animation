@@ -17,4 +17,10 @@ Organized multi-track workspace for code-driven YouTube Shorts videos (`1080x192
 - Render Road Rules MP4: `npm run render:road-rules` -> `videos/auto/traffic.mp4`
 - Render Counting Train MP4 (UZ): `npm run render:counting -- 0 5 uz` -> `videos/numbers/uz/count_0_5.mp4`
 - Render Counting Train MP4 (EN): `npm run render:counting -- 0 5 en` -> `videos/numbers/en/count_0_5.mp4`
+- Skip Counting (by 5s/10s): `npm run render:counting -- 0 100 en --step 5` -> `videos/numbers/en/count_0_100_step5.mp4` (+ `projects/counting-train/out/chapters_*.txt`)
 
+## Voice Bank (`vois/`)
+- **Voices:** `16` total (`9` Uzbek in `vois/uz/`, `7` English in `vois/en/`)
+- **Generated number range:** `0` .. `599` (`600` numbers per voice; last generated number: **`599`**)
+- **Generated audio files:** `9,600` number clips (`5,400` UZ + `4,200` EN) + `48` phrase clips (`16` outro + `32` encouragement clips in `projects/counting-train/phrases/`)
+- **Generate next range:** `python3 vois/generate_vois.py --from 600 --to 699`

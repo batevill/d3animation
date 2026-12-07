@@ -59,6 +59,7 @@ def main():
     parser.add_argument("--mode", choices=["intro", "word"], default="intro")
     parser.add_argument("--from", dest="start_num", type=int, default=0)
     parser.add_argument("--to", dest="end_num", type=int, default=5)
+    parser.add_argument("--step", dest="step_size", type=int, default=1)
     parser.add_argument("--num", type=int, default=0)
     parser.add_argument("--voice", default="random")
     parser.add_argument("--lang", choices=["uz", "en"], default="uz")
@@ -74,13 +75,23 @@ def main():
     os.makedirs(cache_dir, exist_ok=True)
 
     if args.mode == "intro":
+        step_mag = abs(args.step_size) if args.step_size != 0 else 1
         if lang == "en":
-            spoken_text = f"Now let's learn numbers from {num_to_word(args.start_num)} to {num_to_word(args.end_num)}!"
-            display_text = f"Let's learn numbers from {args.start_num} to {args.end_num}!"
+            if step_mag > 1:
+                spoken_text = f"Now let's count by {num_to_word(step_mag)}s from {num_to_word(args.start_num)} to {num_to_word(args.end_num)}!"
+                display_text = f"Let's count by {step_mag}s from {args.start_num} to {args.end_num}!"
+            else:
+                spoken_text = f"Now let's learn numbers from {num_to_word(args.start_num)} to {num_to_word(args.end_num)}!"
+                display_text = f"Let's learn numbers from {args.start_num} to {args.end_num}!"
         else:
-            spoken_text = f"Hozir sizlar bilan {num_to_word(args.start_num)} dan {num_to_word(args.end_num)} gacha sonlarni oʻrganamiz!"
-            display_text = f"Hozir sizlar bilan {args.start_num} dan {args.end_num} gacha sonlarni oʻrganamiz!"
-        fname = f"{lang}_intro_v2_{vp['id']}_{args.start_num}_{args.end_num}.mp3".replace("-", "m")
+            if step_mag > 1:
+                spoken_text = f"Hozir sizlar bilan {num_to_word(step_mag)} tadan {num_to_word(args.start_num)} dan {num_to_word(args.end_num)} gacha sanaymiz!"
+                display_text = f"Hozir sizlar bilan {step_mag} tadan {args.start_num} dan {args.end_num} gacha sanaymiz!"
+            else:
+                spoken_text = f"Hozir sizlar bilan {num_to_word(args.start_num)} dan {num_to_word(args.end_num)} gacha sonlarni oʻrganamiz!"
+                display_text = f"Hozir sizlar bilan {args.start_num} dan {args.end_num} gacha sonlarni oʻrganamiz!"
+        step_tag = f"_st{step_mag}" if step_mag > 1 else ""
+        fname = f"{lang}_intro_v2_{vp['id']}_{args.start_num}_{args.end_num}{step_tag}.mp3".replace("-", "m")
     else:
         bank_mp3 = os.path.join(ROOT_DIR, "vois", lang, vp["id"], f"{args.num}.mp3")
         if os.path.exists(bank_mp3) and os.path.getsize(bank_mp3) > 400:

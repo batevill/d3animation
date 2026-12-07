@@ -19,6 +19,7 @@ vois/en/
 projects/*/assets/*.mp3
 projects/*/assets/timeline.json
 projects/*/assets/timeline-*.json
+projects/*/assets/chapters.txt
 projects/*/phrases/
 
 # Python

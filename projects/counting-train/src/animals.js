@@ -712,57 +712,133 @@ export const ANIMALS = [
     kind: "air",
     zones: ["tl", "tr", "ml", "mr"],
     draw(ctx, s) {
-      const wingFlap = Math.sin(s.t * 14) * 0.55;
+      const wingFlap = Math.sin(s.t * 15) * 0.48;
 
-      // Tail feathers
-      ctx.fillStyle = "#0284c7";
+      // Tail feathers peeking behind/below
+      ctx.fillStyle = "#1e40af";
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(-28, 6, 16, 8, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.lineWidth = 3.4;
+      for (const ang of [-0.45, -0.15]) {
+        ctx.save();
+        ctx.translate(-18, 22);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.ellipse(-8, 4, 13, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Round blue body
-      ctx.fillStyle = "#38bdf8";
+      // Symmetrical flapping wings on left & right sides (clear bird silhouette!)
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.translate(dir * 23, 2);
+        ctx.rotate(dir * (-0.35 + wingFlap));
+        ctx.fillStyle = "#1d4ed8";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.ellipse(dir * 12, 0, 17, 10, dir * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Light blue wing feather accent
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath();
+        ctx.ellipse(dir * 10, 1, 9, 4.5, dir * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Cute orange bird feet
+      for (const dir of [-1, 1]) {
+        ctx.strokeStyle = "#ea580c";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(dir * 8, 27);
+        ctx.lineTo(dir * 9, 36);
+        ctx.moveTo(dir * 9, 36);
+        ctx.lineTo(dir * 9 - 4, 39);
+        ctx.moveTo(dir * 9, 36);
+        ctx.lineTo(dir * 9 + 4, 39);
+        ctx.stroke();
+      }
+
+      // Plump royal-blue body (contrasts cleanly against light blue sky!)
+      ctx.fillStyle = "#2563eb";
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 3.8;
       ctx.beginPath();
-      ctx.ellipse(0, 2, 28, 25, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 10, 24, 21, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Cream belly
-      ctx.fillStyle = "#e0f2fe";
+      // Warm creamy-yellow chest/belly
+      ctx.fillStyle = "#fef08a";
       ctx.beginPath();
-      ctx.ellipse(4, 10, 17, 14, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 14, 15, 13, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crest
-      ctx.fillStyle = "#0284c7";
+      // Top head crest feathers
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.ellipse(-2, -26, 6, 9, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(-4, -36, 4.5, 9, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(3, -37, 4.5, 10, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Distinct rounded songbird head
+      ctx.fillStyle = "#2563eb";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 23, 20, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Wing waving/flapping
-      ctx.save();
-      ctx.translate(-8, 2);
-      ctx.rotate(-0.3 + wingFlap);
-      ctx.fillStyle = "#0ea5e9";
+      // Big expressive white eyes with dark pupils + rosy cheeks
+      ctx.fillStyle = "rgba(255, 107, 139, 0.72)";
       ctx.beginPath();
-      ctx.ellipse(0, 4, 15, 9, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(-14, -7, 5.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, -7, 5.5, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.restore();
 
-      // Eyes & beak
-      drawEyesAndCheeks(ctx, -6, 11, s.blink, 3);
-      ctx.fillStyle = "#fbbf24";
+      for (const dir of [-1, 1]) {
+        const ex = dir * 10;
+        const ey = -16;
+        if (s.blink) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(ex, ey + 2, 4.5, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 1.3, ey - 1.4, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Bright orange diamond/triangle songbird beak centered cleanly
+      ctx.fillStyle = "#f97316";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.moveTo(14, -4);
-      ctx.lineTo(29, 0);
-      ctx.lineTo(14, 5);
+      ctx.moveTo(-7, -10);
+      ctx.lineTo(7, -10);
+      ctx.lineTo(0, -1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -774,150 +850,279 @@ export const ANIMALS = [
     kind: "air",
     zones: ["tl", "tr", "ml", "mr"],
     draw(ctx, s) {
-      const wingBuzz = Math.sin(s.t * 22) * 0.35;
-      // Fluttering translucent wings
-      for (const dir of [-1, 1]) {
-        ctx.save();
-        ctx.translate(dir * 11, -18);
-        ctx.rotate(dir * (0.45 + wingBuzz));
-        ctx.fillStyle = "rgba(224, 242, 254, 0.9)";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 3;
+      const wingBuzz = Math.sin(s.t * 28) * 0.36;
+
+      ctx.save();
+      ctx.rotate(-0.08);
+
+      // 1. Far translucent wing pair (behind thorax)
+      ctx.save();
+      ctx.translate(-2, -11);
+      ctx.rotate(-0.85 + wingBuzz * 0.8);
+      ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(-12, -8, 18, 8.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Cute tucked insect legs under thorax/abdomen
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const [lx, dx] of [[-4, -5], [4, -2], [11, 2]]) {
         ctx.beginPath();
-        ctx.ellipse(0, -14, 11, 17, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(lx, 13);
+        ctx.lineTo(lx + dx, 20);
+        ctx.lineTo(lx + dx - 3, 24);
         ctx.stroke();
-        ctx.restore();
       }
 
-      // Chubby golden-striped body
-      ctx.fillStyle = "#facc15";
+      // 3. Tiny sharp stinger at tail tip
+      ctx.fillStyle = "#1c1917";
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3.6;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(0, 4, 26, 22, 0, 0, Math.PI * 2);
+      ctx.moveTo(-32, 2);
+      ctx.lineTo(-42, 5);
+      ctx.lineTo(-32, 8);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Stripes
-      ctx.fillStyle = "#0f172a";
+      // 4. Plump golden honeybee abdomen with curved wrapped stripes (clipped cleanly)
+      ctx.save();
       ctx.beginPath();
-      ctx.roundRect(-16, -6, 9, 20, 4);
-      ctx.roundRect(-2, -9, 9, 26, 4);
-      ctx.fill();
+      ctx.ellipse(-12, 4, 23, 16.5, 0.08, 0, Math.PI * 2);
+      ctx.clip();
 
-      // Antennae
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.8;
-      for (const dir of [-1, 1]) {
+      const bodyGrad = ctx.createLinearGradient(-12, -13, -12, 21);
+      bodyGrad.addColorStop(0, "#fde047");
+      bodyGrad.addColorStop(0.55, "#f59e0b");
+      bodyGrad.addColorStop(1, "#d97706");
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(-38, -16, 52, 42);
+
+      // Curved honeybee bands following abdomen contour
+      ctx.fillStyle = "#1c1917";
+      for (const bx of [-27, -15, -3]) {
         ctx.beginPath();
-        ctx.moveTo(10 + dir * 3, -15);
-        ctx.quadraticCurveTo(14 + dir * 7, -30, 18 + dir * 8, -28);
-        ctx.stroke();
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(18 + dir * 8, -28, 3.5, 0, Math.PI * 2);
+        ctx.ellipse(bx, 4, 4.4, 20, 0.14, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
       }
 
-      // Friendly face on right side
-      ctx.fillStyle = "#0f172a";
+      // Subtle dorsal sheen
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
       ctx.beginPath();
-      ctx.arc(14, -1, 4.2, 0, Math.PI * 2);
+      ctx.ellipse(-13, -5, 16, 4.5, 0.08, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
+      ctx.restore();
+
+      // Crisp abdomen outline
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.arc(13, -2.5, 1.5, 0, Math.PI * 2);
+      ctx.ellipse(-12, 4, 23, 16.5, 0.08, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 5. Fuzzy dark-brown thorax collar (classic honeybee middle segment)
+      ctx.fillStyle = "#573014";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(8, 2, 12.5, 14.5, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Warm golden fur accent on thorax top
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.ellipse(7, -3, 8.5, 7, -0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(255, 107, 139, 0.65)";
-      ctx.beginPath();
-      ctx.ellipse(15, 7, 5, 3.2, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // 6. Near translucent forewing & hindwing with delicate veins (front layer above thorax)
+      ctx.save();
+      ctx.translate(4, -9);
+      ctx.rotate(-0.42 + wingBuzz);
 
+      // Hindwing
+      ctx.fillStyle = "rgba(224, 242, 254, 0.80)";
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(16, 4, 5, 0.1 * Math.PI, 0.85 * Math.PI);
+      ctx.ellipse(-14, -3, 13, 6.5, -0.45, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+
+      // Forewing
+      ctx.fillStyle = "rgba(240, 249, 255, 0.88)";
+      ctx.beginPath();
+      ctx.ellipse(-12, -13, 22, 9.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Delicate wing veins
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(2, -10);
+      ctx.quadraticCurveTo(-11, -15, -26, -15);
+      ctx.moveTo(0, -9);
+      ctx.quadraticCurveTo(-12, -11, -24, -8);
+      ctx.stroke();
+      ctx.restore();
+
+      // 7. Distinct 3/4 bee head + segmented antennae + large expressive eyes
+      // Antennae (segmented elbow shape like real honeybee)
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const [ax, bendX, tipX] of [[19, 21, 27], [25, 29, 36]]) {
+        ctx.beginPath();
+        ctx.moveTo(ax, -11);
+        ctx.lineTo(bendX, -23);
+        ctx.lineTo(tipX, -25);
+        ctx.stroke();
+        ctx.fillStyle = "#451a03";
+        ctx.beginPath();
+        ctx.arc(tipX, -25, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Head base
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(21, 0, 13.5, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dark brown honeybee forehead cap
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(21, 0, 13.5, 13, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = "#451a03";
+      ctx.beginPath();
+      ctx.ellipse(16, -9, 14, 9, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(21, 0, 13.5, 13, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Expressive 3/4 eyes (big glossy honeybee eyes with white sparkle)
+      for (const [ex, ey, er] of [[18.5, -2.5, 4.2], [28, -2.5, 3.7]]) {
+        if (s.blink) {
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(ex, ey + 1, er * 0.8, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, er * 0.85, er * 1.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 1, ey - 1.5, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Rosy cheek & happy smile
+      ctx.fillStyle = "rgba(255, 107, 139, 0.68)";
+      ctx.beginPath();
+      ctx.ellipse(16.5, 5, 4.2, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(24, 4.5, 4.2, 0.1 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
     },
   },
 ];
 
-function getSlotSelections(slot) {
-  let prevCharSet = new Set();
-  let selections = [];
+const STAGGER_STEP_SEC = 1.5;
 
-  // Iterate sequentially up to slot so no animal immediately repeats from the prior 3s slot
-  for (let s = 0; s <= slot; s++) {
-    const count = 1 + (hashInt(s * 53 + 11) % 3); // 1, 2, or 3 animals at once
-    const usedChars = new Set();
-    const usedZones = new Set();
-    const picks = [];
+function getSpawnAtSlot(spawnSlot) {
+  const recentChars = [];
+  const recentZones = [];
+  let result = null;
 
-    for (let i = 0; i < count; i++) {
-      // Filter characters that aren't already in this slot, weren't in the previous slot, and have a free safe zone
-      let candidates = ANIMALS.map((a, idx) => ({ a, idx })).filter(
+  // Each spawnSlot s enters at t = s * 1.5s and stays on screen for 3.0s:
+  // s=0: [0.0..3.0], s=1: [1.5..4.5], s=2: [3.0..6.0], s=3: [4.5..7.5]...
+  for (let s = 0; s <= spawnSlot; s++) {
+    let candidates = ANIMALS.map((a, idx) => ({ a, idx })).filter(
+      ({ a, idx }) =>
+        !recentChars.includes(idx) &&
+        a.zones.some((z) => GRID_3X3[z]?.safe && !recentZones.includes(z))
+    );
+    if (candidates.length === 0) {
+      candidates = ANIMALS.map((a, idx) => ({ a, idx })).filter(
         ({ a, idx }) =>
-          !usedChars.has(idx) &&
-          !prevCharSet.has(idx) &&
-          a.zones.some((z) => GRID_3X3[z]?.safe && !usedZones.has(z))
+          idx !== recentChars[recentChars.length - 1] &&
+          a.zones.some((z) => GRID_3X3[z]?.safe && z !== recentZones[recentZones.length - 1])
       );
-      if (candidates.length === 0) {
-        candidates = ANIMALS.map((a, idx) => ({ a, idx })).filter(
-          ({ a, idx }) =>
-            !usedChars.has(idx) &&
-            a.zones.some((z) => GRID_3X3[z]?.safe && !usedZones.has(z))
-        );
-      }
-      if (candidates.length === 0) break;
-
-      const pick = candidates[hashInt(s * 131 + i * 37 + 91) % candidates.length];
-      usedChars.add(pick.idx);
-
-      const freeZones = pick.a.zones.filter((z) => GRID_3X3[z]?.safe && !usedZones.has(z));
-      const zoneKey = freeZones[hashInt(s * 257 + i * 41 + 43) % freeZones.length];
-      usedZones.add(zoneKey);
-
-      const action = ACTIONS[hashInt(s * 73 + i * 29 + 19) % ACTIONS.length];
-      picks.push({ animal: pick.a, zoneKey, action, slotIndex: i });
     }
 
-    prevCharSet = usedChars;
-    selections = picks;
+    const pick = candidates[hashInt(s * 131 + 91) % candidates.length];
+    recentChars.push(pick.idx);
+    if (recentChars.length > 3) recentChars.shift();
+
+    const freeZones = pick.a.zones.filter((z) => GRID_3X3[z]?.safe && !recentZones.includes(z));
+    const zonePool = freeZones.length > 0 ? freeZones : pick.a.zones.filter((z) => GRID_3X3[z]?.safe);
+    const zoneKey = zonePool[hashInt(s * 257 + 43) % zonePool.length];
+    recentZones.push(zoneKey);
+    if (recentZones.length > 2) recentZones.shift();
+
+    const action = ACTIONS[hashInt(s * 73 + 19) % ACTIONS.length];
+    result = { animal: pick.a, zoneKey, action, spawnSlot: s };
   }
 
-  return selections;
+  return result;
 }
 
 /**
- * Draws 1 to 3 cute animated animals per 3s slot inside distinct safe 3x3 zones.
+ * Staggered continuous dual-animal pipeline:
+ * - Slot 0 appears at t=0.0s, stays 3.0s ([0.0..3.0])
+ * - Slot 1 appears 1.5s later ([1.5..4.5]), Slot 2 at 3.0s ([3.0..6.0]), etc.
+ * - After t=1.5s, 2 distinct animals in distinct safe 3x3 zones are continuously on screen!
  */
 export function drawFeaturedAnimals(ctx, t) {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
-  const slot = Math.max(0, Math.floor(t / SLOT_DURATION_SEC));
-  const slotLocalT = t - slot * SLOT_DURATION_SEC;
-  const selections = getSlotSelections(slot);
+  const latestSlot = Math.max(0, Math.floor(t / STAGGER_STEP_SEC));
+  const firstActiveSlot = Math.max(0, latestSlot - 1);
 
-  for (const sel of selections) {
-    const { animal, zoneKey, action, slotIndex } = sel;
+  for (let s = firstActiveSlot; s <= latestSlot; s++) {
+    const startSec = s * STAGGER_STEP_SEC;
+    const localT = t - startSec;
+    if (localT < 0 || localT >= SLOT_DURATION_SEC) continue;
+
+    const { animal, zoneKey, action } = getSpawnAtSlot(s);
     const zone = GRID_3X3[zoneKey];
 
-    // Stagger each animal's entry slightly so 2-3 characters pop in dynamically
-    const enterDelay = slotIndex * 0.16;
-    const exitStart = 2.42 + slotIndex * 0.08;
-    const activeT = Math.max(0, slotLocalT - enterDelay);
-
-    const enterT = clamp01(activeT / 0.40);
+    const enterT = clamp01(localT / 0.42);
     const enterEase = easeOutBack(enterT);
-    const exitT = clamp01((slotLocalT - exitStart) / 0.42);
+    const exitT = clamp01((localT - 2.55) / 0.45);
     const exitEase = exitT * exitT;
 
-    const animT = t + slotIndex * 1.15;
+    const animT = t + s * 1.37;
     const baseX = W * zone.x;
     const baseY = H * zone.y;
 
@@ -932,8 +1137,8 @@ export function drawFeaturedAnimals(ctx, t) {
     if (animal.kind === "air") {
       offsetX += Math.sin(animT * 2.6) * 26 * sc;
       offsetY += Math.cos(animT * 3.8) * 16 * sc;
-      if (action === "spin" && activeT > 0.65 && activeT < 1.65) {
-        const spinP = clamp01((activeT - 0.65) / 0.85);
+      if (action === "spin" && localT > 0.75 && localT < 1.75) {
+        const spinP = clamp01((localT - 0.75) / 0.85);
         scaleX *= Math.cos(spinP * Math.PI * 2);
         offsetY -= Math.sin(spinP * Math.PI) * 18 * sc;
       } else if (action === "jump") {
@@ -955,7 +1160,7 @@ export function drawFeaturedAnimals(ctx, t) {
         leftArm = hop * 0.7;
         rightArm = hop * 0.7;
       } else if (action === "spin") {
-        const spinP = clamp01((activeT - 0.65) / 0.85);
+        const spinP = clamp01((localT - 0.75) / 0.85);
         scaleX *= Math.cos(spinP * Math.PI * 2);
         leftArm = 0.9;
         rightArm = 0.9;
@@ -968,14 +1173,14 @@ export function drawFeaturedAnimals(ctx, t) {
       }
     }
 
-    const baseScale = sc * (animal.kind === "air" ? 1.0 : 1.15);
+    const baseScale = sc * (animal.kind === "air" ? 1.12 : 1.15);
     const visScale = baseScale * (0.25 + 0.75 * enterEase) * (1 - 0.85 * exitEase);
     const alpha = clamp01(enterT * 2.2) * (1 - exitEase);
     if (visScale <= 0.02 || alpha <= 0.02) continue;
 
-    const blink = ((slotLocalT + slotIndex * 0.5) % 1.7) > 1.56;
+    const blink = ((localT + s * 0.5) % 1.7) > 1.56;
 
-    if (animal.kind === "ground" && slotLocalT > enterDelay + 0.12 && slotLocalT < exitStart + 0.3) {
+    if (animal.kind === "ground" && localT > 0.12 && localT < 2.85) {
       ctx.save();
       ctx.translate(baseX + offsetX, baseY + 54 * baseScale);
       ctx.scale(baseScale * (1 - exitEase), baseScale * (1 - exitEase));
@@ -989,7 +1194,7 @@ export function drawFeaturedAnimals(ctx, t) {
     ctx.rotate(rot);
     ctx.scale(visScale * scaleX, visScale * scaleY);
 
-    animal.draw(ctx, { t: animT, localT: activeT, blink, leftArm, rightArm, action });
+    animal.draw(ctx, { t: animT, localT, blink, leftArm, rightArm, action });
     ctx.restore();
   }
 }

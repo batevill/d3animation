@@ -94,12 +94,17 @@ async function startDirectFolderPlayer() {
   const speedParam = parseFloat(params.get("speed") || "0.84");
   const gapParam = parseFloat(params.get("gap") || "0.55");
   const minBeatParam = parseFloat(params.get("minBeat") || "1.40");
+  const animalSfxEnabled = params.get("animalSfx") !== "0";
+  const encourageRaw = parseInt(params.get("encourageEvery") ?? "25", 10);
+  const encourageEvery = Number.isNaN(encourageRaw) ? 25 : Math.max(0, encourageRaw);
   const numSpeed = Number.isFinite(speedParam) ? Math.max(0.5, Math.min(1.5, speedParam)) : 0.84;
   const numGapMs = Number.isFinite(gapParam) ? Math.max(100, gapParam * 1000) : 550;
   const minBeatMs = Number.isFinite(minBeatParam) ? Math.max(400, minBeatParam * 1000) : 1400;
 
   const fromNum = fromParam !== null ? parseInt(fromParam, 10) : 0;
   const toNum = toParam !== null ? parseInt(toParam, 10) : 5;
+  const stepRaw = parseInt(params.get("step") || "1", 10);
+  const stepMag = Number.isNaN(stepRaw) || stepRaw === 0 ? 1 : Math.abs(stepRaw);
 
   const voiceBadge = document.getElementById("voice-badge");
   const overlay = document.getElementById("status-overlay");
@@ -114,9 +119,10 @@ async function startDirectFolderPlayer() {
     manualPlayBtn.textContent = "▶ Play";
   }
 
-  const step = toNum >= fromNum ? 1 : -1;
+  const dir = toNum >= fromNum ? 1 : -1;
+  const step = dir * stepMag;
   const numbers = [];
-  for (let n = fromNum; step > 0 ? n <= toNum : n >= toNum; n += step) {
+  for (let n = fromNum; dir > 0 ? n <= toNum : n >= toNum; n += step) {
     numbers.push(n);
   }
 
@@ -132,6 +138,79 @@ async function startDirectFolderPlayer() {
   const bgMusic = new Audio("/counting-media/phrases/marimba_loop.mp3");
   bgMusic.loop = true;
   bgMusic.volume = 0.28;
+
+  const POP_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  let sfxCtx = null;
+  let lastAnimalSlot = -1;
+
+  function ensureRawSfxCtx(tryResume = false) {
+    try {
+      if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (tryResume && sfxCtx.state === "suspended") {
+        sfxCtx.resume().catch(() => {});
+      }
+      return sfxCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playTone(ctxAudio, startAt, freqFrom, freqTo, dur, peakGain) {
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freqFrom, startAt);
+    if (freqTo && freqTo !== freqFrom) {
+      osc.frequency.exponentialRampToValueAtTime(freqTo, startAt + dur);
+    }
+    const attack = Math.min(0.012, dur * 0.25);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(peakGain, startAt + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    osc.connect(gain).connect(ctxAudio.destination);
+    osc.start(startAt);
+    osc.stop(startAt + dur + 0.015);
+  }
+
+  function playSoftAnimalBloop(slot) {
+    const ctxAudio = ensureRawSfxCtx(false);
+    if (!ctxAudio || ctxAudio.state === "suspended") return;
+    const f0 = 560 + (slot % 3) * 70;
+    playTone(ctxAudio, ctxAudio.currentTime, f0, f0 + 340, 0.068, 0.035);
+  }
+
+  function scheduleNumberChime(ctxAudio, num, seqIdx) {
+    const now = ctxAudio.currentTime;
+    const isCentury = num !== null && num !== 0 && num % 100 === 0;
+    const isDecade = num !== null && num !== 0 && num % 10 === 0;
+    if (isDecade) {
+      const notes = isCentury ? [1046.5, 1318.51, 1567.98, 2093.0] : [1046.5, 1318.51, 1567.98];
+      const peakGain = isCentury ? 0.11 : 0.095;
+      notes.forEach((nf, k) => {
+        playTone(ctxAudio, now + k * 0.065, nf, nf, 0.24, peakGain);
+      });
+    } else {
+      const nf = POP_SCALE[seqIdx % POP_SCALE.length] * 1.5;
+      playTone(ctxAudio, now, nf, nf, 0.115, 0.11);
+    }
+  }
+
+  function playNumberChime(num, seqIdx, stepIdx) {
+    const ctxAudio = ensureRawSfxCtx(false);
+    if (!ctxAudio) return;
+    if (ctxAudio.state === "running") {
+      scheduleNumberChime(ctxAudio, num, seqIdx);
+      return;
+    }
+    ctxAudio
+      .resume()
+      .then(() => {
+        if (isPlaying && currentIndex === stepIdx && ctxAudio.state === "running") {
+          scheduleNumberChime(ctxAudio, num, seqIdx);
+        }
+      })
+      .catch(() => {});
+  }
 
   // Build virtual timeline snapshot for renderCountingFrame
   function buildLiveSnapshot() {
@@ -159,6 +238,14 @@ async function startDirectFolderPlayer() {
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     bgClock += dt;
+
+    if (isPlaying && animalSfxEnabled) {
+      const slot = Math.floor(bgClock / 1.5);
+      if (slot > lastAnimalSlot) {
+        lastAnimalSlot = slot;
+        playSoftAnimalBloop(slot);
+      }
+    }
 
     if (currentIndex >= 0 && playlist.length > 0) {
       renderCountingFrame(ctx, bgClock, buildLiveSnapshot());
@@ -220,11 +307,15 @@ async function startDirectFolderPlayer() {
       }, waitMs);
     };
     await audio.play();
+    if (item.kind === "number") {
+      playNumberChime(item.num, item.numSeqIdx ?? 0, idx);
+    }
   }
 
   async function startSequence() {
     stopCurrent();
     isPlaying = true;
+    ensureRawSfxCtx(true);
     bgMusic.currentTime = 0;
     try {
       await bgMusic.play();
@@ -238,7 +329,7 @@ async function startDirectFolderPlayer() {
   try {
     overlayTitle.textContent = lang === "en" ? "Preparing audio..." : "Tayyorlanmoqda...";
     const introResp = await fetch(
-      `/api/counting-intro?from=${encodeURIComponent(fromNum)}&to=${encodeURIComponent(toNum)}&voice=${encodeURIComponent(voiceParam)}&lang=${lang}`
+      `/api/counting-intro?from=${encodeURIComponent(fromNum)}&to=${encodeURIComponent(toNum)}&step=${encodeURIComponent(stepMag)}&voice=${encodeURIComponent(voiceParam)}&lang=${lang}`
     );
     if (!introResp.ok) throw new Error(await introResp.text());
     const introData = await introResp.json();
@@ -258,9 +349,15 @@ async function startDirectFolderPlayer() {
 
     let curVoice = { id: introData.voiceId, label: introData.voiceLabel };
     let blockLeft = 0;
+    let encCount = 0;
+    const encDefs =
+      lang === "en"
+        ? [{ file: "enc_0.mp3", word: "Awesome!" }, { file: "enc_1.mp3", word: "Keep going!" }]
+        : [{ file: "enc_0.mp3", word: "Zoʻr!" }, { file: "enc_1.mp3", word: "Davom etamiz!" }];
     const bankedSet = new Set(introData.banked || []);
 
-    for (const n of numbers) {
+    for (let i = 0; i < numbers.length; i++) {
+      const n = numbers[i];
       if (blockLeft <= 0) {
         blockLeft = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 numbers per voice!
         curVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
@@ -269,12 +366,27 @@ async function startDirectFolderPlayer() {
       list.push({
         kind: "number",
         num: n,
+        numSeqIdx: i,
         word: numberToWord(n, lang),
         voice: curVoice,
         url: directUrl,
         gapMs: numGapMs,
       });
       blockLeft--;
+
+      if (encourageEvery > 0 && numbers.length >= 30 && (i + 1) % encourageEvery === 0 && numbers.length - 1 - i >= 4) {
+        const enc = encDefs[encCount % encDefs.length];
+        encCount++;
+        const encVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
+        list.push({
+          kind: "encourage",
+          num: null,
+          word: enc.word,
+          voice: encVoice,
+          url: `/counting-media/phrases/${encVoice.id}/${enc.file}`,
+          gapMs: 450,
+        });
+      }
     }
 
     const outroVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;

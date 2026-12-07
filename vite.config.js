@@ -59,17 +59,22 @@ function attachCountingMiddleware(middlewares) {
     const url = new URL(req.url || "", "http://localhost");
     const fromNum = parseInt(url.searchParams.get("from") ?? "0", 10);
     const toNum = parseInt(url.searchParams.get("to") ?? "5", 10);
+    const stepRaw = parseInt(url.searchParams.get("step") ?? "1", 10);
+    const stepMag = Number.isNaN(stepRaw) || stepRaw === 0 ? 1 : Math.abs(stepRaw);
     const voice = (url.searchParams.get("voice") || "random").replace(/[^a-zA-Z0-9_]/g, "");
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
 
-    if (Number.isNaN(fromNum) || Number.isNaN(toNum) || Math.abs(toNum - fromNum) > 1000) {
+    const dir = toNum >= fromNum ? 1 : -1;
+    const step = dir * stepMag;
+    const itemCount = Math.floor(Math.abs(toNum - fromNum) / stepMag) + 1;
+    if (Number.isNaN(fromNum) || Number.isNaN(toNum) || itemCount > 1001) {
       res.statusCode = 400;
       res.end("Invalid range");
       return;
     }
 
     const scriptPath = path.resolve("projects/counting-train/scripts/make_intro.py");
-    const proc = spawn("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--voice", voice, "--lang", lang]);
+    const proc = spawn("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--step", String(stepMag), "--voice", voice, "--lang", lang]);
     let stdout = "";
     let stderr = "";
     proc.stdout.on("data", (d) => (stdout += d.toString()));
@@ -82,15 +87,14 @@ function attachCountingMiddleware(middlewares) {
       }
       const meta = JSON.parse(stdout.trim());
       const pool = lang === "en" ? EN_VOICE_POOL : UZ_VOICE_POOL;
-      const step = toNum >= fromNum ? 1 : -1;
       const banked = [];
-      for (let n = fromNum; step > 0 ? n <= toNum : n >= toNum; n += step) {
+      for (let n = fromNum; dir > 0 ? n <= toNum : n >= toNum; n += step) {
         if (pool.every((v) => fs.existsSync(path.resolve("vois", lang, v.id, `${n}.mp3`)))) {
           banked.push(n);
         }
       }
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ ...meta, lang, banked, voices: pool }));
+      res.end(JSON.stringify({ ...meta, lang, step: stepMag, banked, voices: pool }));
     });
   });
 
