@@ -431,7 +431,7 @@ def build_youtube_metadata(lang, start_num, end_num, step_mag):
     """Generates concise ready-to-paste YouTube title, description, hashtags, and tags based on YouTube.md."""
     if lang == "en":
         if step_mag > 1:
-            title = f"Learn to Count by {step_mag}s from {start_num} to {end_num} 🔢 | Skip Counting for Kids | Numbers for Toddlers"
+            title = f"Learn to Count by {step_mag}s from {start_num} to {end_num} 🔢 | Skip Counting for Kids | Numbers for Toddlers #love #numbers"
             hook = f"Let's learn to count by {step_mag}s from {start_num} to {end_num}! 🔢"
             intro = (
                 f"Welcome to a fun and educational skip-counting lesson for kids! In this video, toddlers, "
@@ -440,7 +440,7 @@ def build_youtube_metadata(lang, start_num, end_num, step_mag):
             extra_hash = " #SkipCounting"
             extra_tags = f", skip counting by {step_mag}, count by {step_mag}s"
         else:
-            title = f"Learn to Count from {start_num} to {end_num} 🔢 | Counting Numbers for Kids | Numbers for Toddlers"
+            title = f"Learn to Count from {start_num} to {end_num} 🔢 | Counting Numbers for Kids | Numbers for Toddlers #love #numbers"
             hook = f"Let's learn to count from {start_num} to {end_num}! 🔢"
             intro = (
                 f"Welcome to a fun and educational counting lesson for kids! In this video, toddlers, "
@@ -460,18 +460,18 @@ def build_youtube_metadata(lang, start_num, end_num, step_mag):
             "• Early math and counting practice\n\n"
             "📚 Learn numbers, practice counting, and make learning fun!\n\n"
             "👍 Like this video and subscribe to our channel for more fun counting videos and educational content for kids!\n\n"
-            f"#CountingForKids #LearnNumbers #NumbersForKids{extra_hash}"
+            f"#CountingForKids #LearnNumbers #NumbersForKids{extra_hash} #love #numbers"
         )
         tags = (
             f"counting for kids, learn numbers, numbers for kids, counting numbers, learn to count, "
             f"counting for toddlers, preschool counting, kindergarten math, number recognition, counting practice, "
             f"educational videos for kids, kids learning videos, toddler learning, preschool learning, early math skills, "
             f"numbers for toddlers, counting lesson, learn counting, number learning for kids, kids education, "
-            f"count {start_num} to {end_num}{extra_tags}"
+            f"count {start_num} to {end_num}{extra_tags}, love, numbers"
         )
     else:
         if step_mag > 1:
-            title = f"{start_num} dan {end_num} gacha {step_mag} tadan sanash 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz"
+            title = f"{start_num} dan {end_num} gacha {step_mag} tadan sanash 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz #love #numbers"
             hook = f"Keling, {start_num} dan {end_num} gacha {step_mag} tadan sanashni birga o‘rganamiz! 🔢"
             intro = (
                 f"Bolalar uchun qiziqarli va foydali matematika darsiga xush kelibsiz! Ushbu videoda kichkintoylar va "
@@ -480,7 +480,7 @@ def build_youtube_metadata(lang, start_num, end_num, step_mag):
             extra_hash = " #QadamlabSanash"
             extra_tags = f", {step_mag} tadan sanash"
         else:
-            title = f"{start_num} dan {end_num} gacha sanashni o‘rganamiz 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz"
+            title = f"{start_num} dan {end_num} gacha sanashni o‘rganamiz 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz #love #numbers"
             hook = f"Keling, {start_num} dan {end_num} gacha sanashni o‘rganamiz! 🔢"
             intro = (
                 f"Bolalar uchun qiziqarli va foydali sanash darsiga xush kelibsiz! Ushbu videoda kichkintoylar va "
@@ -500,12 +500,12 @@ def build_youtube_metadata(lang, start_num, end_num, step_mag):
             "• Ilk matematika va sanash mashqlari\n\n"
             "📚 Sonlarni o‘rganing, sanashni mashq qiling va ta’limni qiziqarli qiling!\n\n"
             "👍 Video yoqqan bo‘lsa layk bosing va bolalar uchun yanada ko‘proq qiziqarli ta’limiy videolar uchun kanalimizga obuna bo‘ling!\n\n"
-            f"#BolalarUchunSonlar #SanashniOrganamiz #Raqamlar{extra_hash}"
+            f"#BolalarUchunSonlar #SanashniOrganamiz #Raqamlar{extra_hash} #love #numbers"
         )
         tags = (
             f"bolalar uchun sonlar, sanashni organamiz, raqamlar, bolalar uchun matematika, sonlarni tanish, "
             f"bogcha bolalari uchun, kichkintoylar uchun dars, talimiy video, 0 dan 1000 gacha sanash, "
-            f"{start_num} dan {end_num} gacha sanash, uzbek tilida sonlar, bolalar uchun talim{extra_tags}"
+            f"{start_num} dan {end_num} gacha sanash, uzbek tilida sonlar, bolalar uchun talim{extra_tags}, love, numbers"
         )
 
     return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{description}\n\n=== TAGS ===\n{tags}\n"
