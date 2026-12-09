@@ -19,6 +19,7 @@ let gap = "0.55";
 let minBeat = "1.40";
 let encourageEvery = "25";
 let noAnimalSfx = false;
+let usePng = false;
 
 const positional = [];
 for (let i = 0; i < argv.length; i++) {
@@ -42,6 +43,8 @@ for (let i = 0; i < argv.length; i++) {
     encourageEvery = argv[++i];
   } else if (argv[i] === "--no-animal-sfx") {
     noAnimalSfx = true;
+  } else if (argv[i] === "--png") {
+    usePng = true;
   } else if (!argv[i].startsWith("--")) {
     positional.push(argv[i]);
   }
@@ -96,5 +99,7 @@ await exportShortsVideo({
   outAudioPath,
   port: 5184,
   webgl: false,
+  rawCanvas: !usePng,
+  rawCanvasSelector: "#world-canvas",
 });
 

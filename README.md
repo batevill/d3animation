@@ -21,6 +21,6 @@ Organized multi-track workspace for code-driven YouTube Shorts videos (`1080x192
 
 ## Voice Bank (`vois/`)
 - **Voices:** `16` total (`9` Uzbek in `vois/uz/`, `7` English in `vois/en/`)
-- **Generated number range:** `0` .. `599` (`600` numbers per voice; last generated number: **`599`**)
-- **Generated audio files:** `9,600` number clips (`5,400` UZ + `4,200` EN) + `48` phrase clips (`16` outro + `32` encouragement clips in `projects/counting-train/phrases/`)
-- **Generate next range:** `python3 vois/generate_vois.py --from 600 --to 699`
+- **Generated number range:** `0` .. `899` (`900` numbers per voice; last generated number: **`899`**)
+- **Generated audio files:** `14,400` number clips (`8,100` UZ + `6,300` EN) + `48` phrase clips (`16` outro + `32` encouragement clips in `projects/counting-train/phrases/`)
+- **Generate next (final to 1000):** `python3 vois/generate_vois.py --from 900 --to 1000`

@@ -9,7 +9,7 @@ if (isExport) {
 }
 
 const canvas = document.getElementById("world-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", isExport ? { willReadFrequently: true } : undefined);
 
 function resize() {
   if (isExport) {

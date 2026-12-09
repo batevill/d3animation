@@ -2,12 +2,12 @@
 
 **Loyiha:** `d3animation` (`projects/counting-train/`)  
 **Maqsadli auditoriya:** 3–5 yoshli bolalar (YouTube Shorts va uzun o‘quv videolari, UZ / EN)  
-**Holat:** To‘liq bajarildi (`1`, `2`, `3` va `4`-bosqichlar to‘liq amalga oshirilgan va tekshirilgan)
+**Holat:** To‘liq bajarildi (`1–5`-bosqichlar to‘liq amalga oshirilgan va tekshirilgan)
 
 ---
 
 ## 1. Loyiha Maqsadi
-`counting-train` videolari qisqa (`0..5`, `0..10`) hamda uzun (`0..100`, `200..300`, `0..599`) oraliqlarda bir xil bolalar darsi ritmini (`1.40s` minimal takt, `0.84x` nutq tezligi, `0.55s` minimal pauza) saqlagan holda bolaning diqqatini oxirigacha ushlab turish (YouTube retention) va `10+` hamda `100+` sonlar ma’nosini ko‘rgazmali tushuntirish uchun ishlab chiqilgan.
+`counting-train` videolari qisqa (`0..5`, `0..10`) hamda uzun (`0..100`, `200..300`, `0..899`, yakuniy maqsad `0..1000`) oraliqlarda bir xil bolalar darsi ritmini (`1.40s` minimal takt, `0.84x` nutq tezligi, `0.55s` minimal pauza) saqlagan holda bolaning diqqatini oxirigacha ushlab turish (YouTube retention) va `10+` hamda `100+` sonlar ma’nosini ko‘rgazmali tushuntirish uchun ishlab chiqilgan.
 
 ---
 
@@ -16,7 +16,7 @@
 - **Personajlar:** `9` ta vektor hayvoncha (`projects/counting-train/src/animals.js`), `1.5s` qadam bilan `3.0s` ko‘rinadi, `3×3` xavfsiz zonalarda chiqadi.
 - **Ko‘rgazmalilik:** `1..10` da yakka rangli to‘pchalar; `11..99` da oltin `"10"` bloklari + birlik to‘pchalar; `100+` da ixcham `"100"` bloklari (`drawPlaceValueBeads`).
 - **Audio:** `19.2s` (`64` qadam, `C – G – Am – F/G`) li ko‘p akkordli marimba kuyi (`marimba_loop.mp3` / `marimba_loop_v2.wav`), har sonda *pop*, `10`/`100` marralarida ko‘tariluvchi akkord (arpejio), har `1.5s` da ixtiyoriy hayvoncha *bloop* ovozi, hamda `25`/`50` ta sonda rag‘bat iboralari va yakuniy `outro`.
-- **Ovoz banki:** `vois/uz/` (`9` ta ovoz × `0..599`) va `vois/en/` (`7` ta ovoz × `0..599`), jami `9,600` ta son klipi; `projects/counting-train/phrases/` papkasida `48` ta ibora klipi (`outro.mp3`, `enc_0.mp3`, `enc_1.mp3`) va `marimba_loop.mp3`.
+- **Ovoz banki:** `vois/uz/` (`9` ta ovoz × `0..899` = `8,100`) va `vois/en/` (`7` ta ovoz × `0..899` = `6,300`), jami `14,400` ta son klipi (`1000` gacha faqat `900..1000` qolgan); `projects/counting-train/phrases/` papkasida `48` ta ibora klipi (`outro.mp3`, `enc_0.mp3`, `enc_1.mp3`) va `marimba_loop.mp3`.
 
 ---
 
@@ -57,7 +57,7 @@
 - **`11+` uchun ko‘rgazmali miqdor (`drawPlaceValueBeads`):**
   - `1..10`: yakka rangli to‘pchalar saqlanadi.
   - `11..99`: oltin `"10"` bloklari + birlik rangli to‘pchalari ko‘rsatiladi.
-  - `100+`: binafsha `"100"` bloklari (`9` tagacha) + `"10"` bloklari + birlik to‘pchalar chiziladi.
+  - `100..999`: binafsha `"100"` bloklari (`9` tagacha) + `"10"` bloklari + birlik to‘pchalar chiziladi (`1000` soni uchun ham kelajakda `"1000"` nishoni qo‘shilishi mumkin).
 - **Poyezd interaktivligi (`drawTrain`, `drawMiniStar`):**
   - Har safar yangi son boshlanganda (`pulseAge < 0.75s`) lokomotiv mo‘risidan oddiy oq bug‘dan tashqari o‘sha son rangidagi oq chegarali bug‘ xalqasi va `5` ta aylanuvchi kichik yulduzcha uchib chiqadi.
   - Poyezdning `5` ta vagoni tepasida joriy ketma-ketlikdagi oxirgi `5` ta son (`n-4 .. n`) raqamli tablolarda aks etadi.
@@ -66,11 +66,21 @@
 ### F5. O‘quv Rejimlari (`step`) va Avtomatik YouTube Chapters (Ustuvorlik: O‘rta)
 - **Qadam (`--step`) parametri:**
   - `+1` / `-1` dan tashqari `--step 2`, `--step 5`, `--step 10` va ixtiyoriy qadamli sanash qo‘llab-quvvatlanadi (`build_audio.py`, `render.mjs`, `make_intro.py`, `player.js`, `index.html`, `form.js`, `vite.config.js`).
-  - `0..599` audio fayllari tayyor bo‘lgani uchun qadamli sanash qo‘shimcha TTS talab qilmaydi (`>599` yoki `<0` uchun dinamik TTS fallback mavjud).
+  - `0..899` audio fayllari tayyor bo‘lgani uchun qadamli sanash qo‘shimcha TTS talab qilmaydi (`900..1000` oxirgi bosqich uchun `vois/generate_vois.py --from 900 --to 1000` yoki dinamik TTS fallback mavjud).
   - Intro jumlasi va ekrandagi sarlavha tanlangan qadamga qarab avtomatik moslanadi (masalan: *"Let's count by 5s from 0 to 100!"* / *"Hozir sizlar bilan 5 tadan 0 dan 100 gacha sanaymiz!"*).
 - **YouTube Chapters generatori:**
   - `build_audio.py` har safar `projects/counting-train/assets/chapters.txt` hamda `projects/counting-train/out/chapters_<lang>_<from>_<to>[_stepN].txt` fayllarini `00:00 Intro` va `MM:SS a - b` formatida yaratadi.
 - **Fayllar:** `projects/counting-train/scripts/build_audio.py`, `projects/counting-train/scripts/render.mjs`, `projects/counting-train/scripts/make_intro.py`, `projects/counting-train/src/player.js`, `projects/counting-train/src/form.js`, `projects/counting-train/index.html`, `vite.config.js`.
+
+### F6. Tezkor Video Eksport (`fast-canvas` + `-preset fast`) (Ustuvorlik: O‘rta)
+- **Muammo:** Standart `page.screenshot({ type: "png" })` (`png-screenshot`, `-preset medium`) usuli har kadrni Playwright compositor orqali olgani uchun `0..5 uz` (`13.31s`, `400` kadr) eksporti **`51.18s`** (`~154.5 ms/kadr` capture + encode) vaqt olgan.
+- **Amalga oshirilgan yechim (`counting-train` uchun):**
+  - `shared/exportVideo.mjs` ga `rawCanvas` / `rawCanvasSelector` va `preset` opsiyalari qo‘shildi hamda `projects/counting-train/scripts/render.mjs` da standart holda yoqildi (`rawCanvas: !usePng`, `rawCanvasSelector: "#world-canvas"`, `preset: "fast"`).
+  - Brauzer (`player.html`) har bir kadrda to‘g‘ridan-to‘g‘ri `canvasEl.toBlob(..., "image/png")` orqali yo‘qotishsiz PNG kadrni `POST /__frame` ga binar oqim bilan uzatadi, FFmpeg esa `-f image2pipe -vcodec png` + `-preset fast` (`-crf 18` o‘zgarishsiz) da kodlaydi. *(Eslatma: xom `RGBA` `8.3 MB` HTTP uzatishdan ko‘ra `~100 KB` yo‘qotishsiz `toBlob` PNG ancha tezroq — `403` kadr `17.92s` da tayyor bo‘ldi.)*
+  - `player.js` da `?export=1` payti `getContext("2d", { willReadFrequently: true })` yoqildi.
+  - **Moslik sharti:** Ustida HTML/CSS overlaylar bor `projects/map-facts/` va `projects/road-rules/` standart `png-screenshot` (`-preset medium`) rejimida qoladi.
+  - **Zaxira (`--png`):** Kerak bo‘lganda eski usulga qaytish uchun `render.mjs` da `--png` flagi saqlab qolindi (`mode=png-screenshot, preset=medium`).
+- **Ta’sir qiladigan fayllar:** `shared/exportVideo.mjs`, `projects/counting-train/scripts/render.mjs`, `projects/counting-train/src/player.js`.
 
 ---
 
@@ -99,6 +109,9 @@
 ### Bosqich 4 (Yakuniy sayqallash va uyg‘unlik)
 6. **Quyosh/Oy + Mo‘ri + Brauzer UI/SFX:** Quyosh va oyning chapdan o‘ngga yoy harakati, `player.js` da *pop* va `10`/`100` bayram arpejiolari, `index.html`/`form.js` da `animalSfx` va `encourageEvery` boshqaruvlari hamda mo‘ridan chiqadigan son rangidagi yulduzchali bug‘ xalqasi amalga oshirildi.
 
+### Bosqich 5 (Tezkor video eksport)
+7. **F6:** `shared/exportVideo.mjs` + `render.mjs` + `player.js` da `counting-train` uchun `canvas.toBlob("image/png")` (`fast-canvas`) + `-preset fast` (`-crf 18`) hamda `--png` zaxira rejimi qo‘shildi (`0..5 uz` renderi `51.18s` dan **`17.92s`** ga tezlashdi; `map-facts` va `road-rules` esa `png-screenshot` rejimida tekshirildi).
+
 ---
 
 ## 6. Tekshiruv va Qabul Mezonlari (Acceptance Criteria)
@@ -107,3 +120,4 @@
 - [x] Yangi marimba kuylari audio nutqini bosib qo‘ymaydi, `0.84x` / `1.40s` bolalar ritmi saqlanadi.
 - [x] `npm run build` xatosiz yakunlanadi va brauzerda (`index.html` + `player.html`) *pop*/arpejio tovushlari hamda `step`/`animalSfx`/`encourageEvery` boshqaruvlari to‘liq ishlaydi.
 - [x] Quyosh va oy osmon bo‘ylab chapdan o‘ngga harakatlanadi, lokomotiv mo‘risidan esa son rangidagi yulduzchali bug‘ xalqasi chiqadi (`count_0_5.mp4` da tekshirilgan).
+- [x] (**F6**) `fast-canvas` + `-preset fast` yoqilganda `npm run render:counting -- 0 5 uz` (`403` kadr) `51.18s` (`--png`) o‘rniga **`17.92s`** da (`~2.86x` tezroq) xatosiz eksport bo‘ldi, kadr sifati bir xil chiqdi va `map-facts` / `road-rules` `png-screenshot` rejimida (`1 fps` smoke test) xatosiz ishladi.

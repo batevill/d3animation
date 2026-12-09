@@ -15,10 +15,42 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
 };
 
-function startStaticServer(rootDir, port) {
+function startStaticServer(rootDir, port, { maxFrameBytes = 32 * 1024 * 1024, onFrame = null } = {}) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanPath = (req.url || "/").split("?")[0];
+      if (req.method === "POST" && cleanPath === "/__frame") {
+        if (!onFrame) {
+          res.writeHead(404);
+          res.end("Frame handler disabled");
+          return;
+        }
+        const chunks = [];
+        let received = 0;
+        req.on("data", (chunk) => {
+          received += chunk.length;
+          if (received <= maxFrameBytes) {
+            chunks.push(chunk);
+          }
+        });
+        req.on("end", async () => {
+          if (received === 0 || received > maxFrameBytes) {
+            res.writeHead(400);
+            res.end(`Invalid frame size: ${received}`);
+            return;
+          }
+          try {
+            await onFrame(Buffer.concat(chunks, received));
+            res.writeHead(200);
+            res.end("ok");
+          } catch (err) {
+            res.writeHead(500);
+            res.end(err.message);
+          }
+        });
+        return;
+      }
+
       const relPath = cleanPath === "/" ? "index.html" : cleanPath.replace(/^\/+/, "");
       const filePath = path.join(rootDir, relPath);
       if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath)) {
@@ -34,6 +66,30 @@ function startStaticServer(rootDir, port) {
   });
 }
 
+async function writeToPipe(stream, buf) {
+  if (stream.destroyed || stream.writableEnded) {
+    throw new Error("FFmpeg stdin pipe closed early");
+  }
+  if (!stream.write(buf)) {
+    await new Promise((resolve, reject) => {
+      const onDrain = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = (err) => {
+        cleanup();
+        reject(err);
+      };
+      const cleanup = () => {
+        stream.off("drain", onDrain);
+        stream.off("error", onError);
+      };
+      stream.once("drain", onDrain);
+      stream.once("error", onError);
+    });
+  }
+}
+
 /**
  * Shared deterministic 1080x1920 Shorts video exporter (Playwright + FFmpeg).
  */
@@ -46,6 +102,9 @@ export async function exportShortsVideo({
   height = 1920,
   port = 5180,
   webgl = false,
+  rawCanvas = false,
+  rawCanvasSelector = "canvas",
+  preset = rawCanvas ? "fast" : "medium",
 }) {
   const distDir = path.resolve("dist");
   fs.mkdirSync(path.dirname(outVideoPath), { recursive: true });
@@ -56,7 +115,16 @@ export async function exportShortsVideo({
 
   console.log("1/3 Building production bundle & starting static server...");
   await build({ logLevel: "silent" });
-  const server = await startStaticServer(distDir, port);
+
+  let activeFfmpegStdin = null;
+  const server = await startStaticServer(distDir, port, {
+    onFrame: rawCanvas
+      ? async (frameBuf) => {
+          if (!activeFfmpegStdin) throw new Error("FFmpeg stdin is not ready");
+          await writeToPipe(activeFfmpegStdin, frameBuf);
+        }
+      : null,
+  });
 
   const launchArgs = ["--no-sandbox", "--disable-dev-shm-usage"];
   if (webgl) {
@@ -65,7 +133,7 @@ export async function exportShortsVideo({
 
   let browser;
   try {
-    console.log(`2/3 Launching headless Chrome (${width}x${height})...`);
+    console.log(`2/3 Launching headless Chrome (${width}x${height}, mode=${rawCanvas ? "fast-canvas" : "png-screenshot"}, preset=${preset})...`);
     browser = await chromium.launch({
       executablePath: "/usr/bin/google-chrome",
       headless: true,
@@ -104,7 +172,7 @@ export async function exportShortsVideo({
       "-pix_fmt",
       "yuv420p",
       "-preset",
-      "medium",
+      preset,
       "-crf",
       "18",
       "-c:a",
@@ -116,6 +184,8 @@ export async function exportShortsVideo({
       "+faststart",
       outVideoPath,
     ]);
+    activeFfmpegStdin = ffmpeg.stdin;
+    ffmpeg.stdin.on("error", () => {});
 
     let ffmpegErr = "";
     ffmpeg.stderr.on("data", (d) => {
@@ -129,19 +199,46 @@ export async function exportShortsVideo({
       });
     });
 
-    for (let f = 0; f < totalFrames; f++) {
-      const t = f / fps;
-      await page.evaluate((timeSec) => {
-        window.__renderAt(timeSec);
-      }, t);
-
-      const pngBuffer = await page.screenshot({ type: "png" });
-      if (!ffmpeg.stdin.write(pngBuffer)) {
-        await new Promise((r) => ffmpeg.stdin.once("drain", r));
+    if (rawCanvas) {
+      const batchSize = 30;
+      for (let start = 0; start < totalFrames; start += batchSize) {
+        const end = Math.min(totalFrames, start + batchSize);
+        await page.evaluate(
+          async ({ startFrame, endFrame, fpsVal, selector, expW, expH }) => {
+            const canvasEl = document.querySelector(selector);
+            if (!canvasEl) throw new Error(`Canvas not found: ${selector}`);
+            if (canvasEl.width !== expW || canvasEl.height !== expH) {
+              throw new Error(`Canvas size ${canvasEl.width}x${canvasEl.height} does not match ${expW}x${expH}`);
+            }
+            for (let f = startFrame; f < endFrame; f++) {
+              window.__renderAt(f / fpsVal);
+              const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, "image/png"));
+              if (!blob) throw new Error(`Canvas toBlob failed at frame ${f}`);
+              const resp = await fetch("/__frame", { method: "POST", body: blob });
+              if (!resp.ok) {
+                throw new Error(`Frame upload failed (${resp.status}): ${await resp.text()}`);
+              }
+            }
+          },
+          { startFrame: start, endFrame: end, fpsVal: fps, selector: rawCanvasSelector, expW: width, expH: height }
+        );
+        if (end % 150 === 0 || end === totalFrames) {
+          console.log(`  Captured ${end}/${totalFrames} frames`);
+        }
       }
+    } else {
+      for (let f = 0; f < totalFrames; f++) {
+        const t = f / fps;
+        await page.evaluate((timeSec) => {
+          window.__renderAt(timeSec);
+        }, t);
 
-      if ((f + 1) % 150 === 0 || f === totalFrames - 1) {
-        console.log(`  Captured ${f + 1}/${totalFrames} frames`);
+        const pngBuffer = await page.screenshot({ type: "png" });
+        await writeToPipe(ffmpeg.stdin, pngBuffer);
+
+        if ((f + 1) % 150 === 0 || f === totalFrames - 1) {
+          console.log(`  Captured ${f + 1}/${totalFrames} frames`);
+        }
       }
     }
 
