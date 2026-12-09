@@ -2,7 +2,7 @@
 
 **Loyiha:** `d3animation` (`projects/counting-train/`)  
 **Maqsadli auditoriya:** 3–5 yoshli bolalar (YouTube Shorts va uzun o‘quv videolari, UZ / EN)  
-**Holat:** Asosiy funksionallik yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor); `5`-bo‘limdagi dinamik poyezd yangilanishi rejalashtirilgan
+**Holat:** Asosiy funksionallik yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor); `5`-bo‘limdagi dinamik poyezd hamda `6`-bo‘limdagi AI-siz interaktiv o‘quv videolari (`colors`, `animals`, `fruits`) rejalashtirilgan
 
 ---
 
@@ -97,3 +97,83 @@ Uzun va qisqa videolarda bolalar diqqatini yanada oshirish uchun poyezd har bir 
 - [ ] `npm run render:counting -- 0 30 uz` da `8` workerli `Node Skia` renderida miltillash va kadr o‘rtasida keskin sakrash yo‘qligi.
 - [ ] `dir = -1` (o‘ngdan chapga) kadrlarda vagon tablosidagi sonlar teskari emas, to‘g‘ri o‘qilishi va mo‘ri bug‘i to‘g‘ri tomonga uchishi.
 - [ ] `3` va `6` vagonli o‘tishlarda oxirgi vagon ekrandan to‘liq chiqib ketishi hamda `npm run build` xatosiz yakunlanishi.
+
+---
+
+## 6. Rejalashtirilgan Yangi Yo‘nalish — AI-siz Interaktiv Bolalar Videolari (`colors`, `animals`, `fruits`)
+
+### Maqsad
+`d3animation` dagi tayyor vektor dvigatel va ovoz infratuzilmasidan foydalanib, **generativ AI video/rasm vositalarisiz** (100% deterministik kod + `Canvas 2D` / `Node Skia` + `Edge-TTS` + WAV SFX) 3–5 yoshli bolalar uchun savol-javob shaklidagi qiziqarli o‘quv videolarini yaratish. Har bir mavzu alohida papkada hamda **o‘zbek (`uz`) va ingliz (`en`)** tillarida eksport qilinadi.
+
+### Chiqish Papkalari Tuzilmasi (`videos/`)
+`videos/numbers/{uz,en}/` namunasiga mos ravishda har bir yangi mavzu uchun alohida papka va til bo‘limlari bo‘ladi:
+- **Ranglar (`colors`):**
+  - `videos/colors/uz/learn_colors.mp4` + `learn_colors.txt`
+  - `videos/colors/en/learn_colors.mp4` + `learn_colors.txt`
+- **Hayvonlar (`animals`):**
+  - `videos/animals/uz/learn_animals.mp4` + `learn_animals.txt`
+  - `videos/animals/en/learn_animals.mp4` + `learn_animals.txt`
+- **Mevalar (`fruits`):**
+  - `videos/fruits/uz/learn_fruits.mp4` + `learn_fruits.txt`
+  - `videos/fruits/en/learn_fruits.mp4` + `learn_fruits.txt`
+
+*(Har bir video yonida [YouTube.md](YouTube.md) shabloni asosida avtomatik tayyorlangan `.txt` metadata fayli birga saqlanadi.)*
+
+### Umumiy Interaktiv Ritm (Qoralama Formulasi)
+Har bir o‘quv elementi (~`6–8s`) bir xil **4 bosqichli mikro-sikl**da ishlaydi:
+1. **Kirish / Ishora (`1.5–2.0s`):** Rangsiz kontur, tebranayotgan hayvon silueti (yoki buta ortidan ko‘rinish) yo bo‘lmasa meva ta’rifi chiqadi.
+2. **Savol + Kutish Taymeri (`2.0–2.5s`):** Diktor savol beradi (*"Bu qaysi hayvon?"*, *"Olma qanday rangda?"*, *"Toping-chi, bu nima?"*); ekranda yumshoq `3.. 2.. 1` halqa-taymer aylanadi (hayvonlarda hayvon ovozi chalinadi) va bolaga javob aytish uchun pauza beriladi.
+3. **Ochilish + Javob + Maqtov (`2.0s`):** Siluet yorishib to‘liq rangli qahramonga aylanadi / bo‘yoq to‘ladi; diktor tasdiqlaydi (*"Bu sigir! Moo! Qoyil, topdingiz!"* / *"It's a cow! Moo! Great job!"*), konfetti va `drawMiniStar` uchqunlari chiqadi.
+4. **Mustahkamlash / Sanash (`1.0–2.0s`):** Yirik konturli so‘z kartochkasi (`RED`, `COW`, `APPLE` / o‘zbekcha juftligi) ko‘rsatiladi; mevalar videosida esa obyektlar `1` dan `N` gacha sanab chiqiladi.
+
+### Rejalashtirilgan 3 ta Video Ssenariysi
+1. **Video 2 — Learn Colors (`videos/colors/{uz,en}/`):**
+   - Elementlar: **Qizil olma (`Red`)**, **Sariq quyosh (`Yellow`)**, **Ko‘k osmon (`Blue`)**, **Yashil daraxt (`Green`)** va yakunda kamalak takrori.
+   - Xususiyati: Avval oq-qora vektor kontur chiqadi, savoldan so‘ng rang to‘lqin bo‘lib quyiladi; har bir rang **inglizcha alohida aniq talaffuz qilinadi** (`uz` versiyada o‘zbekcha savol-tushuntirish + inglizcha rang nomi talaffuzi, `en` versiyada to‘liq inglizcha).
+2. **Video 3 — Learn Animals (`videos/animals/{uz,en}/`):**
+   - Elementlar: **`Cat`, `Dog`, `Cow`, `Duck`, `Lion`**.
+   - Xususiyati: Har bir hayvon uchun ovoz (`Meow`, `Woof`, `Moo`, `Quack`, `Roar`) + siluet/buta tebranishi → *"Bu nima?" / "What animal is this?"* → kutish pauzasi → hayvon sakrab chiqishi va maqtov (*"Bu sigir! Qoyil, topdingiz!"*).
+3. **Video 4 — Learn Fruits (`videos/fruits/{uz,en}/`):**
+   - Elementlar: **`Apple`, `Banana`, `Orange`, `Strawberry`**.
+   - Xususiyati: Avval mevaning 1–2 belgisi aytiladi (rangi, shakli, ta’mi) → *"Toping-chi, bu qaysi meva?"* → ochilish va nomini aytish → ekranda mevalarni `1..N` gacha (`vois/{uz,en}/` son kliplari yordamida) sanash.
+
+### Task Rejasi (`projects/kids-quiz/` yoki umumiy modul)
+
+#### Task 1. Deklarativ Ssenariy va Bosqichli Timeline Generatori
+- **Fayllar:** `scenarios/{colors,animals,fruits}.{uz,en}.json`, `scripts/build_timeline.py`.
+- Har bir element `intro_clue` → `question_wait` (`2.0–2.5s`) → `reveal_answer` → `practice_count` (ixtiyoriy) bosqichlariga ajratiladi.
+- Diktor kliplari va SFX davomiyligi o‘lchanib, aniq `start`/`end` vaqtli `assets/timeline.json` generatsiya qilinadi.
+
+#### Task 2. AI-siz Vektor Obyektlar va Bo‘yash/Siluet Rejimlari
+- **Mavjud bazadan foydalanish:** `renderScenicBackdrop` ([drawWorld.js](projects/counting-train/src/drawWorld.js)) va `cat`/`dog` + umumiy yuz-ko‘z helperlari ([animals.js](projects/counting-train/src/animals.js)).
+- **Yangi hayvonlar (`animals.js` ga qo‘shish):** `cow`, `duck`, `lion` vektor chizmalari (`wave`, `jump`, `dance` harakatlari bilan).
+- **Yangi obyektlar (`src/props.js`):** `apple`, `banana`, `orange`, `strawberry`, `sun`, `tree`, `sky_cloud`.
+- **3 ta deterministik chizish rejimi (`drawProp(ctx, id, mode, progress)`):**
+  1. `silhouette` — qoraytirilgan/sirli shakl + yengil tebranish (`question_wait` da).
+  2. `outline_fill` — kontur ichiga `progress` (`0..1`) bo‘yicha rang to‘lishi (`colors` da).
+  3. `revealed` — to‘liq rangli, ko‘z pirpiratuvchi va sakrovchi ko‘rinish.
+
+#### Task 3. Interaktiv Quiz UI va Sanash Sahnasi (`src/quizScene.js`)
+- Yuqori savol kartochkasi, kutish paytidagi `3.. 2.. 1` vektor progress halqasi va 3 ta yulduzcha.
+- Javob ochilganda konfetti, kengayuvchi bayram halqasi va so‘z kartochkasi (emojisiz sof Canvas vektor).
+- Mevalar bosqichida `1..N` ta meva navbat bilan *pop* animatsiyasi bilan chiqib, raqam belgisi ostida sanalishi.
+- `Math.random()` ishlatmasdan 100% deterministik `renderQuizFrame(ctx, t, timeline)` funksiyasi.
+
+#### Task 4. AI-siz Audio, Ovoz Banki va SFX Mikseri (`scripts/build_audio.py`)
+- **Nutq (TTS):** Mavjud `edge-tts` (`UZ_VOICES` va `EN_VOICES`) orqali savol, ta’rif, javob va maqtov iboralarini `out/tts_tmp/` da keshlash; `colors` da o‘zbekcha jumla ichida inglizcha rang nomini alohida `EN` ovozida ulash imkoniyati; mevalarni sanashda tayyor `vois/{uz,en}/<voice>/<n>.mp3` kliplaridan foydalanish.
+- **Protsedural WAV SFX (Python `math` + `wave`):** savol `boing`, kutish `tick-tock`, javob ochilishi `tada` arpejiosi, sanash `pop` va `marimba_loop_v2.wav` fon musiqasi (nutq paytida avtomatik pasaytiriladi — *ducking*).
+- **Hayvon ovozlari (`assets/sfx/animals/`):** tabiiy eshitilishi uchun `cat.wav`, `dog.wav`, `cow.wav`, `duck.wav`, `lion.wav` (CC0/royalty-free kliplar) ni `FFmpeg` bilan bir xil balandlikka normallashtirib miks qilish.
+
+#### Task 5. Parallel Render, Brauzer Preview va Avtomatik Papkaga Eksport (`scripts/render.mjs`)
+- `exportNodeCanvas.mjs` arxitekturasi (`8` worker + `SharedArrayBuffer` + `FFmpeg` `-preset veryfast -crf 18`, `1080×1920`, `30 fps`) orqali tezkor MP4 eksporti.
+- CLI orqali avtomatik yo‘naltirish (`videos/<topic>/<lang>/<name>.mp4` + `.txt`), masalan:
+  - `npm run render:quiz -- --topic colors --lang uz` → `videos/colors/uz/learn_colors.mp4`
+  - `npm run render:quiz -- --topic colors --lang en` → `videos/colors/en/learn_colors.mp4`
+  - (`animals` va `fruits` ham xuddi shu tartibda `uz` va `en` papkalariga yoziladi; istalsa `--lang all` ikkalasini ketma-ket chiqaradi).
+- [index.html](index.html) da jonli brauzer preview kartochkasini qo‘shish (`npm run dev`).
+
+### Tekshiruv mezonlari
+- [ ] Har bir mavzu alohida papkada (`videos/colors/{uz,en}/`, `videos/animals/{uz,en}/`, `videos/fruits/{uz,en}/`) `.mp4` va [YouTube.md](YouTube.md) asosidagi `.txt` bilan yaratilishi.
+- [ ] `Node Skia` (`8` worker) renderida kadrlar orasida miltillash yo‘qligi (`Math.random()` siz determinizm).
+- [ ] Hayvon ovozi / savol → kutish taymeri → javob ochilishi audio bilan aniq sinxron yurishi va `colors` da rang nomlari inglizcha to‘g‘ri talaffuz qilinishi.
+- [ ] Ekrandagi savol, taymer, obyekt va sanash elementlari bir-birini to‘sib qo‘ymasligi hamda `npm run build` xatosiz yakunlanishi.
