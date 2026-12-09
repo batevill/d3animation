@@ -66,7 +66,7 @@ function startStaticServer(rootDir, port, { maxFrameBytes = 32 * 1024 * 1024, on
   });
 }
 
-async function writeToPipe(stream, buf) {
+export async function writeToPipe(stream, buf) {
   if (stream.destroyed || stream.writableEnded) {
     throw new Error("FFmpeg stdin pipe closed early");
   }
@@ -91,6 +91,49 @@ async function writeToPipe(stream, buf) {
 }
 
 /**
+ * Spawns FFmpeg H.264/AAC MP4 encoder reading video frames from stdin and muxing outAudioPath.
+ */
+export function spawnVideoEncoder({ inputArgs, outAudioPath, outVideoPath, preset, crf = 18 }) {
+  const ffmpeg = spawn("ffmpeg", [
+    "-y",
+    ...inputArgs,
+    "-i",
+    outAudioPath,
+    "-c:v",
+    "libx264",
+    "-pix_fmt",
+    "yuv420p",
+    "-preset",
+    preset,
+    "-crf",
+    String(crf),
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-shortest",
+    "-movflags",
+    "+faststart",
+    outVideoPath,
+  ]);
+  ffmpeg.stdin.on("error", () => {});
+
+  let ffmpegErr = "";
+  ffmpeg.stderr.on("data", (d) => {
+    ffmpegErr += d.toString();
+  });
+
+  const ffmpegDone = new Promise((resolve, reject) => {
+    ffmpeg.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg failed (${code}):\n${ffmpegErr}`));
+    });
+  });
+
+  return { ffmpeg, ffmpegDone };
+}
+
+/**
  * Shared deterministic 1080x1920 Shorts video exporter (Playwright + FFmpeg).
  */
 export async function exportShortsVideo({
@@ -104,7 +147,7 @@ export async function exportShortsVideo({
   webgl = false,
   rawCanvas = false,
   rawCanvasSelector = "canvas",
-  preset = rawCanvas ? "fast" : "medium",
+  preset = rawCanvas ? "veryfast" : "medium",
 }) {
   const distDir = path.resolve("dist");
   fs.mkdirSync(path.dirname(outVideoPath), { recursive: true });
@@ -155,49 +198,13 @@ export async function exportShortsVideo({
     const totalFrames = Math.ceil(duration * fps);
     console.log(`Rendering ${totalFrames} frames at ${fps} fps (${duration}s)...`);
 
-    const ffmpeg = spawn("ffmpeg", [
-      "-y",
-      "-f",
-      "image2pipe",
-      "-vcodec",
-      "png",
-      "-r",
-      String(fps),
-      "-i",
-      "pipe:0",
-      "-i",
+    const { ffmpeg, ffmpegDone } = spawnVideoEncoder({
+      inputArgs: ["-f", "image2pipe", "-vcodec", "png", "-r", String(fps), "-i", "pipe:0"],
       outAudioPath,
-      "-c:v",
-      "libx264",
-      "-pix_fmt",
-      "yuv420p",
-      "-preset",
-      preset,
-      "-crf",
-      "18",
-      "-c:a",
-      "aac",
-      "-b:a",
-      "192k",
-      "-shortest",
-      "-movflags",
-      "+faststart",
       outVideoPath,
-    ]);
+      preset,
+    });
     activeFfmpegStdin = ffmpeg.stdin;
-    ffmpeg.stdin.on("error", () => {});
-
-    let ffmpegErr = "";
-    ffmpeg.stderr.on("data", (d) => {
-      ffmpegErr += d.toString();
-    });
-
-    const ffmpegDone = new Promise((resolve, reject) => {
-      ffmpeg.on("close", (code) => {
-        if (code === 0) resolve();
-        else reject(new Error(`ffmpeg failed (${code}):\n${ffmpegErr}`));
-      });
-    });
 
     if (rawCanvas) {
       const batchSize = 30;

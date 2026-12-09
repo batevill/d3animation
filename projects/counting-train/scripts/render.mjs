@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
+import { exportNodeCanvasVideo } from "./exportNodeCanvas.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -20,6 +21,7 @@ let minBeat = "1.40";
 let encourageEvery = "25";
 let noAnimalSfx = false;
 let usePng = false;
+let useChrome = false;
 
 const positional = [];
 for (let i = 0; i < argv.length; i++) {
@@ -45,6 +47,8 @@ for (let i = 0; i < argv.length; i++) {
     noAnimalSfx = true;
   } else if (argv[i] === "--png") {
     usePng = true;
+  } else if (argv[i] === "--chrome") {
+    useChrome = true;
   } else if (!argv[i].startsWith("--")) {
     positional.push(argv[i]);
   }
@@ -69,6 +73,12 @@ if (positional.length >= 4) {
 }
 
 const stepMag = Math.max(1, Math.abs(parseInt(stepSize, 10) || 1));
+const fileSuffix = stepMag > 1 ? `_step${stepMag}` : "";
+const outVideoPath = path.join(rootDir, "videos", "numbers", lang, `count_${fromNum}_${toNum}${fileSuffix}.mp4`);
+const outMetaPath = outVideoPath.replace(/\.mp4$/, ".txt");
+const outAudioPath = path.join(projectDir, "out", "audio.wav");
+const timelinePath = path.join(projectDir, "assets", "timeline.json");
+
 console.log(`Generating ${lang.toUpperCase()} counting video: ${fromNum} -> ${toNum} (step=${stepMag}, voice=${voice}, speed=${speed}, gap=${gap}s, minBeat=${minBeat}s)`);
 const audioScript = path.join(__dirname, "build_audio.py");
 const audioArgs = [
@@ -82,6 +92,7 @@ const audioArgs = [
   "--gap", gap,
   "--min-beat", minBeat,
   "--encourage-every", encourageEvery,
+  "--meta-out", outMetaPath,
 ];
 if (noAnimalSfx) audioArgs.push("--no-animal-sfx");
 const audioRes = spawnSync("python3", audioArgs, { stdio: "inherit" });
@@ -89,17 +100,26 @@ if (audioRes.status !== 0) {
   process.exit(audioRes.status ?? 1);
 }
 
-const fileSuffix = stepMag > 1 ? `_step${stepMag}` : "";
-const outVideoPath = path.join(rootDir, "videos", "numbers", lang, `count_${fromNum}_${toNum}${fileSuffix}.mp4`);
-const outAudioPath = path.join(projectDir, "out", "audio.wav");
-
-await exportShortsVideo({
-  entryUrlPath: "projects/counting-train/player.html",
-  outVideoPath,
-  outAudioPath,
-  port: 5184,
-  webgl: false,
-  rawCanvas: !usePng,
-  rawCanvasSelector: "#world-canvas",
-});
+if (usePng || useChrome) {
+  await exportShortsVideo({
+    entryUrlPath: "projects/counting-train/player.html",
+    outVideoPath,
+    outAudioPath,
+    port: 5184,
+    webgl: false,
+    rawCanvas: !usePng,
+    rawCanvasSelector: "#world-canvas",
+  });
+} else {
+  await exportNodeCanvasVideo({
+    timelinePath,
+    outVideoPath,
+    outAudioPath,
+    fps: 30,
+    width: 1080,
+    height: 1920,
+    preset: "veryfast",
+    crf: 18,
+  });
+}
 

@@ -40,6 +40,12 @@ function numberToUzbek(n) {
     const prefix = h === 1 ? "yuz" : `${ONES[h]} yuz`;
     return rem === 0 ? prefix : `${prefix} ${numberToUzbek(rem)}`;
   }
+  if (n < 1000000) {
+    const th = Math.floor(n / 1000);
+    const rem = n % 1000;
+    const prefix = th === 1 ? "ming" : `${numberToUzbek(th)} ming`;
+    return rem === 0 ? prefix : `${prefix} ${numberToUzbek(rem)}`;
+  }
   return String(n);
 }
 
@@ -61,7 +67,13 @@ function numberToEnglish(n) {
     const h = Math.floor(n / 100);
     const rem = n % 100;
     const prefix = `${EN_0_19[h]} hundred`;
-    return rem === 0 ? prefix : `${prefix} ${numberToEnglish(rem)}`;
+    return rem === 0 ? prefix : `${prefix} ${numberToEnglish(rem).toLowerCase()}`;
+  }
+  if (n < 1000000) {
+    const th = Math.floor(n / 1000);
+    const rem = n % 1000;
+    const prefix = `${numberToEnglish(th)} thousand`;
+    return rem === 0 ? prefix : `${prefix} ${numberToEnglish(rem).toLowerCase()}`;
   }
   return String(n);
 }

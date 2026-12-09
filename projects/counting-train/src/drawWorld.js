@@ -197,7 +197,8 @@ function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
       ctx.stroke();
 
       ctx.fillStyle = nCol.fill;
-      ctx.font = `900 ${String(wagonItem.num).length >= 3 ? 17 : 20}px Inter, system-ui, sans-serif`;
+      const wDigits = String(wagonItem.num).length;
+      ctx.font = `900 ${wDigits >= 4 ? 15 : wDigits >= 3 ? 17 : 20}px Inter, system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(wagonItem.num), cx, cy - 144);
@@ -363,15 +364,78 @@ function drawOutlinedNumber(ctx, text, x, y, fontSize, fill, stroke, scale = 1, 
   ctx.restore();
 }
 
-function drawPill(ctx, x, y, text, bg, fg, border = "#ffffff", size = 32, maxWidth = 900) {
+function drawPartyCone(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  const s = size / 24;
+  ctx.scale(s, s);
+
+  // Confetti dots & curved streamer bursting out top-right
+  const bits = [
+    [-2, -11, 2.3, "#ffd43b"],
+    [5, -12, 2.5, "#ff6b6b"],
+    [11, -7, 2.3, "#38bdf8"],
+    [12, 1, 2.2, "#ffd43b"],
+    [6, -5, 2.0, "#ffffff"],
+  ];
+  for (const [bx, by, br, col] of bits) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#ffd43b";
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(2, -3);
+  ctx.quadraticCurveTo(6, -9, 10, -10);
+  ctx.stroke();
+
+  // Golden party cone angled toward top-right
+  ctx.fillStyle = "#ffd43b";
+  ctx.beginPath();
+  ctx.moveTo(-10, 10);
+  ctx.lineTo(-4, -5);
+  ctx.lineTo(5, 4);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#ff6b6b";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-6.5, 1.5);
+  ctx.lineTo(-1.5, 6.5);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(-10, 10);
+  ctx.lineTo(-4, -5);
+  ctx.lineTo(5, 4);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPill(ctx, x, y, text, bg, fg, border = "#ffffff", size = 32, maxWidth = 900, iconKind = null, iconRot = 0) {
   ctx.save();
   let fontSize = size;
+  const calcIconMetrics = (fs) => {
+    if (!iconKind) return { slot: 0, gap: 0 };
+    return { slot: fs * 0.92, gap: fs * 0.24 };
+  };
   ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
-  while (ctx.measureText(text).width + 48 > maxWidth && fontSize > 16) {
+  let im = calcIconMetrics(fontSize);
+  while (ctx.measureText(text).width + im.gap + im.slot + 48 > maxWidth && fontSize > 16) {
     fontSize -= 2;
     ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
+    im = calcIconMetrics(fontSize);
   }
-  const w = ctx.measureText(text).width + 44;
+  const textW = ctx.measureText(text).width;
+  const w = textW + im.gap + im.slot + 44;
   const h = fontSize + 24;
   ctx.fillStyle = bg;
   ctx.beginPath();
@@ -381,10 +445,20 @@ function drawPill(ctx, x, y, text, bg, fg, border = "#ffffff", size = 32, maxWid
   ctx.lineWidth = 4;
   ctx.stroke();
 
+  const textX = iconKind ? x - (im.gap + im.slot) / 2 : x;
   ctx.fillStyle = fg;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, x, y + 1);
+  ctx.fillText(text, textX, y + 1);
+
+  if (iconKind) {
+    const iconX = x + (textW + im.gap) / 2;
+    if (iconKind === "star") {
+      drawMiniStar(ctx, iconX, y, fontSize * 0.44, fontSize * 0.21, iconRot, "#ffd43b", "#0f172a");
+    } else if (iconKind === "party") {
+      drawPartyCone(ctx, iconX, y, fontSize * 0.86);
+    }
+  }
   ctx.restore();
 }
 
@@ -762,120 +836,6 @@ export function renderScenicBackdrop(ctx, t, themeState = { prevIdx: 0, idx: 0, 
   }
 }
 
-function drawPlaceValueBeads(ctx, num, W, pillY, sc, t, localT) {
-  if (num < 1) return;
-
-  const drawBead = (bx, by, beadR, bCol, bScale) => {
-    ctx.save();
-    ctx.translate(bx, by);
-    ctx.scale(bScale, bScale);
-    ctx.fillStyle = bCol.fill;
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = Math.max(2.6, beadR * 0.22);
-    ctx.beginPath();
-    ctx.arc(0, 0, beadR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-    ctx.beginPath();
-    ctx.arc(-beadR * 0.3, -beadR * 0.3, beadR * 0.26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  };
-
-  const drawGroupBlock = (bx, by, label, bw, bh, bg, fg, bScale) => {
-    ctx.save();
-    ctx.translate(bx, by);
-    ctx.scale(bScale, bScale);
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = Math.max(2.8, 3.2 * sc);
-    ctx.beginPath();
-    ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10 * sc);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = fg;
-    ctx.font = `900 ${Math.round(17 * sc)}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, 0, 1);
-    ctx.restore();
-  };
-
-  // 1..10: single row of individual counting beads
-  if (num <= 10) {
-    const beadR = (num > 6 ? 15 : 18) * sc;
-    const beadStep = (num > 6 ? 44 : 52) * sc;
-    const beadsY = pillY + 68 * sc;
-    for (let i = 0; i < num; i++) {
-      const beadPop = clamp01((localT - i * 0.05) / 0.20);
-      if (beadPop <= 0) continue;
-      const bx = W / 2 + (i - (num - 1) / 2) * beadStep;
-      const by = beadsY + Math.sin(t * 4 + i * 0.7) * (3 * sc);
-      drawBead(bx, by, beadR, NUM_COLORS[(i + 1) % NUM_COLORS.length], easeOutBack(beadPop));
-    }
-    return;
-  }
-
-  // 11..999+: hundreds ("100"), tens ("10"), and ones (beads)
-  const hundreds = Math.floor(num / 100);
-  const rem = num % 100;
-  const tens = Math.floor(rem / 10);
-  const ones = rem % 10;
-
-  const groupItems = [];
-  for (let i = 0; i < Math.min(hundreds, 9); i++) {
-    groupItems.push({ kind: "100", w: 50 * sc, h: 32 * sc, bg: "#a855f7", fg: "#ffffff" });
-  }
-  for (let i = 0; i < tens; i++) {
-    groupItems.push({ kind: "10", w: 40 * sc, h: 30 * sc, bg: "#ffd43b", fg: "#0f172a" });
-  }
-
-  const totalItems = groupItems.length + ones;
-  const singleRow = totalItems <= 9;
-  const row1Y = pillY + 62 * sc;
-  const row2Y = pillY + 104 * sc;
-
-  if (singleRow) {
-    const step = 46 * sc;
-    for (let i = 0; i < groupItems.length; i++) {
-      const pop = clamp01((localT - i * 0.045) / 0.20);
-      if (pop <= 0) continue;
-      const g = groupItems[i];
-      const bx = W / 2 + (i - (totalItems - 1) / 2) * step;
-      const by = row1Y + Math.sin(t * 4 + i * 0.7) * (2.5 * sc);
-      drawGroupBlock(bx, by, g.kind, g.w, g.h, g.bg, g.fg, easeOutBack(pop));
-    }
-    for (let j = 0; j < ones; j++) {
-      const idx = groupItems.length + j;
-      const pop = clamp01((localT - idx * 0.045) / 0.20);
-      if (pop <= 0) continue;
-      const bx = W / 2 + (idx - (totalItems - 1) / 2) * step;
-      const by = row1Y + Math.sin(t * 4 + idx * 0.7) * (2.5 * sc);
-      drawBead(bx, by, 13 * sc, NUM_COLORS[(j + 1) % NUM_COLORS.length], easeOutBack(pop));
-    }
-  } else {
-    // Two neat rows: Row 1 = 100/10 blocks, Row 2 = ones beads
-    const gStep = (groupItems.length > 9 ? 43 : 48) * sc;
-    for (let i = 0; i < groupItems.length; i++) {
-      const pop = clamp01((localT - i * 0.04) / 0.20);
-      if (pop <= 0) continue;
-      const g = groupItems[i];
-      const bx = W / 2 + (i - (groupItems.length - 1) / 2) * gStep;
-      const by = row1Y + Math.sin(t * 4 + i * 0.7) * (2.5 * sc);
-      drawGroupBlock(bx, by, g.kind, g.w * (groupItems.length > 9 ? 0.9 : 1), g.h, g.bg, g.fg, easeOutBack(pop));
-    }
-    const oStep = 38 * sc;
-    for (let j = 0; j < ones; j++) {
-      const pop = clamp01((localT - (groupItems.length + j) * 0.04) / 0.20);
-      if (pop <= 0) continue;
-      const bx = W / 2 + (j - (ones - 1) / 2) * oStep;
-      const by = (groupItems.length > 0 ? row2Y : row1Y) + Math.sin(t * 4 + j * 0.7) * (2.5 * sc);
-      drawBead(bx, by, 12.5 * sc, NUM_COLORS[(j + 1) % NUM_COLORS.length], easeOutBack(pop));
-    }
-  }
-}
-
 /**
  * Full player frame renderer (dynamic scenic background + 2 animals + header + confetti + hero number).
  */
@@ -911,8 +871,16 @@ export function renderCountingFrame(ctx, t, timeline) {
   const allCount = timeline.numbers.length;
   const maxVisible = Math.max(5, Math.min(10, Math.floor((W - 140) / (86 * sc))));
   const visibleNums = spokenNums.slice(-maxVisible);
-  const chipSize = (visibleNums.length > 8 ? 40 : 48) * sc;
-  const gapX = (visibleNums.length > 8 ? 72 : 86) * sc;
+  const maxNumDigits = visibleNums.reduce((m, it) => Math.max(m, String(it.num).length), 1);
+  let chipSize = (visibleNums.length > 8 ? 40 : 48) * sc;
+  let gapX = (visibleNums.length > 8 ? 72 : 86) * sc;
+  if (maxNumDigits >= 4) {
+    chipSize = (visibleNums.length > 7 ? 32 : 38) * sc;
+    gapX = Math.min((W - 110) / Math.max(1, visibleNums.length - 0.15), 118 * sc);
+  } else if (maxNumDigits === 3) {
+    chipSize = (visibleNums.length > 8 ? 35 : 40) * sc;
+    gapX = Math.min((W - 110) / Math.max(1, visibleNums.length - 0.15), 106 * sc);
+  }
 
   if (allCount > maxVisible && spokenNums.length > 0) {
     drawPill(ctx, W / 2, H * 0.08, `${spokenNums.length} / ${allCount}`, "rgba(15,23,42,0.75)", "#ffd43b", "#ffffff", Math.round(20 * sc), 240);
@@ -943,21 +911,45 @@ export function renderCountingFrame(ctx, t, timeline) {
           : `Hozir sizlar bilan ${timeline.from} dan ${timeline.to} gacha sonlarni oʻrganamiz!`);
       drawPill(ctx, W / 2, centerY + floatY, msg, "#0f172a", "#ffd43b", "#ffffff", Math.round(36 * sc), W * 0.86);
     } else if (active.kind === "encourage") {
-      const encText = `${(active.word || (timeline.lang === "en" ? "AWESOME!" : "ZOʻR!")).toUpperCase()} ⭐`;
+      const encText = (active.word || (timeline.lang === "en" ? "AWESOME!" : "ZOʻR!")).toUpperCase();
       if (pop > 0.15) {
         for (let k = 0; k < 8; k++) {
           const ang = (k * Math.PI) / 4 + t * 2.2;
-          const dist = 175 * sc + Math.sin(t * 7 + k) * 14;
-          ctx.fillStyle = k % 2 === 0 ? "#ffd43b" : "#ffffff";
-          ctx.beginPath();
-          ctx.arc(W / 2 + Math.cos(ang) * dist, centerY + Math.sin(ang) * (dist * 0.45), 9 * sc, 0, Math.PI * 2);
-          ctx.fill();
+          const wobble = Math.sin(t * 7 + k) * 10 * sc;
+          const starR = 10 * sc;
+          drawMiniStar(
+            ctx,
+            W / 2 + Math.cos(ang) * (270 * sc + wobble),
+            centerY + floatY + Math.sin(ang) * (88 * sc + wobble * 0.4),
+            starR,
+            starR * 0.46,
+            ang,
+            k % 2 === 0 ? "#ffd43b" : "#ffffff",
+            "#0f172a"
+          );
         }
       }
-      drawPill(ctx, W / 2, centerY + floatY, encText, "#ff922b", "#ffffff", "#ffffff", Math.round(46 * sc), W * 0.82);
+      drawPill(ctx, W / 2, centerY + floatY, encText, "#ff922b", "#ffffff", "#ffffff", Math.round(46 * sc), W * 0.82, "star", Math.sin(t * 3) * 0.16);
     } else if (active.kind === "outro") {
-      const outroMsg = timeline.lang === "en" ? "GREAT JOB! 🎉" : "BARAKALLA! 🎉";
-      drawPill(ctx, W / 2, centerY + floatY, outroMsg, "#40c057", "#ffffff", "#ffffff", Math.round(48 * sc), W * 0.8);
+      const outroMsg = timeline.lang === "en" ? "GREAT JOB!" : "BARAKALLA!";
+      if (pop > 0.15) {
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3 + t * 1.4;
+          const wobble = Math.sin(t * 5 + k) * 8 * sc;
+          const starR = 9 * sc;
+          drawMiniStar(
+            ctx,
+            W / 2 + Math.cos(ang) * (250 * sc + wobble),
+            centerY + floatY + Math.sin(ang) * (84 * sc + wobble * 0.4),
+            starR,
+            starR * 0.46,
+            ang,
+            k % 2 === 0 ? "#ffd43b" : "#ffffff",
+            "#0f172a"
+          );
+        }
+      }
+      drawPill(ctx, W / 2, centerY + floatY, outroMsg, "#40c057", "#ffffff", "#ffffff", Math.round(48 * sc), W * 0.8, "party");
     } else if (active.num !== null) {
       const colObj = NUM_COLORS[Math.abs(active.num) % NUM_COLORS.length];
       const numStr = String(active.num);
@@ -993,11 +985,6 @@ export function renderCountingFrame(ctx, t, timeline) {
         Math.round(34 * sc),
         W * 0.7
       );
-
-      // Visual quantity aids: 1..10 beads, or 100/10/1 place-value blocks for >= 11
-      if (active.num >= 1) {
-        drawPlaceValueBeads(ctx, active.num, W, pillY, sc, t, localT);
-      }
     }
   }
 }

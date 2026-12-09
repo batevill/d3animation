@@ -207,6 +207,7 @@ def main():
     parser.add_argument("--min-beat", dest="min_beat", type=float, default=1.40, help="Minimum total duration (speech + pause) per number so young kids can repeat")
     parser.add_argument("--encourage-every", dest="encourage_every", type=int, default=25, help="Insert short praise phrase every N numbers in >=30 videos (0 disables)")
     parser.add_argument("--no-animal-sfx", dest="no_animal_sfx", action="store_true", help="Disable subtle animal entrance bloop SFX")
+    parser.add_argument("--meta-out", dest="meta_out", default=None, help="Output path for YouTube metadata .txt file")
     args = parser.parse_args()
 
     num_speed = max(0.5, min(1.5, args.speed))
@@ -409,36 +410,105 @@ def main():
     with open(timeline_path, "w") as f:
         json.dump(timeline, f, indent=2, ensure_ascii=False)
 
-    # Generate YouTube-ready chapters.txt (00:00 Intro + grouped number sections)
-    def fmt_ts(sec):
-        total = max(0, int(sec))
-        h, rem = divmod(total, 3600)
-        m, s = divmod(rem, 60)
-        return f"{h}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
-
-    num_items = [x for x in timeline_items if x["kind"] == "number"]
-    chunk = 10
-    groups = [num_items[i:i + chunk] for i in range(0, len(num_items), chunk)]
-    if len(groups) > 1 and len(groups[-1]) <= 3:
-        groups[-2].extend(groups[-1])
-        groups.pop()
-
-    chapter_lines = ["00:00 Intro"]
-    for grp in groups:
-        a, b = grp[0]["num"], grp[-1]["num"]
-        label = f"{a}" if a == b else f"{a} - {b}"
-        chapter_lines.append(f"{fmt_ts(grp[0]['start'])} {label}")
-    chapters_text = "\n".join(chapter_lines) + "\n"
-
-    chapters_assets_path = os.path.join(assets_dir, "chapters.txt")
     step_suffix = f"_step{step_mag}" if step_mag > 1 else ""
-    chapters_out_path = os.path.join(out_dir, f"chapters_{lang}_{start_num}_{end_num}{step_suffix}.txt")
-    for cp in (chapters_assets_path, chapters_out_path):
-        with open(cp, "w", encoding="utf-8") as cf:
-            cf.write(chapters_text)
+    youtube_out_path = args.meta_out or os.path.join(ROOT_DIR, "videos", "numbers", lang, f"count_{start_num}_{end_num}{step_suffix}.txt")
+    os.makedirs(os.path.dirname(youtube_out_path), exist_ok=True)
+    youtube_text = build_youtube_metadata(lang, start_num, end_num, step_mag)
+    with open(youtube_out_path, "w", encoding="utf-8") as yf:
+        yf.write(youtube_text)
+
+    # Auto-remove any leftover standalone chapters_*.txt / youtube_*.txt clutter
+    for stale_dir in (out_dir, assets_dir):
+        for fname in os.listdir(stale_dir):
+            if fname == "chapters.txt" or (fname.endswith(".txt") and (fname.startswith("chapters_") or fname.startswith("youtube_"))):
+                os.remove(os.path.join(stale_dir, fname))
 
     print(f"Lang: {lang} | Range {start_num}..{end_num} (step={step}) | Voices: {len(voices_used)} | Duration: {timeline['duration']}s")
-    print(f"Chapters saved: {chapters_out_path}")
+    print(f"YouTube metadata saved: {youtube_out_path}")
+
+
+def build_youtube_metadata(lang, start_num, end_num, step_mag):
+    """Generates concise ready-to-paste YouTube title, description, hashtags, and tags based on YouTube.md."""
+    if lang == "en":
+        if step_mag > 1:
+            title = f"Learn to Count by {step_mag}s from {start_num} to {end_num} 🔢 | Skip Counting for Kids | Numbers for Toddlers"
+            hook = f"Let's learn to count by {step_mag}s from {start_num} to {end_num}! 🔢"
+            intro = (
+                f"Welcome to a fun and educational skip-counting lesson for kids! In this video, toddlers, "
+                f"preschoolers, and kindergarten children will learn to count by {step_mag}s from {start_num} to {end_num} step by step."
+            )
+            extra_hash = " #SkipCounting"
+            extra_tags = f", skip counting by {step_mag}, count by {step_mag}s"
+        else:
+            title = f"Learn to Count from {start_num} to {end_num} 🔢 | Counting Numbers for Kids | Numbers for Toddlers"
+            hook = f"Let's learn to count from {start_num} to {end_num}! 🔢"
+            intro = (
+                f"Welcome to a fun and educational counting lesson for kids! In this video, toddlers, "
+                f"preschoolers, and kindergarten children will learn to recognize and count numbers from {start_num} to {end_num} step by step."
+            )
+            extra_hash = ""
+            extra_tags = ""
+
+        description = (
+            f"{hook}\n\n"
+            f"{intro}\n\n"
+            "This educational video helps children develop early math skills, number recognition, and counting skills in a simple and engaging way.\n\n"
+            "🎯 Perfect for:\n"
+            "• Toddlers and preschoolers\n"
+            "• Kindergarten kids\n"
+            "• Children learning numbers\n"
+            "• Early math and counting practice\n\n"
+            "📚 Learn numbers, practice counting, and make learning fun!\n\n"
+            "👍 Like this video and subscribe to our channel for more fun counting videos and educational content for kids!\n\n"
+            f"#CountingForKids #LearnNumbers #NumbersForKids{extra_hash}"
+        )
+        tags = (
+            f"counting for kids, learn numbers, numbers for kids, counting numbers, learn to count, "
+            f"counting for toddlers, preschool counting, kindergarten math, number recognition, counting practice, "
+            f"educational videos for kids, kids learning videos, toddler learning, preschool learning, early math skills, "
+            f"numbers for toddlers, counting lesson, learn counting, number learning for kids, kids education, "
+            f"count {start_num} to {end_num}{extra_tags}"
+        )
+    else:
+        if step_mag > 1:
+            title = f"{start_num} dan {end_num} gacha {step_mag} tadan sanash 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz"
+            hook = f"Keling, {start_num} dan {end_num} gacha {step_mag} tadan sanashni birga o‘rganamiz! 🔢"
+            intro = (
+                f"Bolalar uchun qiziqarli va foydali matematika darsiga xush kelibsiz! Ushbu videoda kichkintoylar va "
+                f"maktabgacha yoshdagi bolalar {start_num} dan {end_num} gacha {step_mag} tadan bosqichma-bosqich sanashni o‘rganadilar."
+            )
+            extra_hash = " #QadamlabSanash"
+            extra_tags = f", {step_mag} tadan sanash"
+        else:
+            title = f"{start_num} dan {end_num} gacha sanashni o‘rganamiz 🔢 | Bolalar uchun sonlar | Raqamlarni o‘rganamiz"
+            hook = f"Keling, {start_num} dan {end_num} gacha sanashni o‘rganamiz! 🔢"
+            intro = (
+                f"Bolalar uchun qiziqarli va foydali sanash darsiga xush kelibsiz! Ushbu videoda kichkintoylar va "
+                f"maktabgacha yoshdagi bolalar {start_num} dan {end_num} gacha bo‘lgan sonlarni tanib olish va bosqichma-bosqich sanashni o‘rganadilar."
+            )
+            extra_hash = ""
+            extra_tags = ""
+
+        description = (
+            f"{hook}\n\n"
+            f"{intro}\n\n"
+            "Bu ta’limiy video bolalarda ilk matematika ko‘nikmalari, sonlarni tanish va to‘g‘ri sanash malakasini sodda va quvnoq tarzda rivojlantirishga yordam beradi.\n\n"
+            "🎯 Kimlar uchun:\n"
+            "• Kichkintoylar va bog‘cha yoshidagi bolalar\n"
+            "• Maktabga tayyorgarlik ko‘rayotgan bolalar\n"
+            "• Sonlarni endi o‘rganayotganlar\n"
+            "• Ilk matematika va sanash mashqlari\n\n"
+            "📚 Sonlarni o‘rganing, sanashni mashq qiling va ta’limni qiziqarli qiling!\n\n"
+            "👍 Video yoqqan bo‘lsa layk bosing va bolalar uchun yanada ko‘proq qiziqarli ta’limiy videolar uchun kanalimizga obuna bo‘ling!\n\n"
+            f"#BolalarUchunSonlar #SanashniOrganamiz #Raqamlar{extra_hash}"
+        )
+        tags = (
+            f"bolalar uchun sonlar, sanashni organamiz, raqamlar, bolalar uchun matematika, sonlarni tanish, "
+            f"bogcha bolalari uchun, kichkintoylar uchun dars, talimiy video, 0 dan 1000 gacha sanash, "
+            f"{start_num} dan {end_num} gacha sanash, uzbek tilida sonlar, bolalar uchun talim{extra_tags}"
+        )
+
+    return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{description}\n\n=== TAGS ===\n{tags}\n"
 
 
 if __name__ == "__main__":
