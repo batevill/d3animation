@@ -2,7 +2,7 @@
 
 **Loyiha:** `d3animation` (`projects/counting-train/`)  
 **Maqsadli auditoriya:** 3–5 yoshli bolalar (YouTube Shorts va uzun o‘quv videolari, UZ / EN)  
-**Holat:** Yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor)
+**Holat:** Asosiy funksionallik yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor); `5`-bo‘limdagi dinamik poyezd yangilanishi rejalashtirilgan
 
 ---
 
@@ -46,7 +46,8 @@
 
 ### F4. Poyezd Interaktivligi va Tozalangan Markaziy Ko‘rinish
 - **Markaziy ko‘rinish:** Son chiqqanda katta konturli raqam va ostida o‘qiladigan so‘z kartochkasi ko‘rsatiladi (`player.js` da `0..1000+` uchun `numberToUzbek` va `numberToEnglish`, jumladan `1000` → `"ming"` / `"One thousand"`).
-- **Poyezd (`drawTrain`):** Lokomotiv mo‘risidan har yangi sonda son rangidagi oq chegarali bug‘ xalqasi va `5` ta aylanuvchi `drawMiniStar` chiqadi; `5` ta vagon tepasida oxirgi `5` ta son (`n-4 .. n`) tablolarda aks etadi.
+- **Poyezd (`drawTrain`):** Lokomotiv mo‘risidan har yangi sonda son rangidagi oq chegarali bug‘ xalqasi va `5` ta aylanuvchi `drawMiniStar` chiqadi; `5` ta vagon tepasida esa oxirgi `5` ta son (`n-4 .. n`) tablolarda aks etadi.
+- **Kanal brendi (`drawChannelBadge`):** Har bir kadrda yuqori kichik sonlar qatori ostida (`H * 0.225`) yulduzchali ixcham `"TinyMind123"` nishoni chiziladi.
 - **Fayl:** `projects/counting-train/src/drawWorld.js`, `projects/counting-train/src/player.js`.
 
 ### F5. Qadamli Sanash (`--step`) va Avtomatik YouTube Metadata
@@ -67,3 +68,32 @@
 3. **Brauzer va CLI uyg‘unligi:** `npm run dev` da (`index.html` + `player.html`) kiritilgan parametrlar (`step`, `animalSfx`, `encourageEvery`) CLI (`render.mjs`) bilan bir xil ishlaydi.
 4. **Kesh tozaligi:** `marimba_loop` keshi `out/tts_tmp/marimba_loop_v2.wav` nomi bilan saqlanadi; intro keshlari `_v2` va `_st<step>` teglari bilan ajratilgan.
 5. **Ishlash unumdorligi:** Og‘ir `shadowBlur` o‘rniga yengil vektor figuralar va `Node Skia` parallel workerlar ishlatiladi.
+
+---
+
+## 5. Rejalashtirilgan Keyingi Yangilanish — Dinamik Poyezd
+
+### Maqsad
+Uzun va qisqa videolarda bolalar diqqatini yanada oshirish uchun poyezd har bir yangi o‘tishda bir xil emas, balki turlicha ranglar, `3..6` ta vagon va o‘zgaruvchan yo‘nalish (chapdan o‘ngga yoki o‘ngdan chapga) bilan chiqishini ta’minlash.
+
+### Talablar (`projects/counting-train/src/drawWorld.js`)
+1. **Deterministik sikl hisob-kitobi (`computeTrainPassState`):**
+   - `Math.random()` ishlatilmaydi (`Node Skia` dagi `8` ta parallel worker o‘rtasida miltillash chiqmasligi uchun).
+   - Har bir poyezd o‘tishi (`passIdx = 0, 1, 2, ...`) uchun parametrlar `timeline` (masalan, `from`, `to`, `duration`, `lang`) va `passIdx` ga bog‘langan deterministik hash (seed) orqali hisoblanadi.
+2. **Vagonlar soni (`min: 3`, `max: 6`):**
+   - Har o‘tishda vagonlar soni `carCount ∈ [3, 6]` oralig‘ida tanlanadi.
+   - Vagonlar tepasidagi tablolarda joriy ketma-ketlikdagi oxirgi `carCount` ta son (`recentNums.slice(-carCount)`) ko‘rsatiladi.
+3. **Har xil ranglar palitrasi:**
+   - Lokomotiv (`korpus`, `tom`, `chiziqlar`) va vagonlar (`body`, `roof`) uchun yorqin, bolalarga mos bir nechta rang palitralari/kombinatsiyalari qo‘llanadi; ranglar kunduzgi va tungi (`night`) fonlarda ham qora kontur bilan aniq ajralib turishi kerak.
+4. **Oldinga va orqaga harakat (`dir = 1` / `dir = -1`):**
+   - Poyezd ba’zan chapdan o‘ngga (`dir = 1`), ba’zan o‘ngdan chapga (`dir = -1`) harakatlanadi (`0`-o‘tish chapdan o‘ngga boshlanishi mumkin, keyingilari deterministik almashadi).
+   - `dir = -1` paytida vagon tepasidagi son tablolari matni (`0`, `999`, `1000`) ko‘zgudek teskari bo‘lib qolmasligi uchun alohida to‘g‘ri yo‘nalishda chiziladi.
+   - Lokomotiv mo‘risidan chiqadigan oq bug‘ va son rangidagi yulduzchali bug‘ xalqasi doim poyezd harakatiga qarshi tomonga uchadi.
+5. **Sikl chegarasi va sakrashsiz o‘tish:**
+   - Har bir o‘tish masofasi (`trainCycle`) `W` va o‘sha o‘tishdagi `carCount` uzunligiga qarab dinamik hisoblanadi, shunda poyezd ekrandan **100% chiqib ketgandan keyingina** keyingi o‘tish (yangi rang, `carCount` va `dir`) boshlanadi.
+   - Generatsiya tezligi (`Node Skia`) amalda o‘zgarmasligi kerak (`3..6` vagon o‘rtacha hozirgi `5` ta vagon yuklamasiga teng).
+
+### Tekshiruv mezonlari
+- [ ] `npm run render:counting -- 0 30 uz` da `8` workerli `Node Skia` renderida miltillash va kadr o‘rtasida keskin sakrash yo‘qligi.
+- [ ] `dir = -1` (o‘ngdan chapga) kadrlarda vagon tablosidagi sonlar teskari emas, to‘g‘ri o‘qilishi va mo‘ri bug‘i to‘g‘ri tomonga uchishi.
+- [ ] `3` va `6` vagonli o‘tishlarda oxirgi vagon ekrandan to‘liq chiqib ketishi hamda `npm run build` xatosiz yakunlanishi.

@@ -836,6 +836,37 @@ export function renderScenicBackdrop(ctx, t, themeState = { prevIdx: 0, idx: 0, 
   }
 }
 
+function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
+  ctx.save();
+  const fontSize = Math.round(20 * sc);
+  ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
+  const textW = ctx.measureText(label).width;
+  const starR = 8.5 * sc;
+  const padX = 16 * sc;
+  const gap = 9 * sc;
+  const h = 40 * sc;
+  const w = padX * 2 + starR * 2 + gap + textW;
+  const x = W / 2 - w / 2;
+  const cy = H * 0.225;
+  const y = cy - h / 2;
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.50)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+  ctx.lineWidth = 2.4 * sc;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h / 2);
+  ctx.fill();
+  ctx.stroke();
+
+  drawMiniStar(ctx, x + padX + starR, cy, starR, starR * 0.46, 0, "#ffd43b", "#0f172a");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + padX + starR * 2 + gap, cy + 1);
+  ctx.restore();
+}
+
 /**
  * Full player frame renderer (dynamic scenic background + 2 animals + header + confetti + hero number).
  */
@@ -987,4 +1018,6 @@ export function renderCountingFrame(ctx, t, timeline) {
       );
     }
   }
+
+  drawChannelBadge(ctx, W, H, sc);
 }
