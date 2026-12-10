@@ -122,14 +122,72 @@ function attachCountingMiddleware(middlewares) {
   });
 }
 
+function attachQuizMiddleware(middlewares) {
+  middlewares.use("/quiz-media", (req, res) => {
+    const cleanRel = decodeURIComponent((req.url || "").split("?")[0]).replace(/^\/+/, "");
+    const allowedRoot = path.resolve("projects/kids-quiz");
+    const target = path.resolve(allowedRoot, cleanRel);
+    if (!target.startsWith(allowedRoot) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+      res.statusCode = 404;
+      res.end("Not found");
+      return;
+    }
+    res.setHeader("Content-Type", target.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream");
+    res.setHeader("Cache-Control", "no-store");
+    fs.createReadStream(target).pipe(res);
+  });
+
+  middlewares.use("/api/quiz-build", (req, res) => {
+    const url = new URL(req.url || "", "http://localhost");
+    const topic = url.searchParams.get("topic") === "colors" ? "colors" : "colors";
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
+    const countRaw = parseInt(url.searchParams.get("count") ?? "4", 10);
+    const count = Number.isNaN(countRaw) ? 4 : Math.max(1, Math.min(10, countRaw));
+    const poolRaw = url.searchParams.get("pool") || "core";
+    const pool = ["core", "primary", "full"].includes(poolRaw) ? poolRaw : "core";
+    const sceneRaw = url.searchParams.get("scene") || "random";
+    const allowedScenes = ["random", "lake_fishing", "mountain_river", "waterfall_valley", "rainbow_pond", "sunset_valley"];
+    const scene = allowedScenes.includes(sceneRaw) ? sceneRaw : "random";
+    const fixedObjects = url.searchParams.get("fixedObjects") === "1";
+    const seedParam = url.searchParams.get("seed");
+
+    const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
+    const args = [scriptPath, "--topic", topic, "--lang", lang, "--count", String(count), "--pool", pool, "--scene", scene];
+    if (seedParam && /^\d+$/.test(seedParam)) {
+      args.push("--seed", seedParam);
+    }
+    if (fixedObjects) {
+      args.push("--fixed-objects");
+    }
+
+    const proc = spawn("python3", args);
+    let stderr = "";
+    proc.stderr.on("data", (d) => (stderr += d.toString()));
+    proc.on("close", (code) => {
+      if (code !== 0) {
+        res.statusCode = 500;
+        res.end(stderr || "Quiz audio generation failed");
+        return;
+      }
+      const timelinePath = path.resolve("projects/kids-quiz/assets/timeline.json");
+      const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify({ timeline, audioUrl: "/quiz-media/assets/audio.mp3" }));
+    });
+  });
+}
+
 function countingGeneratorPlugin() {
   return {
     name: "counting-generator-api",
     configureServer(server) {
       attachCountingMiddleware(server.middlewares);
+      attachQuizMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
       attachCountingMiddleware(server.middlewares);
+      attachQuizMiddleware(server.middlewares);
     },
   };
 }

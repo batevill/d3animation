@@ -1,29 +1,45 @@
 # Shorts Animation Studio (`d3animation`)
 
-Organized multi-track workspace for code-driven YouTube Shorts and educational counting videos (`1080x1920`, `30fps`).
+Kod asosida YouTube Shorts va bolalar uchun ta’limiy videolar (`1080×1920`, `30 fps`) yaratuvchi ko‘p yo‘nalishli studiya.
 
-## Directory Structure
-- `projects/map-facts/` — Geography & Map Facts 2D explainer (`d3-geo` + `world-atlas` real borders, animated charts, Atlas mascot, English narration)
-- `projects/road-rules/` — Auto / Driving Rules 2D top-down simulator (progress checklist, two-voice English dialogue, karaoke subtitles)
-- `projects/counting-train/` — Dynamic UZ / EN counting videos (`0..1000`, step counting, random switching voices, day/night & weather sky cycle, milestone confetti, clean hero number + word card)
-- `projects/counting-train/scripts/exportNodeCanvas.mjs` — Headless Chrome-free Node Skia (`@napi-rs/canvas`) parallel `RGBA` + FFmpeg (`-preset veryfast -crf 18`) exporter (`counting-train` default)
-- `shared/exportVideo.mjs` — Shared headless Chrome + FFmpeg MP4 exporter (`map-facts`, `road-rules`, and `counting-train` `--chrome` / `--png` fallback)
-- `videos/numbers/{uz,en}/`, `videos/facts/`, `videos/auto/` — Exported MP4 videos and matching YouTube metadata `.txt` files (`count_*.txt`)
-- `YouTube.md` — Template used by `build_audio.py` to generate each video's concise `.txt` file (title, description, hashtags, tags)
-- `.agents/skills/` — Installed Antigravity skills (`threejs-*`, `watch`, `rea-video`, `shot-director`)
+## Papkalar Tuzilmasi
+- `projects/kids-quiz/` — **Ranglarni o‘rganish viktorinasi (`Learn Colors`):** har safar tasodifiy asosiy ranglar (`10` ta rang, `25` ta vektor obyekt) va `5` xil jonli tabiat sahnasi (`lake_fishing`, `mountain_river`, `waterfall_valley`, `rainbow_pond`, `sunset_valley`), `3-2-1` taymer va `uz` versiyada inglizcha rang nomlari talaffuzi
+- `projects/counting-train/` — **Sonlar poyezdi (`Counting Train`):** `uz`/`en` tillarida `0..1000` sonlar, qadamlab sanash, almashuvchi random ovozlar, kun/tun sikli, bayram konfettisi
+- `projects/map-facts/` — **Geografiya va faktlar:** `d3-geo` + `world-atlas` xaritalari, animatsiyali grafiklar, Atlas personaji va inglizcha ovoz
+- `projects/road-rules/` — **Yo‘l harakati qoidalari:** yuqoridan ko‘rinishdagi 2D simulyator, ikki ovozli suhbat va karaoke subtitrlar
+- `shared/exportNodeCanvas.mjs` — Chrome’siz tezkor `Node Skia` (`@napi-rs/canvas`) parallel `RGBA` + `FFmpeg` (`-preset veryfast -crf 18`) eksport dvigateli (`counting-train` va `kids-quiz` uchun)
+- `shared/exportVideo.mjs` — Headless Chrome + `FFmpeg` MP4 eksport dvigateli (`map-facts`, `road-rules` hamda `--chrome` / `--png` zaxira rejimlari)
+- `videos/colors/{uz,en}/`, `videos/numbers/{uz,en}/`, `videos/facts/`, `videos/auto/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari
+- `YouTube.md` — Video yonida qisqa `.txt` metadata (sarlavha, tavsif, hashtag va teglar) yaratish shabloni
+- `.agents/skills/` — O‘rnatilgan Antigravity ko‘nikmalari (`threejs-*`, `watch`, `rea-video`, `shot-director`)
 
-## Commands
-- Live preview studio hub: `npm run dev` (open `http://localhost:5173`)
-- Build all projects: `npm run build`
-- Render Map Facts MP4: `npm run render:map-facts` -> `videos/facts/uzbekistan_facts.mp4`
-- Render Road Rules MP4: `npm run render:road-rules` -> `videos/auto/traffic.mp4`
-- Render Counting Train MP4 + YouTube `.txt` (UZ): `npm run render:counting -- 0 5 uz` -> `videos/numbers/uz/count_0_5.mp4` + `count_0_5.txt`
-- Render Counting Train MP4 + YouTube `.txt` (EN): `npm run render:counting -- 0 5 en` -> `videos/numbers/en/count_0_5.mp4` + `count_0_5.txt`
-- Skip Counting (by 2s/5s/10s): `npm run render:counting -- 0 100 en --step 5` -> `videos/numbers/en/count_0_100_step5.mp4` + `count_0_100_step5.txt`
-- Useful `render:counting` flags: `--step <N>`, `--voice <id|random>`, `--speed <0.84>`, `--gap <0.55>`, `--min-beat <1.40>`, `--encourage-every <25|50|0>`, `--no-animal-sfx`, `--chrome` (Chrome fast-canvas fallback), `--png` (Chrome PNG screenshot fallback)
+## Buyruqlar
 
-## Voice Bank (`vois/`)
-- **Voices:** `16` total (`9` Uzbek in `vois/uz/`, `7` English in `vois/en/`)
-- **Generated number range:** `0` .. `1000` (`1,001` numbers per voice; complete `0..1000` bank)
-- **Generated audio files:** `16,016` number clips (`9,009` UZ + `7,007` EN) + `48` phrase clips (`16` outro + `32` encouragement clips) and `marimba_loop.mp3` in `projects/counting-train/phrases/`
-- **Regenerate / extend range:** `python3 vois/generate_vois.py --from 0 --to 1000`
+### Umumiy
+- **Brauzerda jonli ko‘rish (Studio Hub):** `npm run dev` (`http://localhost:5173`)
+- **Barcha loyihalarni yig‘ish (build):** `npm run build`
+
+### 1. Ranglar Viktorinasi (`render:colors`)
+Har safar ranglar, obyektlar va tabiat manzarasi **avtomatik tasodifiy** tanlanadi. Shunchaki ranglar soni (`1`–`10`) va tilni (`uz`, `en`, `all`) yozasiz:
+- **O‘zbekcha (`4` ta tasodifiy rang):** `npm run render:colors 4 uz`
+- **Inglizcha (`7` ta tasodifiy rang):** `npm run render:colors 7 en`
+- **Barcha `10` ta rang bilan (qora va oq ham):** `npm run render:colors 10 uz`
+- **Ham `uz`, ham `en` ni bittada chiqarish:** `npm run render:colors 4 all`
+
+*(Tayyor `.mp4` va `.txt` fayllar `videos/colors/uz/` hamda `videos/colors/en/` papkasiga tushadi.)*
+
+### 2. Sonlar Poyezdi (`render:counting`)
+- **O‘zbekcha MP4 + YouTube `.txt`:** `npm run render:counting -- 0 5 uz` → `videos/numbers/uz/count_0_5.mp4` + `count_0_5.txt`
+- **Inglizcha MP4 + YouTube `.txt`:** `npm run render:counting -- 0 5 en` → `videos/numbers/en/count_0_5.mp4` + `count_0_5.txt`
+- **Qadamlab sanash (`2`, `5`, `10` tadan):** `npm run render:counting -- 0 100 en --step 5` → `videos/numbers/en/count_0_100_step5.mp4` + `count_0_100_step5.txt`
+- **Qo‘shimcha misollar:** `npm run render:counting -- 0 30 uz --speed 0.84 --gap 0.55 --min-beat 1.40 --encourage-every 25 --no-animal-sfx` (`--chrome` yoki `--png` — brauzer orqali zaxira eksport)
+
+### 3. Boshqa Loyihalar
+- **Map Facts MP4:** `npm run render:map-facts` → `videos/facts/uzbekistan_facts.mp4`
+- **Road Rules MP4:** `npm run render:road-rules` → `videos/auto/traffic.mp4`
+
+## Ovoz Banki (`vois/`)
+- **Ovozlar:** jami `16` ta (`9` ta o‘zbekcha `vois/uz/` papkasida, `7` ta inglizcha `vois/en/` papkasida)
+- **Tayyor sonlar oralig‘i:** `0` .. `1000` (har bir ovoz uchun `1,001` tadan son)
+- **Audio fayllar:** `16,016` ta son klipi (`9,009` UZ + `7,007` EN), `48` ta ibora klipi (`16` ta `outro` + `32` ta rag‘bat) va `marimba_loop.mp3` (`projects/counting-train/phrases/`)
+- **Qayta yaratish / yangilash:** `python3 vois/generate_vois.py --from 0 --to 1000`

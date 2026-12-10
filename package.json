@@ -11,7 +11,8 @@
     "render:map-facts": "python3 projects/map-facts/scripts/build_audio.py && node projects/map-facts/scripts/render.mjs",
     "audio:road-rules": "python3 projects/road-rules/scripts/build_audio.py",
     "render:road-rules": "python3 projects/road-rules/scripts/build_audio.py && node projects/road-rules/scripts/render.mjs",
-    "render:counting": "node projects/counting-train/scripts/render.mjs"
+    "render:counting": "node projects/counting-train/scripts/render.mjs",
+    "render:colors": "node projects/kids-quiz/scripts/render.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

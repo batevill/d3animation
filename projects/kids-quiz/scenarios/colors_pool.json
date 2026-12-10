@@ -1,0 +1,369 @@
+{
+  "colors": [
+    {
+      "id": "red",
+      "tier": "core",
+      "primary": true,
+      "group": "warm",
+      "en": "Red",
+      "uz": "Qizil",
+      "fill": "#ef4444",
+      "shade": "#dc2626",
+      "stroke": "#7f1d1d",
+      "bgTint": "#fee2e2",
+      "objects": [
+        {
+          "id": "apple",
+          "enName": "red apple",
+          "uzName": "qizil olma",
+          "enLook": "Look at this yummy apple!",
+          "enQuestion": "What color is this apple?",
+          "uzLook": "Mana bu mazali olmaga qarang!",
+          "uzQuestion": "Bu olma qanday rangda?"
+        },
+        {
+          "id": "strawberry",
+          "enName": "red strawberry",
+          "uzName": "qizil qulupnay",
+          "enLook": "Look at this sweet berry!",
+          "enQuestion": "What color is this strawberry?",
+          "uzLook": "Mana bu shirin qulupnayga qarang!",
+          "uzQuestion": "Bu qulupnay qanday rangda?"
+        },
+        {
+          "id": "car",
+          "enName": "red car",
+          "uzName": "qizil mashina",
+          "enLook": "Beep beep! Look at this fast car!",
+          "enQuestion": "What color is this car?",
+          "uzLook": "Bip-bip! Mana bu mashinaga qarang!",
+          "uzQuestion": "Bu mashina qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "yellow",
+      "tier": "core",
+      "primary": true,
+      "group": "warm",
+      "en": "Yellow",
+      "uz": "Sariq",
+      "fill": "#facc15",
+      "shade": "#eab308",
+      "stroke": "#854d0e",
+      "bgTint": "#fef9c3",
+      "objects": [
+        {
+          "id": "sun",
+          "enName": "yellow sun",
+          "uzName": "sariq quyosh",
+          "enLook": "Look up at the bright sun!",
+          "enQuestion": "What color is the sun?",
+          "uzLook": "Mana bu yorqin quyoshga qarang!",
+          "uzQuestion": "Bu quyosh qanday rangda?"
+        },
+        {
+          "id": "banana",
+          "enName": "yellow banana",
+          "uzName": "sariq banan",
+          "enLook": "Look at this sweet banana!",
+          "enQuestion": "What color is this banana?",
+          "uzLook": "Mana bu shirin bananga qarang!",
+          "uzQuestion": "Bu banan qanday rangda?"
+        },
+        {
+          "id": "duck",
+          "enName": "yellow duck",
+          "uzName": "sariq oʻrdakcha",
+          "enLook": "Quack quack! Look at this cute duck!",
+          "enQuestion": "What color is this duck?",
+          "uzLook": "Gʻaq-gʻaq! Mana bu oʻrdakchaga qarang!",
+          "uzQuestion": "Bu oʻrdakcha qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "tier": "core",
+      "primary": true,
+      "group": "cool",
+      "en": "Blue",
+      "uz": "Koʻk",
+      "fill": "#3b82f6",
+      "shade": "#2563eb",
+      "stroke": "#1e3a8a",
+      "bgTint": "#dbeafe",
+      "objects": [
+        {
+          "id": "whale",
+          "enName": "blue whale",
+          "uzName": "koʻk kit",
+          "enLook": "Splash! Look at this friendly whale!",
+          "enQuestion": "What color is this whale?",
+          "uzLook": "Mana bu katta kitga qarang!",
+          "uzQuestion": "Bu kit qanday rangda?"
+        },
+        {
+          "id": "sky_cloud",
+          "enName": "blue sky",
+          "uzName": "koʻk osmon",
+          "enLook": "Look behind the fluffy cloud!",
+          "enQuestion": "What color is the sky?",
+          "uzLook": "Bulut ortidagi osmonga qarang!",
+          "uzQuestion": "Bu osmon qanday rangda?"
+        },
+        {
+          "id": "butterfly",
+          "enName": "blue butterfly",
+          "uzName": "koʻk kapalak",
+          "enLook": "Flutter flutter! Look at this butterfly!",
+          "enQuestion": "What color is this butterfly?",
+          "uzLook": "Mana bu chiroyli kapalakka qarang!",
+          "uzQuestion": "Bu kapalak qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "tier": "core",
+      "primary": false,
+      "group": "cool",
+      "en": "Green",
+      "uz": "Yashil",
+      "fill": "#22c55e",
+      "shade": "#16a34a",
+      "stroke": "#14532d",
+      "bgTint": "#dcfce7",
+      "objects": [
+        {
+          "id": "tree",
+          "enName": "green tree",
+          "uzName": "yashil daraxt",
+          "enLook": "Look at this big park tree!",
+          "enQuestion": "What color are the leaves?",
+          "uzLook": "Mana bu baland daraxtga qarang!",
+          "uzQuestion": "Daraxt barglari qanday rangda?"
+        },
+        {
+          "id": "frog",
+          "enName": "green frog",
+          "uzName": "yashil qurbaqa",
+          "enLook": "Ribbit ribbit! Look at this little frog!",
+          "enQuestion": "What color is this frog?",
+          "uzLook": "Kva-kva! Mana bu qurbaqaga qarang!",
+          "uzQuestion": "Bu qurbaqa qanday rangda?"
+        },
+        {
+          "id": "leaf",
+          "enName": "green leaf",
+          "uzName": "yashil barg",
+          "enLook": "Look at this fresh leaf!",
+          "enQuestion": "What color is this leaf?",
+          "uzLook": "Mana bu chiroyli bargga qarang!",
+          "uzQuestion": "Bu barg qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "orange",
+      "tier": "core",
+      "primary": false,
+      "group": "warm",
+      "en": "Orange",
+      "uz": "Toʻq sariq",
+      "fill": "#f97316",
+      "shade": "#ea580c",
+      "stroke": "#7c2d12",
+      "bgTint": "#ffedd5",
+      "objects": [
+        {
+          "id": "orange_fruit",
+          "enName": "orange",
+          "uzName": "apelsin",
+          "enLook": "Look at this juicy citrus fruit!",
+          "enQuestion": "What color is this fruit?",
+          "uzLook": "Mana bu sersuv apelsinga qarang!",
+          "uzQuestion": "Bu apelsin qanday rangda?"
+        },
+        {
+          "id": "carrot",
+          "enName": "orange carrot",
+          "uzName": "sabzi",
+          "enLook": "Crunch crunch! Look at this carrot!",
+          "enQuestion": "What color is this carrot?",
+          "uzLook": "Mana bu mazali sabziga qarang!",
+          "uzQuestion": "Bu sabzi qanday rangda?"
+        },
+        {
+          "id": "pumpkin",
+          "enName": "orange pumpkin",
+          "uzName": "qovoq",
+          "enLook": "Look at this big round pumpkin!",
+          "enQuestion": "What color is this pumpkin?",
+          "uzLook": "Mana bu katta qovoqqa qarang!",
+          "uzQuestion": "Bu qovoq qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "purple",
+      "tier": "core",
+      "primary": false,
+      "group": "cool",
+      "en": "Purple",
+      "uz": "Binafsha",
+      "fill": "#8b5cf6",
+      "shade": "#7c3aed",
+      "stroke": "#4c1d95",
+      "bgTint": "#ede9fe",
+      "objects": [
+        {
+          "id": "grapes",
+          "enName": "purple grapes",
+          "uzName": "binafsha uzum",
+          "enLook": "Look at these sweet grapes!",
+          "enQuestion": "What color are these grapes?",
+          "uzLook": "Mana bu shirin uzumga qarang!",
+          "uzQuestion": "Bu uzum qanday rangda?"
+        },
+        {
+          "id": "octopus",
+          "enName": "purple octopus",
+          "uzName": "binafsha sakkizoyoq",
+          "enLook": "Look at this wiggly octopus!",
+          "enQuestion": "What color is this octopus?",
+          "uzLook": "Mana bu quvnoq sakkizoyoqqa qarang!",
+          "uzQuestion": "Bu sakkizoyoq qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "pink",
+      "tier": "core",
+      "primary": false,
+      "group": "warm",
+      "en": "Pink",
+      "uz": "Pushti",
+      "fill": "#ec4899",
+      "shade": "#db2777",
+      "stroke": "#831843",
+      "bgTint": "#fce7f3",
+      "objects": [
+        {
+          "id": "flower",
+          "enName": "pink flower",
+          "uzName": "pushti gul",
+          "enLook": "Look at this pretty flower!",
+          "enQuestion": "What color is this flower?",
+          "uzLook": "Mana bu chiroyli gulga qarang!",
+          "uzQuestion": "Bu gul qanday rangda?"
+        },
+        {
+          "id": "ice_cream",
+          "enName": "pink ice cream",
+          "uzName": "pushti muzqaymoq",
+          "enLook": "Yum! Look at this sweet ice cream!",
+          "enQuestion": "What color is this ice cream?",
+          "uzLook": "Mana bu shirin muzqaymoqqa qarang!",
+          "uzQuestion": "Bu muzqaymoq qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "brown",
+      "tier": "core",
+      "primary": false,
+      "group": "warm",
+      "en": "Brown",
+      "uz": "Jigarrang",
+      "fill": "#b45309",
+      "shade": "#92400e",
+      "stroke": "#451a03",
+      "bgTint": "#fef3c7",
+      "objects": [
+        {
+          "id": "bear",
+          "enName": "brown bear",
+          "uzName": "jigarrang ayiqcha",
+          "enLook": "Look at this friendly bear!",
+          "enQuestion": "What color is this bear?",
+          "uzLook": "Mana bu yumshoq ayiqchaga qarang!",
+          "uzQuestion": "Bu ayiqcha qanday rangda?"
+        },
+        {
+          "id": "acorn",
+          "enName": "brown acorn",
+          "uzName": "jigarrang yongʻoq",
+          "enLook": "Look at this little forest acorn!",
+          "enQuestion": "What color is this acorn?",
+          "uzLook": "Mana bu oʻrmon yongʻogʻiga qarang!",
+          "uzQuestion": "Bu yongʻoq qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "black",
+      "tier": "full",
+      "primary": false,
+      "group": "neutral",
+      "en": "Black",
+      "uz": "Qora",
+      "fill": "#1e293b",
+      "shade": "#0f172a",
+      "stroke": "#020617",
+      "bgTint": "#e2e8f0",
+      "objects": [
+        {
+          "id": "hat",
+          "enName": "black hat",
+          "uzName": "qora shlyapa",
+          "enLook": "Look at this magic hat!",
+          "enQuestion": "What color is this hat?",
+          "uzLook": "Mana bu sehrli shlyapaga qarang!",
+          "uzQuestion": "Bu shlyapa qanday rangda?"
+        },
+        {
+          "id": "black_cat",
+          "enName": "black cat",
+          "uzName": "qora mushukcha",
+          "enLook": "Meow meow! Look at this kitty!",
+          "enQuestion": "What color is this cat?",
+          "uzLook": "Miyov-miyov! Mana bu mushukchaga qarang!",
+          "uzQuestion": "Bu mushukcha qanday rangda?"
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "tier": "full",
+      "primary": false,
+      "group": "neutral",
+      "en": "White",
+      "uz": "Oq",
+      "fill": "#ffffff",
+      "shade": "#e2e8f0",
+      "stroke": "#334155",
+      "bgTint": "#e2e8f0",
+      "objects": [
+        {
+          "id": "snowman",
+          "enName": "white snowman",
+          "uzName": "oq qorbobo",
+          "enLook": "Look at this happy snowman!",
+          "enQuestion": "What color is this snowman?",
+          "uzLook": "Mana bu quvnoq qorboboga qarang!",
+          "uzQuestion": "Bu qorbobo qanday rangda?"
+        },
+        {
+          "id": "sheep",
+          "enName": "white sheep",
+          "uzName": "oq qoʻzichoq",
+          "enLook": "Baa baa! Look at this fluffy sheep!",
+          "enQuestion": "What color is this sheep?",
+          "uzLook": "Ba-a! Mana bu qoʻzichoqqa qarang!",
+          "uzQuestion": "Bu qoʻzichoq qanday rangda?"
+        }
+      ]
+    }
+  ]
+}

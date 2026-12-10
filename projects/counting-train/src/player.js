@@ -123,9 +123,11 @@ async function startDirectFolderPlayer() {
   const overlayTitle = document.getElementById("overlay-title");
   const manualPlayBtn = document.getElementById("manual-play-btn");
   const replayBtn = document.getElementById("replay-btn");
-  const backBtn = document.querySelector(".top-bar a.btn");
+  const backBtn = document.getElementById("back-btn") || document.querySelector(".top-bar a.btn");
+  const hubBtn = document.getElementById("hub-btn");
 
   if (lang === "en") {
+    if (hubBtn) hubBtn.textContent = "Categories";
     if (backBtn) backBtn.textContent = "← Back";
     replayBtn.textContent = "Replay";
     manualPlayBtn.textContent = "▶ Play";

@@ -63,6 +63,8 @@ if (langSelect) {
         : { "25": "Har 25 sonda", "50": "Har 50 sonda", "0": "O‘chirilgan (0)" }
     );
     if (submitBtn) submitBtn.textContent = isEn ? "Start →" : "Boshlash →";
+    const hubBackBtn = document.getElementById("hub-back-btn");
+    if (hubBackBtn) hubBackBtn.textContent = isEn ? "← Categories" : "← Kategoriyalar";
   };
   langSelect.addEventListener("change", syncFormLang);
   syncFormLang();
