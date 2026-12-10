@@ -139,22 +139,33 @@ function attachQuizMiddleware(middlewares) {
 
   middlewares.use("/api/quiz-build", (req, res) => {
     const url = new URL(req.url || "", "http://localhost");
-    const topic = url.searchParams.get("topic") === "colors" ? "colors" : "colors";
+    const topic = url.searchParams.get("topic") === "animals" ? "animals" : "colors";
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
-    const countRaw = parseInt(url.searchParams.get("count") ?? "4", 10);
-    const count = Number.isNaN(countRaw) ? 4 : Math.max(1, Math.min(10, countRaw));
-    const poolRaw = url.searchParams.get("pool") || "core";
-    const pool = ["core", "primary", "full"].includes(poolRaw) ? poolRaw : "core";
+    const maxCount = topic === "animals" ? 34 : 10;
+    const defaultCount = topic === "animals" ? 5 : 4;
+    const countRaw = parseInt(url.searchParams.get("count") ?? String(defaultCount), 10);
+    const count = Number.isNaN(countRaw) ? defaultCount : Math.max(1, Math.min(maxCount, countRaw));
+    const poolRaw = url.searchParams.get("pool") || (topic === "animals" ? "all" : "core");
+    const allowedPools = topic === "animals" ? ["all", "wonder", "farm", "wild", "water", "critters"] : ["core", "primary", "full"];
+    const pool = allowedPools.includes(poolRaw) ? poolRaw : allowedPools[0];
     const sceneRaw = url.searchParams.get("scene") || "random";
     const allowedScenes = ["random", "lake_fishing", "mountain_river", "waterfall_valley", "rainbow_pond", "sunset_valley"];
     const scene = allowedScenes.includes(sceneRaw) ? sceneRaw : "random";
     const fixedObjects = url.searchParams.get("fixedObjects") === "1";
     const seedParam = url.searchParams.get("seed");
+    const animalsParam = (url.searchParams.get("animals") || "").replace(/[^a-zA-Z_,]/g, "");
+    const colorsParam = (url.searchParams.get("colors") || "").replace(/[^a-zA-Z_,]/g, "");
 
     const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
     const args = [scriptPath, "--topic", topic, "--lang", lang, "--count", String(count), "--pool", pool, "--scene", scene];
     if (seedParam && /^\d+$/.test(seedParam)) {
       args.push("--seed", seedParam);
+    }
+    if (topic === "animals" && animalsParam) {
+      args.push("--animals", animalsParam);
+    }
+    if (topic === "colors" && colorsParam) {
+      args.push("--colors", colorsParam);
     }
     if (fixedObjects) {
       args.push("--fixed-objects");
@@ -212,7 +223,7 @@ export default defineConfig({
   plugins: [countingGeneratorPlugin()],
   server: {
     watch: {
-      ignored: ["**/out/**", "**/assets/**", "**/vois/**", "**/phrases/**"],
+      ignored: ["**/out/**", "**/assets/**", "**/vois/**", "**/phrases/**", "**/voicebank/**"],
     },
   },
   build: {

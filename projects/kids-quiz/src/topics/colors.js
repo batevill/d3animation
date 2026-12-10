@@ -1,47 +1,9 @@
 import poolData from "../../scenarios/colors_pool.json" with { type: "json" };
+import { createSeededRng, orderForContrast, shuffleWithRng } from "./topicUtils.js";
 
 export const COLOR_POOL = poolData.colors;
 export const COLOR_BY_ID = Object.fromEntries(COLOR_POOL.map((c) => [c.id, c]));
-
-/**
- * Deterministic 32-bit Mulberry32 PRNG so JS preview and Python audio builder
- * can share reproducible seeded selections when needed.
- */
-export function createSeededRng(seed) {
-  let a = (Number(seed) >>> 0) || 1;
-  return function next() {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffleWithRng(arr, rng) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-/**
- * Interleave warm and cool/neutral colors so adjacent cards always look visually distinct.
- */
-function orderForContrast(items) {
-  if (items.length <= 2) return items;
-  const remaining = [...items];
-  const ordered = [remaining.shift()];
-  while (remaining.length > 0) {
-    const prev = ordered[ordered.length - 1];
-    const diffIdx = remaining.findIndex((c) => c.group !== prev.group);
-    const pickIdx = diffIdx >= 0 ? diffIdx : 0;
-    ordered.push(remaining.splice(pickIdx, 1)[0]);
-  }
-  return ordered;
-}
+export { createSeededRng };
 
 export function getPoolForPreset(poolPreset = "core") {
   if (poolPreset === "primary") {

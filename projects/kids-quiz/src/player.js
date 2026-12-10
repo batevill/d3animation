@@ -34,9 +34,10 @@ if (isExport) {
 }
 
 async function startLiveQuizPlayer() {
+  const topic = params.get("topic") === "animals" ? "animals" : "colors";
   const lang = params.get("lang") === "en" ? "en" : "uz";
-  const count = params.get("count") || "4";
-  const pool = params.get("pool") || "core";
+  const count = params.get("count") || (topic === "animals" ? "5" : "4");
+  const pool = params.get("pool") || (topic === "animals" ? "all" : "core");
   const scene = params.get("scene") || "random";
   const fixedObjects = params.get("fixedObjects") === "1" ? "1" : "0";
   let seed = params.get("seed") || "";
@@ -50,6 +51,9 @@ async function startLiveQuizPlayer() {
   const backBtn = document.getElementById("back-btn");
   const hubBtn = document.getElementById("hub-btn");
 
+  if (backBtn) {
+    backBtn.href = `./index.html?topic=${topic}`;
+  }
   if (lang === "en") {
     if (hubBtn) hubBtn.textContent = "Categories";
     if (backBtn) backBtn.textContent = "← Back";
@@ -85,14 +89,21 @@ async function startLiveQuizPlayer() {
     }
     overlay.classList.remove("hidden");
     manualPlayBtn.classList.add("hidden");
-    overlayTitle.textContent = lang === "en" ? "Generating random colors & audio..." : "Tasodifiy ranglar va ovoz tayyorlanmoqda...";
+    overlayTitle.textContent =
+      topic === "animals"
+        ? lang === "en"
+          ? "Generating random animals & audio..."
+          : "Tasodifiy hayvonlar va ovoz tayyorlanmoqda..."
+        : lang === "en"
+          ? "Generating random colors & audio..."
+          : "Tasodifiy ranglar va ovoz tayyorlanmoqda...";
 
     if (forceNewSeed) {
       seed = String(Math.floor(Math.random() * 90000) + 10000);
     }
 
     const q = new URLSearchParams({
-      topic: "colors",
+      topic,
       lang,
       count,
       pool,

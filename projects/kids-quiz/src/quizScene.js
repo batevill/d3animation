@@ -1,6 +1,6 @@
 /**
- * Deterministic 1080x1920 Kids Color Quiz Scene Renderer (Node Skia + Browser).
- * Zero Math.random() calls; all variation comes from timeline.json.
+ * Deterministic 1080x1920 Kids Quiz Scene Renderer (Node Skia + Browser).
+ * Supports both "colors" and "animals" topics with zero Math.random() calls.
  */
 import {
   FONT_FAMILY,
@@ -10,13 +10,36 @@ import {
   drawOutlinedText,
   drawWrappedPill,
   easeOutBack,
-  lerpHex,
 } from "../../../shared/canvasHelpers.js";
 import { drawColorProp } from "./props/colorProps.js";
+import { drawAnimalProp } from "./props/animalProps.js";
 import { renderNatureScene } from "./natureScenes.js";
 
 export function renderCalmQuizBackdrop(ctx, t, accentHex = null, tintStrength = 0, sceneId = "mountain_river") {
   renderNatureScene(ctx, t, sceneId, accentHex, tintStrength);
+}
+
+function getItemIndex(obj) {
+  if (!obj) return null;
+  if (typeof obj.itemIndex === "number") return obj.itemIndex;
+  if (typeof obj.colorIndex === "number") return obj.colorIndex;
+  return null;
+}
+
+function isRevealedKind(kind) {
+  return kind === "reveal_fill" || kind === "reveal_answer" || kind === "reinforce";
+}
+
+function isDarkAccentText(pick) {
+  return Boolean(pick?.darkText || pick?.colorId === "yellow" || pick?.colorId === "white");
+}
+
+function drawTopicProp(ctx, topic, pick, mode, progress, t) {
+  if (topic === "animals") {
+    drawAnimalProp(ctx, pick.propId || pick.animalId, pick, mode, progress, t);
+  } else {
+    drawColorProp(ctx, pick.propId, pick, mode, progress, t);
+  }
 }
 
 function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
@@ -49,15 +72,51 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
   ctx.restore();
 }
 
-function drawPaletteStrip(ctx, W, H, sc, picks, unlockedCount, activeIdx, t) {
+function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx, t) {
   if (!picks || picks.length === 0) return;
-  const count = picks.length;
-  const dotR = (count > 7 ? 20 : count > 5 ? 24 : 28) * sc;
-  const gap = Math.min((W - 140) / count, (count > 7 ? 64 : 84) * sc);
+  const total = picks.length;
+  const isAnimals = topic === "animals";
   const y = H * 0.138;
 
-  picks.forEach((p, idx) => {
-    const x = W / 2 + (idx - (count - 1) / 2) * gap;
+  // For > 10 items (e.g. 25 or 34 animals), render a compact counter pill + 8-slot sliding window
+  let startIdx = 0;
+  let endIdx = total;
+  let counterW = 0;
+  const maxVisible = 8;
+
+  if (total > 10) {
+    const focus = activeIdx >= 0 ? activeIdx : Math.max(0, unlockedCount - 1);
+    startIdx = Math.max(0, Math.min(total - maxVisible, focus - Math.floor(maxVisible / 2)));
+    endIdx = Math.min(total, startIdx + maxVisible);
+    counterW = 110 * sc;
+  }
+
+  const visible = picks.slice(startIdx, endIdx);
+  const visCount = visible.length;
+  const dotR = (visCount > 7 ? 20 : visCount > 5 ? 24 : 28) * sc;
+  const availW = W - 140 - (counterW ? counterW + 18 * sc : 0);
+  const gap = Math.min(availW / visCount, (visCount > 7 ? 64 : 84) * sc);
+  const stripCenterX = W / 2 + (counterW ? (counterW + 18 * sc) * 0.5 : 0);
+
+  if (counterW > 0) {
+    const labelNum = Math.min(total, Math.max(1, unlockedCount || (activeIdx >= 0 ? activeIdx + 1 : 1)));
+    const counterX = stripCenterX - ((visCount - 1) * gap) / 2 - dotR - 18 * sc - counterW / 2;
+    drawWrappedPill(
+      ctx,
+      counterX,
+      y,
+      `${labelNum}/${total}`,
+      "rgba(15, 23, 42, 0.72)",
+      "#ffd43b",
+      "#ffffff",
+      Math.round(22 * sc),
+      counterW
+    );
+  }
+
+  visible.forEach((p, localIdx) => {
+    const idx = startIdx + localIdx;
+    const x = stripCenterX + (localIdx - (visCount - 1) / 2) * gap;
     const isUnlocked = idx < unlockedCount;
     const isCurrent = idx === activeIdx;
 
@@ -69,31 +128,57 @@ function drawPaletteStrip(ctx, W, H, sc, picks, unlockedCount, activeIdx, t) {
     }
 
     if (isUnlocked) {
-      ctx.fillStyle = p.fill;
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 4 * sc;
-      ctx.beginPath();
-      ctx.arc(0, 0, dotR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      if (isAnimals) {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = p.fill;
+        ctx.lineWidth = 4.2 * sc;
+        ctx.beginPath();
+        ctx.arc(0, 0, dotR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.2 * sc;
-      ctx.stroke();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, dotR - 3 * sc, 0, Math.PI * 2);
+        ctx.clip();
+        const miniScale = (dotR * 0.72) / 140;
+        ctx.scale(miniScale, miniScale);
+        drawAnimalProp(ctx, p.propId || p.animalId, p, "revealed", 1, t + idx * 0.4);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = p.fill;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4 * sc;
+        ctx.beginPath();
+        ctx.arc(0, 0, dotR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-      // Gloss dot
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.arc(-dotR * 0.28, -dotR * 0.28, dotR * 0.24, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.2 * sc;
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(-dotR * 0.28, -dotR * 0.28, dotR * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
-      ctx.fillStyle = isCurrent ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.28)";
+      ctx.fillStyle = isCurrent ? "rgba(255, 255, 255, 0.58)" : "rgba(255, 255, 255, 0.28)";
       ctx.strokeStyle = isCurrent ? "#ffd43b" : "rgba(255, 255, 255, 0.78)";
       ctx.lineWidth = (isCurrent ? 4 : 2.5) * sc;
       ctx.beginPath();
       ctx.arc(0, 0, dotR * 0.86, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+
+      if (isAnimals) {
+        ctx.fillStyle = isCurrent ? "#0f172a" : "rgba(15, 23, 42, 0.55)";
+        ctx.font = `900 ${Math.round(dotR * 0.95)}px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("?", 0, 1);
+      }
     }
     ctx.restore();
   });
@@ -105,7 +190,6 @@ function drawCountdownRing(ctx, cx, cy, stageR, sc, progress01, t) {
   const startAng = -Math.PI / 2;
   const endAng = startAng + Math.PI * 2 * rem;
 
-  // Outer timer arc around stage
   ctx.save();
   ctx.lineCap = "round";
   ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
@@ -122,7 +206,6 @@ function drawCountdownRing(ctx, cx, cy, stageR, sc, progress01, t) {
     ctx.stroke();
   }
 
-  // Top-right 3..2..1 floating pill badge
   const bx = cx + stageR * 0.76;
   const by = cy - stageR * 0.76;
   const pulse = 1 + Math.sin(t * 10) * 0.06;
@@ -145,25 +228,65 @@ function drawCountdownRing(ctx, cx, cy, stageR, sc, progress01, t) {
   ctx.restore();
 }
 
+function drawSoundWaves(ctx, cx, cy, stageR, sc, cueStart, t) {
+  const dt = Math.max(0, t - cueStart);
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let side of [-1, 1]) {
+    for (let ring = 0; ring < 2; ring++) {
+      const p = (dt * 2.2 + ring * 0.45) % 1;
+      const r = stageR + (24 + p * 44) * sc;
+      const alpha = (1 - p) * 0.85;
+      ctx.strokeStyle = `rgba(255, 212, 59, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = (7 - p * 3) * sc;
+      ctx.beginPath();
+      if (side < 0) {
+        ctx.arc(cx, cy, r, Math.PI * 0.82, Math.PI * 1.18);
+      } else {
+        ctx.arc(cx, cy, r, -Math.PI * 0.18, Math.PI * 0.18);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 function drawHookStage(ctx, W, H, sc, t, timeline, item) {
   const picks = timeline.picks || [];
+  const isAnimals = timeline.topic === "animals";
   const centerY = H * 0.46;
   const cx = W * 0.49;
 
-  // Orbiting bright color paint dots around mystery badge
+  const orbitItems = picks.slice(0, Math.min(10, picks.length));
   const orbitR = 200 * sc;
-  for (let i = 0; i < picks.length; i++) {
-    const a = (i / Math.max(1, picks.length)) * Math.PI * 2 + t * 1.1;
+  for (let i = 0; i < orbitItems.length; i++) {
+    const a = (i / Math.max(1, orbitItems.length)) * Math.PI * 2 + t * 1.1;
     const dx = cx + Math.cos(a) * orbitR;
     const dy = centerY + Math.sin(a) * (orbitR * 0.78);
     ctx.save();
-    ctx.fillStyle = picks[i].fill;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 5 * sc;
-    ctx.beginPath();
-    ctx.arc(dx, dy, 36 * sc, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    if (isAnimals) {
+      const badgeR = 42 * sc;
+      ctx.translate(dx, dy);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.strokeStyle = orbitItems[i].fill;
+      ctx.lineWidth = 4.5 * sc;
+      ctx.beginPath();
+      ctx.arc(0, 0, badgeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const miniScale = (badgeR * 0.68) / 140;
+      ctx.scale(miniScale, miniScale);
+      drawAnimalProp(ctx, orbitItems[i].propId || orbitItems[i].animalId, orbitItems[i], "silhouette", 1, t + i * 0.4);
+    } else {
+      ctx.fillStyle = orbitItems[i].fill;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5 * sc;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 36 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -181,34 +304,54 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
   drawOutlinedText(ctx, "?", 0, 6 * sc, 150 * sc, "#ff922b", "#7c2d12");
   ctx.restore();
 
-  const msg = item.display || (timeline.lang === "en" ? "What colors will we find?" : "Bugun qaysi ranglarni topamiz?");
+  const defaultMsg = isAnimals
+    ? timeline.lang === "en"
+      ? "What animals will we find?"
+      : "Bugun qaysi hayvonlarni topamiz?"
+    : timeline.lang === "en"
+      ? "What colors will we find?"
+      : "Bugun qaysi ranglarni topamiz?";
+  const msg = item.display || defaultMsg;
   drawWrappedPill(ctx, W * 0.49, H * 0.24, msg, "#0f172a", "#ffffff", "#ffd43b", Math.round(34 * sc), W * 0.82);
 }
 
 function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
   const picks = timeline.picks || [];
-  const n = picks.length;
-  const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
-  const rows = Math.ceil(n / cols);
-  const gridTop = H * 0.26;
-  const gridBot = H * 0.67;
-  const cellW = (W * 0.80) / cols;
-  const cellH = (gridBot - gridTop) / Math.max(1, rows);
-  const cardR = Math.min(cellW, cellH) * 0.39;
-
-  // Highlight whichever color is currently spoken in recap cues
+  const isAnimals = timeline.topic === "animals";
+  const total = picks.length;
   const cues = item.cues || [];
   const activeCue = cues.find((c) => t >= c.start && t <= c.end);
+  const activeCueIdx = getItemIndex(activeCue);
 
-  picks.forEach((p, idx) => {
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
+  // Paginate cleanly into 8-card pages when > 12 items (e.g. 25 or 34 animals)
+  const pageSize = 8;
+  let visiblePicks = picks;
+  let pageOffset = 0;
+  if (total > 12) {
+    const pageIdx = activeCueIdx !== null ? Math.floor(activeCueIdx / pageSize) : 0;
+    pageOffset = pageIdx * pageSize;
+    visiblePicks = picks.slice(pageOffset, pageOffset + pageSize);
+  }
+
+  const n = visiblePicks.length;
+  const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
+  const rows = Math.ceil(n / cols);
+  const gridTop = H * 0.255;
+  const gridBot = H * 0.675;
+  const cellW = (W * 0.84) / cols;
+  const cellH = (gridBot - gridTop) / Math.max(1, rows);
+  const cardR = Math.min(cellW * 0.39, cellH * (rows >= 3 ? 0.30 : 0.38));
+
+  visiblePicks.forEach((p, localIdx) => {
+    const idx = pageOffset + localIdx;
+    const col = localIdx % cols;
+    const row = Math.floor(localIdx / cols);
     const itemsInRow = row === rows - 1 ? n - row * cols : cols;
     const rowOffset = (cols - itemsInRow) * cellW * 0.5;
-    const cx = W * 0.10 + rowOffset + (col + 0.5) * cellW;
-    const cy = gridTop + (row + 0.5) * cellH;
+    const cx = W * 0.08 + rowOffset + (col + 0.5) * cellW;
+    const cy = gridTop + (row + 0.46) * cellH;
 
-    const isSpoken = activeCue ? activeCue.colorIndex === idx : false;
+    const isSpoken = activeCueIdx !== null ? activeCueIdx === idx : false;
     const pop = isSpoken ? 1.14 + Math.sin(t * 14) * 0.04 : 1 + Math.sin(t * 3 + idx) * 0.025;
 
     ctx.save();
@@ -224,14 +367,15 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
     ctx.stroke();
 
     ctx.save();
-    ctx.translate(0, -cardR * 0.06);
+    ctx.translate(0, -cardR * 0.04);
     const propScale = (cardR * 0.68) / 140;
     ctx.scale(propScale, propScale);
-    drawColorProp(ctx, p.propId, p, "revealed", 1, t + idx * 0.4);
+    drawTopicProp(ctx, timeline.topic, p, "revealed", 1, t + idx * 0.4);
     ctx.restore();
 
     const lbl = timeline.lang === "en" ? p.en.toUpperCase() : p.uz.toUpperCase();
-    drawWrappedPill(ctx, 0, cardR + 18 * sc, lbl, p.fill, p.colorId === "yellow" || p.colorId === "white" ? "#0f172a" : "#ffffff", "#0f172a", Math.round(22 * sc), cellW * 0.92);
+    const fg = isDarkAccentText(p) ? "#0f172a" : "#ffffff";
+    drawWrappedPill(ctx, 0, cardR + 18 * sc, lbl, p.fill, fg, "#0f172a", Math.round(21 * sc), cellW * 0.94);
     ctx.restore();
   });
 
@@ -240,19 +384,27 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
     drawCelebrationBurst(ctx, W * 0.49, H * 0.48, sc, t - item.start, "#ffd43b");
     drawWrappedPill(ctx, W * 0.49, H * 0.76, msg, "#22c55e", "#ffffff", "#ffffff", Math.round(44 * sc), W * 0.78, "party");
   } else {
-    const recapMsg = timeline.lang === "en" ? "LOOK AT ALL THE COLORS!" : "RANGLARNI TAKRORLAYMIZ!";
+    const defaultRecap = isAnimals
+      ? timeline.lang === "en"
+        ? "LOOK AT ALL THE ANIMALS!"
+        : "HAYVONLARNI TAKRORLAYMIZ!"
+      : timeline.lang === "en"
+        ? "LOOK AT ALL THE COLORS!"
+        : "RANGLARNI TAKRORLAYMIZ!";
+    const recapMsg = item.display || defaultRecap;
     drawWrappedPill(ctx, W * 0.49, H * 0.76, recapMsg, "#0f172a", "#ffd43b", "#ffffff", Math.round(30 * sc), W * 0.80, "star", t * 1.5);
   }
 }
 
 /**
- * Main deterministic frame renderer for Learn Colors quiz video.
+ * Main deterministic frame renderer for Kids Quiz videos (colors & animals).
  */
 export function renderQuizFrame(ctx, t, timeline) {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
+  const topic = timeline?.topic === "animals" ? "animals" : "colors";
   const items = timeline?.items || [];
   const picks = timeline?.picks || [];
   let active = items.find((it) => t >= it.start && t <= it.end);
@@ -260,23 +412,24 @@ export function renderQuizFrame(ctx, t, timeline) {
     active = [...items].reverse().find((it) => t >= it.start) || items[0];
   }
 
-  // Determine how many colors are already unlocked
   let unlockedCount = 0;
-  let activeColorIdx = -1;
+  let activeItemIdx = -1;
   let tintColor = null;
   let tintStrength = 0;
 
   if (active) {
+    const idx = getItemIndex(active);
     if (active.kind === "finale" || active.kind === "outro") {
       unlockedCount = picks.length;
-    } else if (typeof active.colorIndex === "number") {
-      activeColorIdx = active.colorIndex;
-      const revealedNow = active.kind === "reveal_fill" || active.kind === "reinforce";
-      unlockedCount = active.colorIndex + (revealedNow ? 1 : 0);
+    } else if (idx !== null) {
+      activeItemIdx = idx;
+      const revealedNow = isRevealedKind(active.kind);
+      unlockedCount = idx + (revealedNow ? 1 : 0);
       if (revealedNow) {
-        const pick = picks[active.colorIndex];
+        const pick = picks[idx];
         tintColor = pick?.fill || null;
-        tintStrength = active.kind === "reveal_fill" ? clamp01((t - active.start) / 0.6) : 1;
+        const isRevealStart = active.kind === "reveal_fill" || active.kind === "reveal_answer";
+        tintStrength = isRevealStart ? clamp01((t - active.start) / 0.6) : 1;
       }
     }
   }
@@ -284,7 +437,7 @@ export function renderQuizFrame(ctx, t, timeline) {
   const sceneId = timeline?.sceneId || "mountain_river";
   renderCalmQuizBackdrop(ctx, t, tintColor, tintStrength, sceneId);
   drawChannelBadge(ctx, W, H, sc);
-  drawPaletteStrip(ctx, W, H, sc, picks, unlockedCount, activeColorIdx, t);
+  drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeItemIdx, t);
 
   if (!active) return;
 
@@ -298,13 +451,15 @@ export function renderQuizFrame(ctx, t, timeline) {
     return;
   }
 
-  const pick = picks[active.colorIndex] || picks[0];
+  const pickIdx = getItemIndex(active) ?? 0;
+  const pick = picks[pickIdx] || picks[0];
   if (!pick) return;
 
   const cx = W * 0.49;
   const centerY = H * 0.455;
   const stageR = 212 * sc;
   const localT = Math.max(0, t - active.start);
+  const isRevealed = isRevealedKind(active.kind);
 
   // Top question / clue / reveal banner
   let bannerText = active.display || "";
@@ -314,28 +469,26 @@ export function renderQuizFrame(ctx, t, timeline) {
   if (active.kind === "question_wait") {
     bannerBg = "#1e3a8a";
     bannerBorder = "#ffffff";
-  } else if (active.kind === "reveal_fill" || active.kind === "reinforce") {
+  } else if (isRevealed) {
     bannerBg = pick.fill;
-    bannerFg = pick.colorId === "yellow" || pick.colorId === "white" ? "#0f172a" : "#ffffff";
+    bannerFg = isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
     bannerBorder = "#ffffff";
   }
   drawWrappedPill(ctx, cx, H * 0.23, bannerText, bannerBg, bannerFg, bannerBorder, Math.round(30 * sc), W * 0.82);
 
-  // Always show the prop in full color so kids clearly see which color is being asked
-  const isRevealed = active.kind === "reveal_fill" || active.kind === "reinforce";
   let stageScale = 1;
   if (active.kind === "intro_clue") {
     stageScale = easeOutBack(clamp01(localT / 0.35));
   } else if (active.kind === "question_wait") {
     stageScale = 1 + Math.sin(t * 4.5) * 0.025;
-  } else if (active.kind === "reveal_fill") {
+  } else if (active.kind === "reveal_fill" || active.kind === "reveal_answer") {
     const popT = clamp01(localT / 0.45);
-    stageScale = 1 + Math.sin(popT * Math.PI) * 0.11 + Math.sin(t * 6) * 0.02;
+    stageScale = 1 + Math.sin(popT * Math.PI) * 0.12 + Math.sin(t * 6) * 0.02;
   } else {
     stageScale = 1 + Math.sin(t * 5) * 0.035;
   }
 
-  // Stage spotlight card (soft 3D drop shadow + pastel inner rim)
+  // Stage spotlight card
   ctx.save();
   ctx.translate(cx, centerY);
   ctx.scale(stageScale, stageScale);
@@ -359,26 +512,37 @@ export function renderQuizFrame(ctx, t, timeline) {
   ctx.arc(0, 0, stageR - 12 * sc, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Draw the colored vector prop centered inside spotlight
   const propScale = sc * 1.20;
   ctx.scale(propScale, propScale);
-  drawColorProp(ctx, pick.propId, pick, "revealed", 1, t);
+  if (topic === "animals") {
+    const mode = isRevealed ? "revealed" : "silhouette";
+    const revProg = active.kind === "reveal_answer" ? clamp01(localT / 0.32) : 1;
+    drawAnimalProp(ctx, pick.propId || pick.animalId, pick, mode, revProg, t);
+  } else {
+    drawColorProp(ctx, pick.propId, pick, "revealed", 1, t);
+  }
   ctx.restore();
 
-  // Countdown ring during question_wait
+  // Audio wave pulses synchronized with animal SFX cues during guessing
+  if (topic === "animals" && !isRevealed && Array.isArray(active.sfxCues)) {
+    const activeSfx = active.sfxCues.find((c) => t >= c.start && t <= c.end);
+    if (activeSfx) {
+      drawSoundWaves(ctx, cx, centerY, stageR, sc, activeSfx.start, t);
+    }
+  }
+
   if (active.kind === "question_wait") {
     const qProg = clamp01((t - active.start) / Math.max(0.4, active.end - active.start));
     drawCountdownRing(ctx, cx, centerY, stageR, sc, qProg, t);
   }
 
-  // Celebration confetti right when answer is revealed
-  if (active.kind === "reveal_fill") {
+  if (active.kind === "reveal_fill" || active.kind === "reveal_answer") {
     drawCelebrationBurst(ctx, cx, centerY, sc, localT, pick.fill);
   }
 
-  // Bottom Word Card (above Shorts chrome safe margin y <= 0.77)
+  // Bottom Word Card (within Shorts safe margin y <= 0.77)
   const wordY = H * 0.675;
-  if (active.kind === "intro_clue" || active.kind === "question_wait") {
+  if (!isRevealed) {
     const qPulse = 1 + Math.sin(t * 7) * 0.05;
     ctx.save();
     ctx.translate(cx, wordY);
@@ -392,13 +556,25 @@ export function renderQuizFrame(ctx, t, timeline) {
     const strokeCol = pick.colorId === "white" ? "#1e293b" : pick.stroke;
     const wordScale = easeOutBack(clamp01(localT / 0.28));
 
-    drawOutlinedText(ctx, mainWord, cx, wordY, Math.round(82 * sc), fillCol, strokeCol, wordScale);
+    // Fit long animal names (e.g. SAKKIZOYOQ / CHAMELEON) cleanly inside viewport width
+    let wordSize = Math.round(82 * sc);
+    ctx.save();
+    ctx.font = `900 ${wordSize}px ${FONT_FAMILY}`;
+    const measured = ctx.measureText(mainWord).width;
+    if (measured > W * 0.84) {
+      wordSize = Math.max(Math.round(44 * sc), Math.floor(wordSize * ((W * 0.84) / measured)));
+    }
+    ctx.restore();
+
+    drawOutlinedText(ctx, mainWord, cx, wordY, wordSize, fillCol, strokeCol, wordScale);
 
     const subText = isUz
       ? `INGLIZCHADA: ${pick.en.toUpperCase()}`
-      : pick.enName.toUpperCase();
+      : topic === "animals"
+        ? (pick.soundEn || pick.en).toUpperCase()
+        : pick.enName.toUpperCase();
     const subBg = isUz ? "#0f172a" : pick.fill;
-    const subFg = isUz ? "#ffd43b" : (pick.colorId === "yellow" || pick.colorId === "white" ? "#0f172a" : "#ffffff");
+    const subFg = isUz ? "#ffd43b" : isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
     drawWrappedPill(ctx, cx, H * 0.752, subText, subBg, subFg, "#ffffff", Math.round(28 * sc), W * 0.78, "star", t * 1.4);
   }
 }

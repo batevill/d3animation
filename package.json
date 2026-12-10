@@ -12,7 +12,9 @@
     "audio:road-rules": "python3 projects/road-rules/scripts/build_audio.py",
     "render:road-rules": "python3 projects/road-rules/scripts/build_audio.py && node projects/road-rules/scripts/render.mjs",
     "render:counting": "node projects/counting-train/scripts/render.mjs",
-    "render:colors": "node projects/kids-quiz/scripts/render.mjs"
+    "render:colors": "node projects/kids-quiz/scripts/render.mjs",
+    "render:animals": "node projects/kids-quiz/scripts/render.mjs --topic animals",
+    "voicebank:quiz": "python3 projects/kids-quiz/scripts/build_voicebank.py --topic animals"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

@@ -2,7 +2,7 @@
 
 **Loyiha:** `d3animation` (`projects/counting-train/`)  
 **Maqsadli auditoriya:** 3–5 yoshli bolalar (YouTube Shorts va uzun o‘quv videolari, UZ / EN)  
-**Holat:** Asosiy funksionallik yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor); `5`-bo‘limdagi dinamik poyezd hamda `6`-bo‘limdagi AI-siz interaktiv o‘quv videolari (`colors`, `animals`, `fruits`) rejalashtirilgan
+**Holat:** Asosiy funksionallik yakunlangan (`0..1000` ovoz banki, Node Skia parallel eksporti va avtomatik YouTube metadata tayyor); `6`-bo‘limdagi `colors` va `animals` (`34` ta hayvon) tayyor, `fruits` hamda `5`-bo‘limdagi dinamik poyezd rejalashtirilgan
 
 ---
 

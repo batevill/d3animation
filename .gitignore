@@ -14,6 +14,7 @@ projects/*/out/
 # Generated 0..99 MP3 voice bank (regenerable via: python3 vois/generate_vois.py)
 vois/uz/
 vois/en/
+projects/kids-quiz/voicebank/
 
 # Generated preview MP3s & timelines (regenerable via build_audio.py)
 projects/*/assets/*.mp3

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>Ranglarni O‘rganamiz — Bolalar Viktorinasi</title>
+    <title>Bolalar Viktorinasi — Colors &amp; Animals</title>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body {
@@ -94,6 +94,12 @@
         gap: 12px;
         text-align: left;
       }
+      .inputs-grid.three {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .full-col {
+        grid-column: 1 / -1;
+      }
       label {
         display: flex;
         flex-direction: column;
@@ -180,9 +186,15 @@
         <div class="preview-dots" id="preview-dots"></div>
 
         <form id="quiz-form" action="./player.html" method="GET">
-          <input type="hidden" name="topic" value="colors" />
           <input type="hidden" id="seed-input" name="seed" value="" />
           <div class="inputs-grid">
+            <label>
+              <span id="topic-label">Mavzu (Topic)</span>
+              <select id="topic-select" name="topic">
+                <option value="colors">Ranglar (Colors)</option>
+                <option value="animals">Hayvonlar (34 Animals)</option>
+              </select>
+            </label>
             <label>
               <span id="lang-label">Til (Language)</span>
               <select id="lang-select" name="lang">
@@ -192,10 +204,20 @@
             </label>
             <label>
               <span id="count-label">Ranglar soni (1–10)</span>
-              <input id="count-input" name="count" type="number" min="1" max="10" value="4" required />
+              <input id="count-input" name="count" type="number" min="1" max="34" value="4" required />
+            </label>
+            <label id="pool-wrap">
+              <span id="pool-label">Guruh (Pool)</span>
+              <select id="pool-select" name="pool">
+                <option value="all" selected>Barchasi (34 ta)</option>
+                <option value="wonder">25 Qiziqarli</option>
+                <option value="farm">Ferma (9 ta)</option>
+                <option value="wild">Yovvoyi (10 ta)</option>
+                <option value="water">Suv (7 ta)</option>
+                <option value="critters">Tabiat (8 ta)</option>
+              </select>
             </label>
           </div>
-          <input type="hidden" name="pool" value="core" />
           <input type="hidden" name="scene" value="random" />
           <input type="hidden" name="fixedObjects" value="0" />
 
