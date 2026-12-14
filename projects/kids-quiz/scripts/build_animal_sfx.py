@@ -26,8 +26,115 @@ POOL_PATH = os.path.join(PROJECT_DIR, "scenarios", "animals_pool.json")
 SR = 44100
 
 VERIFIED_CC0_FILES = {
-    "cat": ("File:Meow of a Siamese cat - freemaster2.wav", "CC0"),
-    "horse": ("File:Wiehern.ogg", "Public domain"),
+    "cat": {
+        "source": "commons",
+        "title": "File:Meow of a Siamese cat - freemaster2.wav",
+        "license": "CC0",
+    },
+    "horse": {
+        "source": "commons",
+        "title": "File:Wiehern.ogg",
+        "license": "Public domain",
+    },
+    "dog": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "barking-3-47779.mp3",
+        "license": "CC0 1.0",
+    },
+    "cow": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "mixkit-cow-single-moo-1747.wav",
+        "license": "CC0 1.0",
+    },
+    "duck": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "quack.flac",
+        "license": "CC0 1.0",
+    },
+    "sheep": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "mixkit-sheep-sounds-1741.wav",
+        "license": "CC0 1.0",
+    },
+    "frog": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "ribbit.flac",
+        "license": "CC0 1.0",
+    },
+    "bear": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "bear roaring.flac",
+        "license": "CC0 1.0",
+    },
+    "elephant": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "elephant-trumpets-growls-6047.mp3",
+        "license": "CC0 1.0",
+    },
+    "lion": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "mixkit-wild-lion-animal-roar-6.wav",
+        "license": "CC0 1.0",
+    },
+    "tiger": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "tiger roar 1.flac",
+        "license": "CC0 1.0",
+    },
+    "monkey": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "mixkit-monkey-excited-screech-105.wav",
+        "license": "CC0 1.0",
+    },
+    "owl": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "owl 1.flac",
+        "license": "CC0 1.0",
+    },
+    "parrot": {
+        "source": "archive",
+        "identifier": "various-bird-sounds",
+        "filename": "parrots-26716.mp3",
+        "license": "CC0 1.0",
+        "start_sec": 1.0,
+    },
+    "bee": {
+        "source": "archive",
+        "identifier": "various-animal-sounds",
+        "filename": "mixkit-bumblebee-short-buzz-329.wav",
+        "license": "CC0 1.0",
+    },
+    "penguin": {
+        "source": "archive",
+        "identifier": "Sound_Effects",
+        "filename": "penguin.flac",
+        "license": "CC0 1.0",
+    },
+    "dolphin": {
+        "source": "archive",
+        "identifier": "GOLD_TAPE_12_Animals",
+        "filename": "G12-15-Dolphins Underwater.mp3",
+        "license": "CC0 1.0",
+        "start_sec": 6.0,
+    },
+    "flamingo": {
+        "source": "archive",
+        "identifier": "various-bird-sounds",
+        "filename": "flamingos-31019.mp3",
+        "license": "CC0 1.0",
+        "start_sec": 1.0,
+    },
 }
 
 
@@ -56,23 +163,37 @@ def lookup_exact_wikimedia_file(file_title):
     }
 
 
-def download_and_normalize(url, wav_out):
+def lookup_archive_file(identifier, filename):
+    encoded_file = urllib.parse.quote(filename)
+    return {
+        "title": f"{identifier}/{filename}",
+        "url": f"https://archive.org/download/{identifier}/{encoded_file}",
+        "pageUrl": f"https://archive.org/details/{identifier}",
+    }
+
+
+def download_and_normalize(url, wav_out, start_sec=0.0):
     tmp_raw = wav_out + ".dl"
     req = urllib.request.Request(url, headers={"User-Agent": "d3animation-kids-quiz/1.0"})
-    with urllib.request.urlopen(req, timeout=12) as resp, open(tmp_raw, "wb") as f:
+    with urllib.request.urlopen(req, timeout=20) as resp, open(tmp_raw, "wb") as f:
         f.write(resp.read())
     try:
-        # Trim leading silence, cap at 1.25s, fade ends, and loudnorm to consistent gentle level
+        # Trim leading/trailing silence, cap at 1.25s, smooth fades, and loudnorm to consistent gentle level
         af = (
             "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-38dB,"
             "atrim=duration=1.25,"
-            "afade=t=in:st=0:d=0.025,afade=t=out:st=1.05:d=0.20,"
+            "areverse,"
+            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
+            "afade=t=in:st=0:d=0.14,"
+            "areverse,"
+            "afade=t=in:st=0:d=0.02,"
             "loudnorm=I=-18:TP=-3:LRA=9"
         )
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", tmp_raw, "-af", af, "-ar", str(SR), "-ac", "1", "-sample_fmt", "s16", wav_out, "-loglevel", "error"],
-            check=True,
-        )
+        cmd = ["ffmpeg", "-y"]
+        if start_sec and start_sec > 0:
+            cmd.extend(["-ss", f"{start_sec:.2f}"])
+        cmd.extend(["-i", tmp_raw, "-af", af, "-ar", str(SR), "-ac", "1", "-sample_fmt", "s16", wav_out, "-loglevel", "error"])
+        subprocess.run(cmd, check=True)
         return os.path.exists(wav_out) and os.path.getsize(wav_out) > 4000
     finally:
         if os.path.exists(tmp_raw):
@@ -284,7 +405,19 @@ def synth_cartoon_sfx(animal_id, seed=42):
             out[m] += 0.25 * (np.sin(2 * np.pi * nf * lt) + 0.25 * np.sin(4 * np.pi * nf * lt)) * np.exp(-lt * 7.5)
         return out
 
-    if animal_id in ("panda", "giraffe", "hedgehog", "squirrel"):
+    if animal_id == "squirrel":
+        dur = 0.85
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        out = np.zeros_like(t)
+        for idx, st in enumerate((0.05, 0.24, 0.44, 0.62)):
+            m = (t >= st) & (t < st + 0.13)
+            lt = t[m] - st
+            f0 = (1250 + (idx % 2) * 240) + 550 * np.sin(np.pi * lt / 0.13)
+            ph = 2 * np.pi * np.cumsum(f0) / SR
+            out[m] += 0.36 * (np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.sin(np.pi * lt / 0.13)
+        return out
+
+    if animal_id in ("panda", "giraffe", "hedgehog"):
         dur = 0.85
         t = np.linspace(0, dur, int(SR * dur), endpoint=False)
         out = np.zeros_like(t)
@@ -347,7 +480,7 @@ def ensure_all_animal_sfx(fetch_cc0=True, force=False):
         "# Animal SFX Sources & Licenses",
         "",
         "All files in `projects/kids-quiz/assets/sfx/animals/` are 44.1kHz mono PCM WAVs.",
-        "Fetched clips were verified CC0 / Public Domain on Wikimedia Commons; others are procedurally synthesized in `build_animal_sfx.py`.",
+        "Fetched clips were verified CC0 / Public Domain on Wikimedia Commons or Archive.org; others are procedurally synthesized in `build_animal_sfx.py`.",
         "",
     ]
 
@@ -355,23 +488,36 @@ def ensure_all_animal_sfx(fetch_cc0=True, force=False):
         aid = a["id"]
         wav_path = os.path.join(SFX_DIR, f"{aid}.wav")
         if os.path.exists(wav_path) and os.path.getsize(wav_path) > 4000 and not force:
-            sources_lines.append(f"- `{aid}.wav`: cached")
+            if aid in VERIFIED_CC0_FILES:
+                spec = VERIFIED_CC0_FILES[aid]
+                if spec["source"] == "commons":
+                    label = spec["title"]
+                    page_url = f"https://commons.wikimedia.org/wiki/{urllib.parse.quote(spec['title'])}"
+                else:
+                    label = f"{spec['identifier']}/{spec['filename']}"
+                    page_url = f"https://archive.org/details/{spec['identifier']}"
+                sources_lines.append(f"- `{aid}.wav`: `{label}` ({spec['license']}) — {page_url}")
+            else:
+                sources_lines.append(f"- `{aid}.wav`: Procedural cartoon SFX (`build_animal_sfx.py`)")
             continue
 
         fetched = None
         if fetch_cc0 and aid in VERIFIED_CC0_FILES:
-            file_title, lic = VERIFIED_CC0_FILES[aid]
+            spec = VERIFIED_CC0_FILES[aid]
             try:
-                hit = lookup_exact_wikimedia_file(file_title)
-                if hit and hit.get("url") and download_and_normalize(hit["url"], wav_path):
-                    hit["license"] = lic
+                if spec["source"] == "commons":
+                    hit = lookup_exact_wikimedia_file(spec["title"])
+                else:
+                    hit = lookup_archive_file(spec["identifier"], spec["filename"])
+                if hit and hit.get("url") and download_and_normalize(hit["url"], wav_path, start_sec=spec.get("start_sec", 0.0)):
+                    hit["license"] = spec["license"]
                     fetched = hit
             except Exception as exc:
                 print(f"  [CC0 lookup fallback for {aid}] {exc}")
 
         if fetched:
             print(f"  [CC0] {aid}.wav <- {fetched['title']} ({fetched['license']})")
-            sources_lines.append(f"- `{aid}.wav`: Wikimedia Commons `{fetched['title']}` ({fetched['license']}) — {fetched['pageUrl']}")
+            sources_lines.append(f"- `{aid}.wav`: `{fetched['title']}` ({fetched['license']}) — {fetched['pageUrl']}")
         else:
             samples = synth_cartoon_sfx(aid)
             save_pcm_wav(wav_path, samples)

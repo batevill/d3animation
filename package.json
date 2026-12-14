@@ -14,6 +14,7 @@
     "render:counting": "node projects/counting-train/scripts/render.mjs",
     "render:colors": "node projects/kids-quiz/scripts/render.mjs",
     "render:animals": "node projects/kids-quiz/scripts/render.mjs --topic animals",
+    "render:country": "node projects/world-countries/scripts/render.mjs",
     "voicebank:quiz": "python3 projects/kids-quiz/scripts/build_voicebank.py --topic animals"
   },
   "dependencies": {

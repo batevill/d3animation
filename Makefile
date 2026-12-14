@@ -1,0 +1,144 @@
+.PHONY: help dev build \
+	country country-en country-status country-reset extract-countries \
+	animals animals-en animals-all animal-sfx animal-sfx-force voicebank-quiz \
+	colors colors-en colors-all \
+	counting counting-en voicebank-numbers \
+	map-facts map-facts-audio road-rules road-rules-audio
+
+# Default parameters (override on command line, e.g. make animals L=en COUNT=10)
+L ?= uz
+STEP ?= 1
+SPEED ?= 0.84
+GAP ?= 0.55
+MIN_BEAT ?= 1.40
+
+help:
+	@echo "============================================================="
+	@echo "  d3animation (Shorts Animation Studio) — Make Buyruqlari"
+	@echo "============================================================="
+	@echo ""
+	@echo "Umumiy:"
+	@echo "  make dev                 Brauzer Studio Hub (http://localhost:5173)"
+	@echo "  make build               Barcha loyihalarni build qilish (Vite)"
+	@echo ""
+	@echo "1. Dunyo Davlatlari (195 davlat navbati):"
+	@echo "  make country             Navbatdagi 1 ta davlat videosi (L=uz|en)"
+	@echo "  make country-en          Navbatdagi 1 ta davlat videosi (EN)"
+	@echo "  make country COUNTRY=UZB Navbatni buzmasdan aniq davlat (№ / ISO-3)"
+	@echo "  make country-status      Navbat holatini ko'rish (L=uz|en)"
+	@echo "  make country-reset       Navbatni #1 ga qaytarish (L=uz|en)"
+	@echo "  make extract-countries   Excel dan countries.json ni qayta yig'ish"
+	@echo ""
+	@echo "2. Hayvonlar Viktorinasi (34 ta hayvon):"
+	@echo "  make animals             Tasodifiy hayvonlar (COUNT=5 L=uz|en|all)"
+	@echo "  make animals-en          Inglizcha hayvonlar (COUNT=10)"
+	@echo "  make animals-all         Ham UZ, ham EN (COUNT=5)"
+	@echo "  make animal-sfx          CC0 hayvon ovozlarini tayyorlash/tekshirish"
+	@echo "  make animal-sfx-force    Barcha 34 ta hayvon WAV SFX ni qayta yig'ish"
+	@echo "  make voicebank-quiz      Oflayn TTS voicebank yaratish (TOPIC=animals)"
+	@echo ""
+	@echo "3. Ranglar Viktorinasi (10 ta rang):"
+	@echo "  make colors              Tasodifiy ranglar (COUNT=4 L=uz|en|all)"
+	@echo "  make colors-en           Inglizcha ranglar (COUNT=7)"
+	@echo "  make colors-all          Ham UZ, ham EN (COUNT=4)"
+	@echo ""
+	@echo "4. Sonlar Poyezdi (0..1000):"
+	@echo "  make counting            Sonlar videosi (FROM=0 TO=5 L=uz STEP=1)"
+	@echo "  make counting-en         Inglizcha sonlar videosi (FROM=0 TO=10)"
+	@echo "  make voicebank-numbers   vois/ son ovoz bankini yaratish"
+	@echo ""
+	@echo "5. Boshqa Loyihalar:"
+	@echo "  make map-facts           Map Facts audio + video eksport"
+	@echo "  make road-rules          Road Rules audio + video eksport"
+
+dev:
+	npx vite --port 5173
+
+build:
+	npx vite build
+
+# --- 1. World Countries (195) ---
+country:
+	node projects/world-countries/scripts/render.mjs --lang $(L) $(if $(COUNTRY),--country "$(COUNTRY)",)
+
+country-en:
+	node projects/world-countries/scripts/render.mjs --lang en $(if $(COUNTRY),--country "$(COUNTRY)",)
+
+country-status:
+	node projects/world-countries/scripts/render.mjs --lang $(L) --status
+
+country-reset:
+	node projects/world-countries/scripts/render.mjs --lang $(L) --reset
+
+extract-countries:
+	python3 projects/world-countries/scripts/extract_countries.py
+
+# --- 2. Kids Quiz: Animals ---
+ANIMAL_COUNT ?= 5
+animals:
+	node projects/kids-quiz/scripts/render.mjs --topic animals --count $(or $(COUNT),$(ANIMAL_COUNT)) --lang $(L) \
+		$(if $(POOL),--pool "$(POOL)",) \
+		$(if $(ANIMALS),--animals "$(ANIMALS)",) \
+		$(if $(SCENE),--scene "$(SCENE)",) \
+		$(if $(SEED),--seed "$(SEED)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+animals-en:
+	@$(MAKE) animals L=en COUNT=$(or $(COUNT),10)
+
+animals-all:
+	@$(MAKE) animals L=all COUNT=$(or $(COUNT),5)
+
+animal-sfx:
+	python3 projects/kids-quiz/scripts/build_animal_sfx.py
+
+animal-sfx-force:
+	python3 projects/kids-quiz/scripts/build_animal_sfx.py --force
+
+TOPIC ?= animals
+voicebank-quiz:
+	python3 projects/kids-quiz/scripts/build_voicebank.py --topic $(TOPIC)
+
+# --- 3. Kids Quiz: Colors ---
+COLOR_COUNT ?= 4
+colors:
+	node projects/kids-quiz/scripts/render.mjs --topic colors --count $(or $(COUNT),$(COLOR_COUNT)) --lang $(L) \
+		$(if $(POOL),--pool "$(POOL)",) \
+		$(if $(COLORS),--colors "$(COLORS)",) \
+		$(if $(SCENE),--scene "$(SCENE)",) \
+		$(if $(SEED),--seed "$(SEED)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+colors-en:
+	@$(MAKE) colors L=en COUNT=$(or $(COUNT),7)
+
+colors-all:
+	@$(MAKE) colors L=all COUNT=$(or $(COUNT),4)
+
+# --- 4. Counting Train (0..1000) ---
+counting:
+	node projects/counting-train/scripts/render.mjs --from $(or $(FROM),0) --to $(or $(TO),5) --lang $(L) --step $(STEP) --speed $(SPEED) --gap $(GAP) --min-beat $(MIN_BEAT) \
+		$(if $(VOICE),--voice "$(VOICE)",) \
+		$(if $(NO_ANIMAL_SFX),--no-animal-sfx,) \
+		$(if $(CHROME),--chrome,) \
+		$(if $(PNG),--png,)
+
+counting-en:
+	@$(MAKE) counting L=en FROM=$(or $(FROM),0) TO=$(or $(TO),10)
+
+VB_LANG ?= both
+voicebank-numbers:
+	python3 vois/generate_vois.py --from $(or $(FROM),0) --to $(or $(TO),1000) --lang $(VB_LANG)
+
+# --- 5. Map Facts & Road Rules ---
+map-facts-audio:
+	python3 projects/map-facts/scripts/build_audio.py
+
+map-facts: map-facts-audio
+	node projects/map-facts/scripts/render.mjs
+
+road-rules-audio:
+	python3 projects/road-rules/scripts/build_audio.py
+
+road-rules: road-rules-audio
+	node projects/road-rules/scripts/render.mjs

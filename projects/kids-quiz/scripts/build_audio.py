@@ -20,6 +20,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 import wave
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -216,9 +217,10 @@ def select_random_animals(pool_name="all", count=5, seed=None, animal_ids=None):
 
 def pair_en_voice(uz_voice, rng):
     is_female = "madina" in uz_voice["id"]
-    female_en = [v for v in EN_VOICES if "girl" in v["id"]]
-    male_en = [v for v in EN_VOICES if "boy" in v["id"]]
-    pool = female_en if is_female and female_en else (male_en if male_en else EN_VOICES)
+    us_voices = [v for v in EN_VOICES if v["voice"].startswith("en-US-")] or EN_VOICES
+    female_en = [v for v in us_voices if "girl" in v["id"]]
+    male_en = [v for v in us_voices if "boy" in v["id"]]
+    pool = female_en if is_female and female_en else (male_en if male_en else us_voices)
     return rng.choice(pool)
 
 
@@ -384,12 +386,43 @@ def mix_quiz_sfx(speech_wav, timeline_items, sfx_overlays=None):
         wf.writeframes(arr.tobytes())
 
 
+def utf16_len(text):
+    return len(text.encode("utf-16-le")) // 2
+
+
+def fit_youtube_title(prefix, items, suffix, max_len=100):
+    for k in range(len(items), 0, -1):
+        ellipsis = "..." if k < len(items) else ""
+        mid = ", ".join(items[:k]) + ellipsis
+        candidate = f"{prefix} ({mid}) {suffix}"
+        if utf16_len(candidate) <= max_len:
+            return candidate
+    fallback = f"{prefix} {suffix}"
+    while utf16_len(fallback) > max_len and fallback:
+        fallback = fallback[:-1]
+    return fallback.rstrip()
+
+
+def fit_youtube_tags(base_tags, item_tags, max_len=500):
+    tags = []
+    out = ""
+    for raw in base_tags + item_tags:
+        clean = raw.strip()
+        if not clean or clean in tags:
+            continue
+        candidate = f"{out}, {clean}" if out else clean
+        if len(candidate) <= max_len:
+            tags.append(clean)
+            out = candidate
+    return out
+
+
 def build_youtube_metadata(topic, lang, picks, seed):
     if topic == "animals":
         if lang == "en":
-            animal_list = ", ".join(p["en"] for p in picks)
-            preview = ", ".join(p["en"] for p in picks[:6]) + ("..." if len(picks) > 6 else "")
-            title = f"Learn Animals & Animal Sounds ({preview}) 🐾 | Kids Animal Quiz #animals #kids"
+            en_names = [p["en"] for p in picks]
+            animal_list = ", ".join(en_names)
+            title = fit_youtube_title("Learn Animals & Sounds", en_names, "🐾 | Kids Quiz #kids #animal #love")
             hook = f"Can you guess these amazing animals from their shadows and sounds? Let's learn {animal_list}! 🐾"
             desc = (
                 f"{hook}\n\n"
@@ -401,17 +434,28 @@ def build_youtube_metadata(topic, lang, picks, seed):
                 "• Early science curiosity & fun animal facts\n"
                 "• Interactive parent-child guessing games\n\n"
                 "👍 Like and subscribe for more animal & kids learning videos!\n\n"
-                "#LearnAnimals #AnimalSounds #AnimalsForKids #KidsQuiz #PreschoolLearning #animals"
+                "#LearnAnimals #AnimalSounds #AnimalsForKids #KidsQuiz #kids #animal #love"
             )
-            tags = (
-                f"learn animals, animal sounds, animals for kids, animal quiz for kids, guess the animal, "
-                f"educational videos for kids, {animal_list.lower()}, toddler learning, preschool animals, seed {seed}"
+            tags = fit_youtube_tags(
+                [
+                    "learn animals",
+                    "animal sounds",
+                    "animals for kids",
+                    "animal quiz for kids",
+                    "guess the animal",
+                    "educational videos for kids",
+                    "kids",
+                    "animal",
+                    "love",
+                ],
+                [n.lower() for n in en_names] + ["toddler learning", "preschool animals", f"seed {seed}"],
             )
         else:
-            list_uz = ", ".join(p["uz"] for p in picks)
-            list_en = ", ".join(p["en"] for p in picks)
-            preview_uz = ", ".join(p["uz"] for p in picks[:6]) + ("..." if len(picks) > 6 else "")
-            title = f"Hayvonlarni O‘rganamiz ({preview_uz}) 🐾 | Bolalar uchun inglizcha hayvonlar | Learn Animals #hayvonlar #bolalar"
+            uz_names = [p["uz"] for p in picks]
+            en_names = [p["en"] for p in picks]
+            list_uz = ", ".join(uz_names)
+            list_en = ", ".join(en_names)
+            title = fit_youtube_title("Hayvonlarni O‘rganamiz", uz_names, "🐾 | Learn Animals #kids #animal #love")
             hook = f"Keling, soya va ovozlar orqali {list_uz} kabi qiziqarli hayvonlarni topamiz va inglizchasini o‘rganamiz! 🐾"
             desc = (
                 f"{hook}\n\n"
@@ -423,17 +467,28 @@ def build_youtube_metadata(topic, lang, picks, seed):
                 "• Hayvonlar nomini o‘zbek va ingliz tillarida o‘rganuvchilar\n"
                 "• Interaktiv savol-javob va mantiqiy o‘yinlar\n\n"
                 "👍 Video yoqqan bo‘lsa layk bosing va kanalimizga obuna bo‘ling!\n\n"
-                "#HayvonlarniOrganamiz #BolalarUchun #InglizchaHayvonlar #LearnAnimals #Bogcha #hayvonlar"
+                "#HayvonlarniOrganamiz #BolalarUchun #InglizchaHayvonlar #LearnAnimals #kids #animal #love"
             )
-            tags = (
-                f"hayvonlarni organamiz, bolalar uchun hayvonlar, inglizcha hayvonlar, hayvon ovozlari, hayvonlar viktorinasi, "
-                f"bogcha bolalari uchun, {list_uz.lower()}, {list_en.lower()}, learn animals uzbek, seed {seed}"
+            tags = fit_youtube_tags(
+                [
+                    "hayvonlarni organamiz",
+                    "bolalar uchun hayvonlar",
+                    "inglizcha hayvonlar",
+                    "hayvon ovozlari",
+                    "hayvonlar viktorinasi",
+                    "bogcha bolalari uchun",
+                    "kids",
+                    "animal",
+                    "love",
+                ],
+                [n.lower() for n in uz_names + en_names] + ["learn animals uzbek", f"seed {seed}"],
             )
         return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
 
     if lang == "en":
-        color_list = ", ".join(p["en"] for p in picks)
-        title = f"Learn Colors for Kids ({color_list}) 🎨 | Color Quiz for Toddlers & Preschool #colors #kids"
+        en_colors = [p["en"] for p in picks]
+        color_list = ", ".join(en_colors)
+        title = fit_youtube_title("Learn Colors", en_colors, "🎨 | Kids Color Quiz #colors #kids #love")
         hook = f"Can you guess these colors? Let's learn {color_list}! 🎨"
         desc = (
             f"{hook}\n\n"
@@ -445,16 +500,28 @@ def build_youtube_metadata(topic, lang, picks, seed):
             "• Kindergarten color recognition & vocabulary practice\n"
             "• Interactive parent-child guessing games\n\n"
             "👍 Like and subscribe for more colorful learning videos!\n\n"
-            "#LearnColors #ColorsForKids #PreschoolLearning #KidsQuiz #Toddlers #colors"
+            "#LearnColors #ColorsForKids #PreschoolLearning #KidsQuiz #colors #kids #love"
         )
-        tags = (
-            f"learn colors, colors for kids, colors for toddlers, color quiz for kids, preschool colors, "
-            f"educational videos for kids, guess the color, {color_list.lower()}, toddler learning, kindergarten colors, seed {seed}"
+        tags = fit_youtube_tags(
+            [
+                "learn colors",
+                "colors for kids",
+                "colors for toddlers",
+                "color quiz for kids",
+                "preschool colors",
+                "educational videos for kids",
+                "guess the color",
+                "kids",
+                "love",
+            ],
+            [c.lower() for c in en_colors] + ["toddler learning", "kindergarten colors", f"seed {seed}"],
         )
     else:
-        color_list_uz = ", ".join(p["uz"] for p in picks)
-        color_list_en = ", ".join(p["en"] for p in picks)
-        title = f"Ranglarni O‘rganamiz ({color_list_uz}) 🎨 | Bolalar uchun inglizcha ranglar | Learn Colors #ranglar #bolalar"
+        uz_colors = [p["uz"] for p in picks]
+        en_colors = [p["en"] for p in picks]
+        color_list_uz = ", ".join(uz_colors)
+        color_list_en = ", ".join(en_colors)
+        title = fit_youtube_title("Ranglarni O‘rganamiz", uz_colors, "🎨 | Learn Colors #ranglar #kids #love")
         hook = f"Keling, {color_list_uz} ranglarini birga topamiz va inglizchasini o‘rganamiz! 🎨"
         desc = (
             f"{hook}\n\n"
@@ -466,11 +533,20 @@ def build_youtube_metadata(topic, lang, picks, seed):
             "• Ranglarni o‘zbek va ingliz tillarida o‘rganuvchilar\n"
             "• Interaktiv savol-javob mashqlari\n\n"
             "👍 Video yoqqan bo‘lsa layk bosing va kanalimizga obuna bo‘ling!\n\n"
-            "#RanglarniOrganamiz #BolalarUchun #InglizchaRanglar #LearnColors #Bogcha #ranglar"
+            "#RanglarniOrganamiz #BolalarUchun #InglizchaRanglar #LearnColors #ranglar #kids #love"
         )
-        tags = (
-            f"ranglarni organamiz, bolalar uchun ranglar, inglizcha ranglar, ranglar viktorinasi, bogcha bolalari uchun, "
-            f"kichkintoylar uchun dars, {color_list_uz.lower()}, {color_list_en.lower()}, learn colors uzbek, seed {seed}"
+        tags = fit_youtube_tags(
+            [
+                "ranglarni organamiz",
+                "bolalar uchun ranglar",
+                "inglizcha ranglar",
+                "ranglar viktorinasi",
+                "bogcha bolalari uchun",
+                "kichkintoylar uchun dars",
+                "kids",
+                "love",
+            ],
+            [c.lower() for c in uz_colors + en_colors] + ["learn colors uzbek", f"seed {seed}"],
         )
     return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
 
@@ -720,11 +796,13 @@ def main():
     os.makedirs(assets_dir, exist_ok=True)
     os.makedirs(out_dir, exist_ok=True)
 
-    main_pool = EN_VOICES if lang == "en" else UZ_VOICES
+    us_en_voices = [v for v in EN_VOICES if v["voice"].startswith("en-US-")] or EN_VOICES
+    main_pool = us_en_voices if lang == "en" else UZ_VOICES
+    voice_lookup = EN_VOICES if lang == "en" else UZ_VOICES
     enc_pool = EN_ENCOURAGEMENTS if lang == "en" else UZ_ENCOURAGEMENTS
     rng_py = random.Random(actual_seed + 7)
     cur_voice = (
-        next((v for v in main_pool if v["id"] == args.voice), None)
+        next((v for v in voice_lookup if v["id"] == args.voice), None)
         if args.voice != "random"
         else rng_py.choice(main_pool)
     ) or main_pool[0]
@@ -873,9 +951,12 @@ def main():
         )
 
     if topic == "animals":
-        slug_parts = [p["animalId"] for p in picks[:6]]
-        slug = "_".join(slug_parts) + (f"_plus{len(picks) - 6}" if len(picks) > 6 else "")
-        default_stem = f"learn_animals_{slug}_s{actual_seed}"
+        ts = int(time.time())
+        default_stem = f"learn_animals_{ts}"
+        if not args.out_name and not args.meta_out:
+            out_dir_lang = os.path.join(ROOT_DIR, "videos", topic, lang)
+            if os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.txt")) or os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.mp4")):
+                default_stem = f"learn_animals_{int(time.time() * 1000)}"
     else:
         color_slug = "_".join(p["colorId"] for p in picks)
         default_stem = f"learn_colors_{color_slug}_s{actual_seed}"

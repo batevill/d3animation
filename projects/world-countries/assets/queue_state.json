@@ -1,0 +1,96 @@
+{
+  "uz": {
+    "nextIndex": 2,
+    "completed": [
+      {
+        "num": 1,
+        "iso3": "IND",
+        "uz": "Hindiston",
+        "fileStem": "001_IND_hindiston"
+      },
+      {
+        "num": 2,
+        "iso3": "CHN",
+        "uz": "Xitoy",
+        "fileStem": "002_CHN_xitoy"
+      }
+    ]
+  },
+  "en": {
+    "nextIndex": 12,
+    "completed": [
+      {
+        "num": 1,
+        "iso3": "IND",
+        "uz": "Hindiston",
+        "fileStem": "001_IND_india"
+      },
+      {
+        "num": 2,
+        "iso3": "CHN",
+        "uz": "Xitoy",
+        "fileStem": "002_CHN_china"
+      },
+      {
+        "num": 3,
+        "iso3": "USA",
+        "uz": "AQSH",
+        "fileStem": "003_USA_united_states"
+      },
+      {
+        "num": 4,
+        "iso3": "IDN",
+        "uz": "Indoneziya",
+        "fileStem": "004_IDN_indonesia"
+      },
+      {
+        "num": 5,
+        "iso3": "PAK",
+        "uz": "Pokiston",
+        "fileStem": "005_PAK_pakistan"
+      },
+      {
+        "num": 6,
+        "iso3": "NGA",
+        "uz": "Nigeriya",
+        "fileStem": "006_NGA_nigeria"
+      },
+      {
+        "num": 7,
+        "iso3": "BRA",
+        "uz": "Braziliya",
+        "fileStem": "007_BRA_brazil"
+      },
+      {
+        "num": 8,
+        "iso3": "BGD",
+        "uz": "Bangladesh",
+        "fileStem": "008_BGD_bangladesh"
+      },
+      {
+        "num": 9,
+        "iso3": "RUS",
+        "uz": "Rossiya",
+        "fileStem": "009_RUS_russia"
+      },
+      {
+        "num": 10,
+        "iso3": "ETH",
+        "uz": "Efiopiya",
+        "fileStem": "010_ETH_ethiopia"
+      },
+      {
+        "num": 11,
+        "iso3": "MEX",
+        "uz": "Meksika",
+        "fileStem": "011_MEX_mexico"
+      },
+      {
+        "num": 12,
+        "iso3": "JPN",
+        "uz": "Yaponiya",
+        "fileStem": "012_JPN_japan"
+      }
+    ]
+  }
+}
