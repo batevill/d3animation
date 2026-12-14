@@ -156,6 +156,168 @@ function drawMiniStar(ctx, x, y, outerR, innerR, rot, fill, stroke = "#0f172a") 
   ctx.restore();
 }
 
+const TRAIN_SPEED = 195;
+
+const TRAIN_PALETTES = [
+  {
+    name: "classic",
+    loco: { boiler: "#ef4444", stripe: "#fbbf24", cab: "#fbbf24", roof: "#0ea5e9", chimney: "#334155" },
+    cars: [
+      { body: "#228be6", roof: "#ffd43b" },
+      { body: "#40c057", roof: "#ff922b" },
+      { body: "#be4bdb", roof: "#38bdf8" },
+      { body: "#ff922b", roof: "#f06595" },
+      { body: "#f06595", roof: "#ffd43b" },
+      { body: "#06b6d4", roof: "#ff6b6b" },
+    ],
+  },
+  {
+    name: "ocean",
+    loco: { boiler: "#2563eb", stripe: "#fde047", cab: "#38bdf8", roof: "#f97316", chimney: "#334155" },
+    cars: [
+      { body: "#ffd43b", roof: "#ef4444" },
+      { body: "#ff6b6b", roof: "#2dd4bf" },
+      { body: "#84cc16", roof: "#a855f7" },
+      { body: "#ec4899", roof: "#fde047" },
+      { body: "#fb923c", roof: "#3b82f6" },
+      { body: "#2dd4bf", roof: "#f43f5e" },
+    ],
+  },
+  {
+    name: "emerald",
+    loco: { boiler: "#22c55e", stripe: "#fef08a", cab: "#facc15", roof: "#ef4444", chimney: "#334155" },
+    cars: [
+      { body: "#fb923c", roof: "#fde047" },
+      { body: "#38bdf8", roof: "#f472b6" },
+      { body: "#a855f7", roof: "#a3e635" },
+      { body: "#ef4444", roof: "#38bdf8" },
+      { body: "#facc15", roof: "#3b82f6" },
+      { body: "#e879f9", roof: "#4ade80" },
+    ],
+  },
+  {
+    name: "sunset",
+    loco: { boiler: "#f97316", stripe: "#fef08a", cab: "#a855f7", roof: "#2dd4bf", chimney: "#334155" },
+    cars: [
+      { body: "#14b8a6", roof: "#fde047" },
+      { body: "#f472b6", roof: "#38bdf8" },
+      { body: "#facc15", roof: "#ef4444" },
+      { body: "#3b82f6", roof: "#fb923c" },
+      { body: "#84cc16", roof: "#ec4899" },
+      { body: "#8b5cf6", roof: "#fbbf24" },
+    ],
+  },
+  {
+    name: "berry",
+    loco: { boiler: "#ec4899", stripe: "#fef08a", cab: "#fde047", roof: "#8b5cf6", chimney: "#334155" },
+    cars: [
+      { body: "#38bdf8", roof: "#ff6b6b" },
+      { body: "#a3e635", roof: "#f97316" },
+      { body: "#6366f1", roof: "#fde047" },
+      { body: "#34d399", roof: "#f472b6" },
+      { body: "#fbbf24", roof: "#2563eb" },
+      { body: "#f43f5e", roof: "#22d3ee" },
+    ],
+  },
+  {
+    name: "tropical",
+    loco: { boiler: "#06b6d4", stripe: "#fde047", cab: "#fb7185", roof: "#facc15", chimney: "#334155" },
+    cars: [
+      { body: "#fb7185", roof: "#fde047" },
+      { body: "#a855f7", roof: "#34d399" },
+      { body: "#f59e0b", roof: "#3b82f6" },
+      { body: "#4ade80", roof: "#ec4899" },
+      { body: "#3b82f6", roof: "#fb923c" },
+      { body: "#ec4899", roof: "#a3e635" },
+    ],
+  },
+];
+
+function mixHash32(h, val) {
+  h ^= val | 0;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+function hashString32(str, seed = 2166136261) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function getTimelineSeed(timeline) {
+  if (!timeline) return 0x9e3779b9;
+  const key = `${timeline.from ?? ""}|${timeline.to ?? ""}|${Math.round((timeline.duration ?? 0) * 100)}|${timeline.lang ?? ""}|${timeline.numbers?.length ?? 0}`;
+  return hashString32(key);
+}
+
+function hashPass(seed, passIdx, salt = 0) {
+  let h = mixHash32(seed, passIdx + 1);
+  h = mixHash32(h, salt + 0x9e3779b9);
+  return h >>> 0;
+}
+
+/**
+ * Deterministically computes the active train pass (car count 3..6, palette, cycle distance, and frontX)
+ * so parallel workers render identical frames and transitions occur only while 100% off-screen.
+ */
+export function computeTrainPassState(t, W, trainScale, timeline = null) {
+  const seed = getTimelineSeed(timeline);
+  const startOffset = 60 * trainScale;
+  const endMargin = 60 * trainScale;
+  let remaining = Math.max(0, t) * TRAIN_SPEED;
+  let passIdx = 0;
+  let prevCarCount = -1;
+  let prevPal1 = -1;
+  let prevPal2 = -1;
+
+  while (true) {
+    const rawCar = 3 + (hashPass(seed, passIdx, 1) % 4);
+    const carCount =
+      passIdx > 0 && rawCar === prevCarCount
+        ? 3 + ((rawCar - 3 + 1 + (hashPass(seed, passIdx, 4) % 3)) % 4)
+        : rawCar;
+
+    let paletteIdx = hashPass(seed, passIdx, 2) % TRAIN_PALETTES.length;
+    if (paletteIdx === prevPal1 || paletteIdx === prevPal2) {
+      const step = 1 + (hashPass(seed, passIdx, 3) % (TRAIN_PALETTES.length - 1));
+      for (let k = 0; k < TRAIN_PALETTES.length; k++) {
+        const candidate = (paletteIdx + step + k) % TRAIN_PALETTES.length;
+        if (candidate !== prevPal1 && candidate !== prevPal2) {
+          paletteIdx = candidate;
+          break;
+        }
+      }
+    }
+
+    const trainRearExtent = (213 + carCount * 215) * trainScale;
+    const cycleDist = W + startOffset + trainRearExtent + endMargin;
+
+    if (remaining < cycleDist || passIdx >= 50000) {
+      return {
+        passIdx,
+        carCount,
+        paletteIdx,
+        palette: TRAIN_PALETTES[paletteIdx],
+        cycleDist,
+        frontX: remaining - startOffset,
+      };
+    }
+
+    remaining -= cycleDist;
+    prevCarCount = carCount;
+    prevPal2 = prevPal1;
+    prevPal1 = paletteIdx;
+    passIdx++;
+  }
+}
+
 function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
   ctx.save();
   ctx.translate(frontX, trackY);
@@ -163,19 +325,15 @@ function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
 
   const wheelAngle = t * 8;
   const chugBob = Math.sin(t * 16) * 2.5;
-  const recentNums = trainInfo?.recentNums || [];
+  const passState = trainInfo?.passState;
+  const carCount = Math.max(3, Math.min(6, passState?.carCount ?? 5));
+  const palette = passState?.palette || TRAIN_PALETTES[0];
+  const recentNums = (trainInfo?.recentNums || []).slice(-carCount);
   const activeColor = trainInfo?.activeColor || "#ffffff";
   const pulseAge = trainInfo?.pulseAge ?? 99;
 
-  const carColors = [
-    { body: "#228be6", roof: "#ffd43b" },
-    { body: "#40c057", roof: "#ff922b" },
-    { body: "#be4bdb", roof: "#38bdf8" },
-    { body: "#ff922b", roof: "#f06595" },
-    { body: "#f06595", roof: "#ffd43b" },
-  ];
-
-  carColors.forEach((col, idx) => {
+  for (let idx = 0; idx < carCount; idx++) {
+    const col = palette.cars[idx % palette.cars.length];
     const cx = -328 - idx * 215;
     const cy = -18 + Math.sin(t * 16 + idx + 1) * 1.8;
 
@@ -228,7 +386,7 @@ function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
 
     drawWheel(ctx, cx - 50, -18, 22, wheelAngle);
     drawWheel(ctx, cx + 50, -18, 22, wheelAngle);
-  });
+  }
 
   const lx = -105;
   const ly = -20 + chugBob;
@@ -280,7 +438,8 @@ function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
   }
 
   // Chimney
-  ctx.fillStyle = "#1e293b";
+  const loco = palette.loco;
+  ctx.fillStyle = loco.chimney;
   ctx.strokeStyle = "#0f172a";
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -293,24 +452,26 @@ function drawTrain(ctx, frontX, trackY, scale, t, trainInfo = null) {
   ctx.stroke();
 
   // Boiler
-  ctx.fillStyle = "#ef4444";
+  ctx.fillStyle = loco.boiler;
   ctx.beginPath();
   ctx.roundRect(lx - 15, ly - 110, 118, 86, 18);
   ctx.fill();
-  ctx.stroke();
 
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = loco.stripe;
   ctx.fillRect(lx + 18, ly - 110, 12, 86);
   ctx.fillRect(lx + 62, ly - 110, 12, 86);
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 4;
+  ctx.stroke();
 
   // Cab
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = loco.cab;
   ctx.beginPath();
   ctx.roundRect(lx - 98, ly - 145, 92, 121, 14);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#0ea5e9";
+  ctx.fillStyle = loco.roof;
   ctx.beginPath();
   ctx.roundRect(lx - 108, ly - 162, 112, 24, 12);
   ctx.fill();
@@ -815,11 +976,10 @@ export function renderScenicBackdrop(ctx, t, themeState = { prevIdx: 0, idx: 0, 
     ctx.fillRect(x, trackY + 2, 20, 10);
   }
 
-  // Train gliding left-to-right across the park
+  // Train gliding left-to-right across the park with deterministic per-pass colors & 3..6 cars
   const trainScale = sc * 0.88;
-  const trainCycle = W + 1450 * trainScale;
-  const trainFrontX = ((t * 195) % trainCycle) - 60;
-  drawTrain(ctx, trainFrontX, trackY, trainScale, t, trainInfo);
+  const passState = trainInfo?.passState || computeTrainPassState(t, W, trainScale, trainInfo?.timeline || null);
+  drawTrain(ctx, passState.frontX, trackY, trainScale, t, { ...trainInfo, passState });
 
   // Foreground Garden Grass & Blossoming Flowers
   ctx.fillStyle = th.hills[2];
@@ -883,13 +1043,15 @@ export function renderCountingFrame(ctx, t, timeline) {
   }
 
   const latestSpoken = spokenNums[spokenNums.length - 1];
+  const passState = computeTrainPassState(t, W, sc * 0.88, timeline);
   const trainInfo = latestSpoken
     ? {
-        recentNums: spokenNums.slice(-5),
+        recentNums: spokenNums.slice(-passState.carCount),
         activeColor: NUM_COLORS[Math.abs(latestSpoken.num) % NUM_COLORS.length].fill,
         pulseAge: t - latestSpoken.start,
+        passState,
       }
-    : null;
+    : { passState };
 
   const themeState = computeThemeState(t, timeline);
   const celestial = computeCelestialProgress(t, timeline);
@@ -941,26 +1103,6 @@ export function renderCountingFrame(ctx, t, timeline) {
           ? `Let's learn numbers from ${timeline.from} to ${timeline.to}!`
           : `Hozir sizlar bilan ${timeline.from} dan ${timeline.to} gacha sonlarni oʻrganamiz!`);
       drawPill(ctx, W / 2, centerY + floatY, msg, "#0f172a", "#ffd43b", "#ffffff", Math.round(36 * sc), W * 0.86);
-    } else if (active.kind === "encourage") {
-      const encText = (active.word || (timeline.lang === "en" ? "AWESOME!" : "ZOʻR!")).toUpperCase();
-      if (pop > 0.15) {
-        for (let k = 0; k < 8; k++) {
-          const ang = (k * Math.PI) / 4 + t * 2.2;
-          const wobble = Math.sin(t * 7 + k) * 10 * sc;
-          const starR = 10 * sc;
-          drawMiniStar(
-            ctx,
-            W / 2 + Math.cos(ang) * (270 * sc + wobble),
-            centerY + floatY + Math.sin(ang) * (88 * sc + wobble * 0.4),
-            starR,
-            starR * 0.46,
-            ang,
-            k % 2 === 0 ? "#ffd43b" : "#ffffff",
-            "#0f172a"
-          );
-        }
-      }
-      drawPill(ctx, W / 2, centerY + floatY, encText, "#ff922b", "#ffffff", "#ffffff", Math.round(46 * sc), W * 0.82, "star", Math.sin(t * 3) * 0.16);
     } else if (active.kind === "outro") {
       const outroMsg = timeline.lang === "en" ? "GREAT JOB!" : "BARAKALLA!";
       if (pop > 0.15) {

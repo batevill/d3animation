@@ -24,7 +24,6 @@ const toInput = document.getElementById("to-input");
 const langSelect = document.getElementById("lang-select");
 const stepSelect = document.getElementById("step-select");
 const animalSfxSelect = document.getElementById("animal-sfx-select");
-const encourageSelect = document.getElementById("encourage-select");
 
 function setSelectOptionLabels(selectEl, labels) {
   if (!selectEl) return;
@@ -40,7 +39,6 @@ if (langSelect) {
   const toLabelEl = document.getElementById("to-label");
   const stepLabelEl = document.getElementById("step-label");
   const animalSfxLabelEl = document.getElementById("animal-sfx-label");
-  const encourageLabelEl = document.getElementById("encourage-label");
   const submitBtn = document.getElementById("submit-btn");
   const syncFormLang = () => {
     const isEn = langSelect.value === "en";
@@ -54,14 +52,7 @@ if (langSelect) {
     if (toLabelEl) toLabelEl.textContent = isEn ? "End (To)" : "2-son (Gacha)";
     if (stepLabelEl) stepLabelEl.textContent = isEn ? "Count By (Step)" : "Qadam (Step)";
     if (animalSfxLabelEl) animalSfxLabelEl.textContent = isEn ? "Animal SFX" : "Hayvoncha ovozi";
-    if (encourageLabelEl) encourageLabelEl.textContent = isEn ? "Praise Breaks" : "Rag‘bat iborasi";
     setSelectOptionLabels(animalSfxSelect, isEn ? { "1": "On", "0": "Off" } : { "1": "Yoqilgan", "0": "O‘chirilgan" });
-    setSelectOptionLabels(
-      encourageSelect,
-      isEn
-        ? { "25": "Every 25", "50": "Every 50", "0": "Off (0)" }
-        : { "25": "Har 25 sonda", "50": "Har 50 sonda", "0": "O‘chirilgan (0)" }
-    );
     if (submitBtn) submitBtn.textContent = isEn ? "Start →" : "Boshlash →";
     const hubBackBtn = document.getElementById("hub-back-btn");
     if (hubBackBtn) hubBackBtn.textContent = isEn ? "← Categories" : "← Kategoriyalar";

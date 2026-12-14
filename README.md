@@ -43,7 +43,7 @@ Har safar ranglar, obyektlar va tabiat manzarasi **avtomatik tasodifiy** tanlana
 - **O‘zbekcha MP4 + YouTube `.txt`:** `npm run render:counting -- 0 5 uz` → `videos/numbers/uz/count_0_5.mp4` + `count_0_5.txt`
 - **Inglizcha MP4 + YouTube `.txt`:** `npm run render:counting -- 0 5 en` → `videos/numbers/en/count_0_5.mp4` + `count_0_5.txt`
 - **Qadamlab sanash (`2`, `5`, `10` tadan):** `npm run render:counting -- 0 100 en --step 5` → `videos/numbers/en/count_0_100_step5.mp4` + `count_0_100_step5.txt`
-- **Qo‘shimcha misollar:** `npm run render:counting -- 0 30 uz --speed 0.84 --gap 0.55 --min-beat 1.40 --encourage-every 25 --no-animal-sfx` (`--chrome` yoki `--png` — brauzer orqali zaxira eksport)
+- **Qo‘shimcha misollar:** `npm run render:counting -- 0 30 uz --speed 0.84 --gap 0.55 --min-beat 1.40 --no-animal-sfx` (`--chrome` yoki `--png` — brauzer orqali zaxira eksport)
 
 ### 4. Boshqa Loyihalar
 - **Map Facts MP4:** `npm run render:map-facts` → `videos/facts/uzbekistan_facts.mp4`

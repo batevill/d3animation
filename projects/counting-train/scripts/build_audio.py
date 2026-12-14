@@ -18,10 +18,8 @@ import wave
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(ROOT_DIR, "vois"))
 from generate_vois import (
-    EN_ENCOURAGEMENTS,
     EN_VOICES,
     TRIM_FILTER,
-    UZ_ENCOURAGEMENTS,
     UZ_VOICES,
     find_edge_python,
     number_to_english,
@@ -205,7 +203,6 @@ def main():
     parser.add_argument("--speed", type=float, default=0.84, help="Playback tempo for numbers (0.5..1.5)")
     parser.add_argument("--gap", type=float, default=0.55, help="Minimum pause duration in seconds between numbers")
     parser.add_argument("--min-beat", dest="min_beat", type=float, default=1.40, help="Minimum total duration (speech + pause) per number so young kids can repeat")
-    parser.add_argument("--encourage-every", dest="encourage_every", type=int, default=25, help="Insert short praise phrase every N numbers in >=30 videos (0 disables)")
     parser.add_argument("--no-animal-sfx", dest="no_animal_sfx", action="store_true", help="Disable subtle animal entrance bloop SFX")
     parser.add_argument("--meta-out", dest="meta_out", default=None, help="Output path for YouTube metadata .txt file")
     args = parser.parse_args()
@@ -213,7 +210,6 @@ def main():
     num_speed = max(0.5, min(1.5, args.speed))
     num_gap = max(0.1, args.gap)
     min_beat = max(0.4, args.min_beat)
-    encourage_every = max(0, args.encourage_every)
     animal_sfx = not args.no_animal_sfx
     lang = args.lang
     voice_pool = EN_VOICES if lang == "en" else UZ_VOICES
@@ -260,22 +256,14 @@ def main():
 
     entries.append({"kind": "intro", "num": None, "text": intro_spoken, "display": intro_display, "voice": intro_voice, "gap": 0.55})
 
-    enc_pool = EN_ENCOURAGEMENTS if lang == "en" else UZ_ENCOURAGEMENTS
     current_voice = intro_voice
     block_left = 0
-    enc_idx = 0
-    for idx_n, n in enumerate(numbers):
+    for n in numbers:
         if block_left <= 0:
             block_left = random.choice([2, 3, 4])
             current_voice = pick_other_voice(voice_pool, current_voice, args.voice)
         entries.append({"kind": "number", "num": n, "text": f"{num_to_word(n)}!", "voice": current_voice, "gap": num_gap})
         block_left -= 1
-
-        if encourage_every > 0 and len(numbers) >= 30 and (idx_n + 1) % encourage_every == 0 and (len(numbers) - 1 - idx_n) >= 4:
-            enc_fname, enc_text = enc_pool[enc_idx % len(enc_pool)]
-            enc_idx += 1
-            enc_voice = pick_other_voice(voice_pool, current_voice, args.voice)
-            entries.append({"kind": "encourage", "num": None, "text": enc_text, "phrase_file": enc_fname, "voice": enc_voice, "gap": 0.45})
 
     outro_voice = pick_other_voice(voice_pool, current_voice, args.voice)
     entries.append({"kind": "outro", "num": None, "text": outro_text, "voice": outro_voice, "gap": 0.55})
@@ -302,7 +290,7 @@ def main():
                 if not os.path.exists(wav_path):
                     bank_conversions.append((src_mp3, tempo_args, wav_path))
                 continue
-        elif ent["kind"] in ("outro", "encourage"):
+        elif ent["kind"] == "outro":
             pfile = ent.get("phrase_file", "outro.mp3")
             src_mp3 = os.path.join(phrases_dir, v["id"], pfile)
             if os.path.exists(src_mp3) and os.path.getsize(src_mp3) > 400:

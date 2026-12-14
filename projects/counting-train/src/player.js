@@ -107,8 +107,6 @@ async function startDirectFolderPlayer() {
   const gapParam = parseFloat(params.get("gap") || "0.55");
   const minBeatParam = parseFloat(params.get("minBeat") || "1.40");
   const animalSfxEnabled = params.get("animalSfx") !== "0";
-  const encourageRaw = parseInt(params.get("encourageEvery") ?? "25", 10);
-  const encourageEvery = Number.isNaN(encourageRaw) ? 25 : Math.max(0, encourageRaw);
   const numSpeed = Number.isFinite(speedParam) ? Math.max(0.5, Math.min(1.5, speedParam)) : 0.84;
   const numGapMs = Number.isFinite(gapParam) ? Math.max(100, gapParam * 1000) : 550;
   const minBeatMs = Number.isFinite(minBeatParam) ? Math.max(400, minBeatParam * 1000) : 1400;
@@ -363,11 +361,6 @@ async function startDirectFolderPlayer() {
 
     let curVoice = { id: introData.voiceId, label: introData.voiceLabel };
     let blockLeft = 0;
-    let encCount = 0;
-    const encDefs =
-      lang === "en"
-        ? [{ file: "enc_0.mp3", word: "Awesome!" }, { file: "enc_1.mp3", word: "Keep going!" }]
-        : [{ file: "enc_0.mp3", word: "Zoʻr!" }, { file: "enc_1.mp3", word: "Davom etamiz!" }];
     const bankedSet = new Set(introData.banked || []);
 
     for (let i = 0; i < numbers.length; i++) {
@@ -387,20 +380,6 @@ async function startDirectFolderPlayer() {
         gapMs: numGapMs,
       });
       blockLeft--;
-
-      if (encourageEvery > 0 && numbers.length >= 30 && (i + 1) % encourageEvery === 0 && numbers.length - 1 - i >= 4) {
-        const enc = encDefs[encCount % encDefs.length];
-        encCount++;
-        const encVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;
-        list.push({
-          kind: "encourage",
-          num: null,
-          word: enc.word,
-          voice: encVoice,
-          url: `/counting-media/phrases/${encVoice.id}/${enc.file}`,
-          gapMs: 450,
-        });
-      }
     }
 
     const outroVoice = voiceParam === "random" ? pickRandomVoice(voices, curVoice.id) : curVoice;

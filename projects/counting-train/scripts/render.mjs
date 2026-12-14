@@ -18,7 +18,6 @@ let stepSize = "1";
 let speed = "0.84";
 let gap = "0.55";
 let minBeat = "1.40";
-let encourageEvery = "25";
 let noAnimalSfx = false;
 let usePng = false;
 let useChrome = false;
@@ -41,8 +40,6 @@ for (let i = 0; i < argv.length; i++) {
     gap = argv[++i];
   } else if (argv[i] === "--min-beat" && argv[i + 1] !== undefined) {
     minBeat = argv[++i];
-  } else if (argv[i] === "--encourage-every" && argv[i + 1] !== undefined) {
-    encourageEvery = argv[++i];
   } else if (argv[i] === "--no-animal-sfx") {
     noAnimalSfx = true;
   } else if (argv[i] === "--png") {
@@ -91,7 +88,6 @@ const audioArgs = [
   "--speed", speed,
   "--gap", gap,
   "--min-beat", minBeat,
-  "--encourage-every", encourageEvery,
   "--meta-out", outMetaPath,
 ];
 if (noAnimalSfx) audioArgs.push("--no-animal-sfx");

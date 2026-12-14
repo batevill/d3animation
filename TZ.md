@@ -17,7 +17,7 @@
   - Zaxira va boshqa loyihalar: `shared/exportVideo.mjs` (`counting-train` uchun `--chrome` / `--png`; HTML/CSS overlayli `map-facts` va `road-rules` uchun `png-screenshot` `-preset medium`).
 - **Personajlar:** `9` ta vektor hayvoncha (`projects/counting-train/src/animals.js`), `1.5s` qadam bilan `3.0s` ko‘rinadi, `3×3` xavfsiz zonalarda chiqadi.
 - **Markaziy ko‘rinish:** Yuqorida oxirgi sonlar qatori, markazda katta konturli son va uning ostida o‘qiladigan so‘z kartochkasi (`"NOL"`, `"TO‘QQIZ YUZ YIGIRMA IKKI"`, `"MING"`, …). Kartochka osti qo‘shimcha blok va sharlarsiz toza saqlanadi.
-- **Audio:** `19.2s` (`64` qadam, `C – G – Am – F/G`) li ko‘p akkordli marimba kuyi (`marimba_loop.mp3` / `marimba_loop_v2.wav`), har sonda *pop*, `10`/`100` marralarida ko‘tariluvchi arpejio, har `1.5s` da ixtiyoriy hayvoncha *bloop* ovozi, hamda `25`/`50` ta sonda rag‘bat iboralari va yakuniy `outro`.
+- **Audio:** `19.2s` (`64` qadam, `C – G – Am – F/G`) li ko‘p akkordli marimba kuyi (`marimba_loop.mp3` / `marimba_loop_v2.wav`), har sonda *pop*, `10`/`100` marralarida ko‘tariluvchi arpejio, har `1.5s` da ixtiyoriy hayvoncha *bloop* ovozi, hamda yakuniy `outro`.
 - **Ovoz banki:** `vois/uz/` (`9` ta ovoz × `0..1000` = `9,009`) va `vois/en/` (`7` ta ovoz × `0..1000` = `7,007`), jami **`16,016`** ta son klipi; `projects/counting-train/phrases/` papkasida `48` ta ibora klipi (`outro.mp3`, `enc_0.mp3`, `enc_1.mp3`) va `marimba_loop.mp3`.
 
 ---
@@ -35,8 +35,8 @@
 
 ### F2. O‘nlik/Yuzlik Marralari va Sof Vektor Bezaklar
 - **Vizual effekt (`drawMilestoneConfetti`):** Har nol bo‘lmagan o‘nlik (`10, 20, ...`) da `24` ta, yuzlik (`100, 200, ...`, `1000`) da `36` ta konfetti (`1.45s`) va `0.95s` li kengayuvchi oltin bayram halqasi chiqadi.
-- **Vektor bezaklar (emojisiz):** Rag‘bat (`AWESOME!` / `ZO‘R!`) va yakun (`GREAT JOB!` / `BARAKALLA!`) kartochkalari tizim emoji shriftiga bog‘liq bo‘lmasligi uchun sof Canvas vektor `drawMiniStar` va `drawPartyCone` shakllari bilan chiziladi.
-- **Audio effekt:** Oddiy sonlarda `0.12s` *pop*, `10`/`100` marralarida `3`/`4` notali arpejio; `>=30` ta sonli videolarda har `25` yoki `50` ta sondan keyin rag‘bat iborasi (`--encourage-every`, `?encourageEvery=...`).
+- **Vektor bezaklar (emojisiz):** Yakun (`GREAT JOB!` / `BARAKALLA!`) kartochkalari tizim emoji shriftiga bog‘liq bo‘lmasligi uchun sof Canvas vektor `drawMiniStar` va `drawPartyCone` shakllari bilan chiziladi.
+- **Audio effekt:** Oddiy sonlarda `0.12s` *pop*, `10`/`100` marralarida `3`/`4` notali arpejio.
 - **Fayllar:** `projects/counting-train/src/drawWorld.js`, `projects/counting-train/src/player.js`, `projects/counting-train/src/form.js`, `projects/counting-train/index.html`, `projects/counting-train/scripts/build_audio.py`, `vois/generate_vois.py`.
 
 ### F3. Fon Musiqasi va Hayvonchalar Ovoz Effekti
@@ -65,7 +65,7 @@
 ## 4. Texnik va Sifat Talablari (NFR)
 1. **Determinizm:** `renderCountingFrame(ctx, t, timeline)` Node Skia va brauzerda (`window.__renderAt(t)`) bir xil `t` da aynan bir xil kadr chizadi (`drawWorld.js` va `animals.js` da `Math.random()` ishlatilmaydi).
 2. **To‘qnashuvsiz joylashuv:** Yuqori sonlar qatori (`3–4` xonali sonlarda moslashtirilgan oraliq), konfetti, poyezd vagon tablolari va hayvonchalar markazdagi katta raqam hamda so‘z kartochkasi bilan ustma-ust tushmaydi.
-3. **Brauzer va CLI uyg‘unligi:** `npm run dev` da (`index.html` + `player.html`) kiritilgan parametrlar (`step`, `animalSfx`, `encourageEvery`) CLI (`render.mjs`) bilan bir xil ishlaydi.
+3. **Brauzer va CLI uyg‘unligi:** `npm run dev` da (`index.html` + `player.html`) kiritilgan parametrlar (`step`, `animalSfx`) CLI (`render.mjs`) bilan bir xil ishlaydi.
 4. **Kesh tozaligi:** `marimba_loop` keshi `out/tts_tmp/marimba_loop_v2.wav` nomi bilan saqlanadi; intro keshlari `_v2` va `_st<step>` teglari bilan ajratilgan.
 5. **Ishlash unumdorligi:** Og‘ir `shadowBlur` o‘rniga yengil vektor figuralar va `Node Skia` parallel workerlar ishlatiladi.
 
@@ -74,7 +74,7 @@
 ## 5. Rejalashtirilgan Keyingi Yangilanish — Dinamik Poyezd
 
 ### Maqsad
-Uzun va qisqa videolarda bolalar diqqatini yanada oshirish uchun poyezd har bir yangi o‘tishda bir xil emas, balki turlicha ranglar, `3..6` ta vagon va o‘zgaruvchan yo‘nalish (chapdan o‘ngga yoki o‘ngdan chapga) bilan chiqishini ta’minlash.
+Uzun va qisqa videolarda bolalar diqqatini yanada oshirish uchun poyezd har bir yangi o‘tishda bir xil emas, balki turlicha ranglar va `3..6` ta vagon bilan chiqishini ta’minlash.
 
 ### Talablar (`projects/counting-train/src/drawWorld.js`)
 1. **Deterministik sikl hisob-kitobi (`computeTrainPassState`):**
@@ -85,17 +85,12 @@ Uzun va qisqa videolarda bolalar diqqatini yanada oshirish uchun poyezd har bir 
    - Vagonlar tepasidagi tablolarda joriy ketma-ketlikdagi oxirgi `carCount` ta son (`recentNums.slice(-carCount)`) ko‘rsatiladi.
 3. **Har xil ranglar palitrasi:**
    - Lokomotiv (`korpus`, `tom`, `chiziqlar`) va vagonlar (`body`, `roof`) uchun yorqin, bolalarga mos bir nechta rang palitralari/kombinatsiyalari qo‘llanadi; ranglar kunduzgi va tungi (`night`) fonlarda ham qora kontur bilan aniq ajralib turishi kerak.
-4. **Oldinga va orqaga harakat (`dir = 1` / `dir = -1`):**
-   - Poyezd ba’zan chapdan o‘ngga (`dir = 1`), ba’zan o‘ngdan chapga (`dir = -1`) harakatlanadi (`0`-o‘tish chapdan o‘ngga boshlanishi mumkin, keyingilari deterministik almashadi).
-   - `dir = -1` paytida vagon tepasidagi son tablolari matni (`0`, `999`, `1000`) ko‘zgudek teskari bo‘lib qolmasligi uchun alohida to‘g‘ri yo‘nalishda chiziladi.
-   - Lokomotiv mo‘risidan chiqadigan oq bug‘ va son rangidagi yulduzchali bug‘ xalqasi doim poyezd harakatiga qarshi tomonga uchadi.
-5. **Sikl chegarasi va sakrashsiz o‘tish:**
-   - Har bir o‘tish masofasi (`trainCycle`) `W` va o‘sha o‘tishdagi `carCount` uzunligiga qarab dinamik hisoblanadi, shunda poyezd ekrandan **100% chiqib ketgandan keyingina** keyingi o‘tish (yangi rang, `carCount` va `dir`) boshlanadi.
+4. **Sikl chegarasi va sakrashsiz o‘tish:**
+   - Har bir o‘tish masofasi (`trainCycle`) `W` va o‘sha o‘tishdagi `carCount` uzunligiga qarab dinamik hisoblanadi, shunda poyezd ekrandan **100% chiqib ketgandan keyingina** keyingi o‘tish (yangi rang va `carCount`) boshlanadi.
    - Generatsiya tezligi (`Node Skia`) amalda o‘zgarmasligi kerak (`3..6` vagon o‘rtacha hozirgi `5` ta vagon yuklamasiga teng).
 
 ### Tekshiruv mezonlari
 - [ ] `npm run render:counting -- 0 30 uz` da `8` workerli `Node Skia` renderida miltillash va kadr o‘rtasida keskin sakrash yo‘qligi.
-- [ ] `dir = -1` (o‘ngdan chapga) kadrlarda vagon tablosidagi sonlar teskari emas, to‘g‘ri o‘qilishi va mo‘ri bug‘i to‘g‘ri tomonga uchishi.
 - [ ] `3` va `6` vagonli o‘tishlarda oxirgi vagon ekrandan to‘liq chiqib ketishi hamda `npm run build` xatosiz yakunlanishi.
 
 ---
