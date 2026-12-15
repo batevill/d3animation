@@ -279,6 +279,8 @@ function drawGrassTuft(ctx, x, y, sc, col = "#16a34a") {
 }
 
 function drawSnowMountainRange(ctx, W, horizonY, sc, farColor, sunFace, shadeFace, snowSun = "#ffffff", snowShade = "#dbeafe", hasSnow = true) {
+  // Clamp mountain peak heights to horizonY so wide desktop monitors don't push peaks behind mid-screen text
+  const peakSpan = Math.min(W, horizonY * 0.72);
   // Far misty alpine ridge
   const farPeaks = [
     [0.00, 0.045],
@@ -293,7 +295,7 @@ function drawSnowMountainRange(ctx, W, horizonY, sc, farColor, sunFace, shadeFac
   ctx.beginPath();
   ctx.moveTo(0, horizonY + 20);
   for (const [px, ph] of farPeaks) {
-    ctx.lineTo(W * px, horizonY - W * ph * 0.95);
+    ctx.lineTo(W * px, horizonY - peakSpan * ph * 0.95);
   }
   ctx.lineTo(W, horizonY + 20);
   ctx.closePath();
@@ -307,7 +309,7 @@ function drawSnowMountainRange(ctx, W, horizonY, sc, farColor, sunFace, shadeFac
   ];
   for (const m of midPeaks) {
     const mx = W * m.x;
-    const mh = W * m.h;
+    const mh = peakSpan * m.h;
     const mw = W * m.w;
     const topY = horizonY - mh;
 
@@ -796,7 +798,7 @@ export function renderNatureScene(ctx, t, sceneId = "mountain_river", accentHex 
 
     // Two-tone rocky waterfall cliff
     const cliffW = W * 0.31;
-    const cliffTop = horizonY - W * 0.145;
+    const cliffTop = horizonY - Math.min(W, horizonY * 0.72) * 0.145;
     ctx.fillStyle = "#64748b";
     ctx.beginPath();
     ctx.moveTo(0, cliffTop);

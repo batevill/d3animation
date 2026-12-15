@@ -1,6 +1,6 @@
 import { renderCalmQuizBackdrop, renderQuizFrame } from "./quizScene.js";
 import fallbackTimeline from "../assets/timeline.json";
-import { fetchProtectedAudioBuffer, installBrowserViewGuard } from "../../../shared/browserGuard.js";
+import { fetchProtectedAudioBuffer, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -45,6 +45,7 @@ async function startLiveQuizPlayer() {
   let seed = params.get("seed") || "";
 
   const overlay = document.getElementById("status-overlay");
+  const overlaySpinner = document.getElementById("overlay-spinner");
   const overlayTitle = document.getElementById("overlay-title");
   const manualPlayBtn = document.getElementById("manual-play-btn");
   const replayBtn = document.getElementById("replay-btn");
@@ -146,12 +147,15 @@ async function startLiveQuizPlayer() {
     },
   });
 
+  const topBar = document.querySelector(".top-bar");
+
   function frameLoop(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     idleClock += dt;
 
     if (activeTimeline && decodedBuffer) {
+      activeTimeline._safeTop = topBar ? topBar.getBoundingClientRect().bottom : 0;
       renderQuizFrame(ctx, getPlaybackTime(), activeTimeline);
     } else {
       renderCalmQuizBackdrop(ctx, idleClock);
@@ -166,6 +170,7 @@ async function startLiveQuizPlayer() {
     decodedBuffer = null;
     pausedOffset = 0;
     overlay.classList.remove("hidden");
+    if (overlaySpinner) overlaySpinner.classList.remove("hidden");
     manualPlayBtn.classList.add("hidden");
     overlayTitle.textContent =
       topic === "animals"
@@ -216,36 +221,59 @@ async function startLiveQuizPlayer() {
         overlay.classList.add("hidden");
         guard.hideShield();
       } else {
+        if (overlaySpinner) overlaySpinner.classList.add("hidden");
         overlayTitle.textContent = lang === "en" ? "Ready to play!" : "O‘ynashga tayyor!";
         manualPlayBtn.classList.remove("hidden");
       }
     } catch {
+      if (overlaySpinner) overlaySpinner.classList.add("hidden");
       overlayTitle.textContent = lang === "en" ? "Ready to play!" : "O‘ynashga tayyor!";
       manualPlayBtn.classList.remove("hidden");
     }
   }
 
+  const loadingLbl = lang === "en" ? "Loading..." : "Tayyorlanmoqda...";
+
   manualPlayBtn.addEventListener("click", async () => {
     if (!decodedBuffer) return;
-    await startAudioAt(pausedOffset || 0);
-    overlay.classList.add("hidden");
-    guard.hideShield();
+    setButtonLoading(manualPlayBtn, true, loadingLbl);
+    try {
+      await startAudioAt(pausedOffset || 0);
+      overlay.classList.add("hidden");
+      guard.hideShield();
+    } finally {
+      setButtonLoading(manualPlayBtn, false);
+    }
   });
 
   replayBtn.addEventListener("click", async () => {
     if (!decodedBuffer) return;
-    await startAudioAt(0);
-    overlay.classList.add("hidden");
-    guard.hideShield();
+    setButtonLoading(replayBtn, true, loadingLbl);
+    try {
+      await startAudioAt(0);
+      overlay.classList.add("hidden");
+      guard.hideShield();
+    } finally {
+      setButtonLoading(replayBtn, false);
+    }
   });
 
-  rerollBtn.addEventListener("click", () => {
-    loadAndPlay(true).catch((err) => {
+  rerollBtn.addEventListener("click", async () => {
+    setButtonLoading(rerollBtn, true, loadingLbl);
+    setButtonLoading(replayBtn, true, loadingLbl);
+    try {
+      await loadAndPlay(true);
+    } catch (err) {
+      if (overlaySpinner) overlaySpinner.classList.add("hidden");
       overlayTitle.textContent = err.message;
-    });
+    } finally {
+      setButtonLoading(rerollBtn, false);
+      setButtonLoading(replayBtn, false);
+    }
   });
 
   loadAndPlay(false).catch((err) => {
+    if (overlaySpinner) overlaySpinner.classList.add("hidden");
     overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
   });
 }

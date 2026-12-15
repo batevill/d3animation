@@ -8,8 +8,10 @@ import {
   drawCelebrationBurst,
   drawMiniStar,
   drawOutlinedText,
+  drawOutlinedWordCard,
   drawWrappedPill,
   easeOutBack,
+  isLightHex,
 } from "../../../shared/canvasHelpers.js";
 import { drawColorProp } from "./props/colorProps.js";
 import { drawAnimalProp } from "./props/animalProps.js";
@@ -37,7 +39,46 @@ function isRevealedKind(kind) {
 }
 
 function isDarkAccentText(pick) {
-  return Boolean(pick?.darkText || pick?.colorId === "yellow" || pick?.colorId === "white");
+  return Boolean(pick?.darkText || pick?.colorId === "yellow" || pick?.colorId === "white" || isLightHex(pick?.fill));
+}
+
+function getWordCardStyle(pick) {
+  if (pick?.colorId === "black") {
+    return {
+      fill: "#1e293b",
+      stroke: "#020617",
+      cardBg: "rgba(248, 250, 252, 0.94)",
+      cardBorder: "#0f172a",
+    };
+  }
+  const isWhite = pick?.colorId === "white";
+  return {
+    fill: isWhite ? "#ffffff" : pick.fill,
+    stroke: isWhite ? "#1e293b" : pick.stroke || "#0f172a",
+    cardBg: "rgba(15, 23, 42, 0.84)",
+    cardBorder: "#ffffff",
+  };
+}
+
+function computeQuizLayout(W, H, timeline) {
+  const safeTop = typeof timeline?._safeTop === "number" ? timeline._safeTop : 0;
+  const isWide = W >= H * 1.1;
+
+  if (isWide) {
+    const topY = Math.max(H * 0.08, safeTop > 0 ? safeTop + 10 : 66);
+    const usableH = Math.max(360, H - topY - 24);
+    const sc = Math.max(0.58, Math.min(1.05, Math.min(W / 1380, usableH / 740)));
+    const stripY = topY + 26 * sc;
+    const bodyTop = stripY + 42 * sc;
+    const bodyBot = H - 28 * sc;
+    const bodyH = Math.max(260, bodyBot - bodyTop);
+    const midY = bodyTop + bodyH * 0.50;
+    return { isWide: true, safeTop, sc, stripY, bodyTop, bodyBot, bodyH, midY };
+  }
+
+  const sc = Math.max(0.46, Math.min(1.15, Math.min(W / 920, H / 1600)));
+  const stripY = safeTop > 0 ? Math.max(H * 0.138, safeTop + 28 * sc) : H * 0.138;
+  return { isWide: false, safeTop, sc, stripY, bodyTop: stripY + 48 * sc, bodyBot: H * 0.82, bodyH: H * 0.65, midY: H * 0.455 };
 }
 
 function drawTopicProp(ctx, topic, pick, mode, progress, t) {
@@ -50,7 +91,8 @@ function drawTopicProp(ctx, topic, pick, mode, progress, t) {
   }
 }
 
-function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
+function drawChannelBadge(ctx, W, H, layout, label = "TinyMind123") {
+  const { sc, safeTop, isWide } = layout;
   ctx.save();
   const fontSize = Math.round(18 * sc);
   ctx.font = `900 ${fontSize}px ${FONT_FAMILY}`;
@@ -60,8 +102,8 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
   const gap = 8 * sc;
   const h = 36 * sc;
   const w = padX * 2 + starR * 2 + gap + textW;
-  const x = W / 2 - w / 2;
-  const cy = H * 0.068;
+  const x = isWide || safeTop > 0 ? 18 : W / 2 - w / 2;
+  const cy = isWide || safeTop > 0 ? H - h / 2 - 14 : H * 0.068;
   const y = cy - h / 2;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.52)";
@@ -80,11 +122,11 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
   ctx.restore();
 }
 
-function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx, t) {
+function drawProgressStrip(ctx, W, layout, topic, picks, unlockedCount, activeIdx, t) {
   if (!picks || picks.length === 0) return;
+  const { sc, stripY: y } = layout;
   const total = picks.length;
   const hasAvatarCards = topic === "animals" || topic === "fruits";
-  const y = H * 0.138;
 
   // For > 10 items (e.g. 25 or 34 animals), render a compact counter pill + 8-slot sliding window
   let startIdx = 0;
@@ -259,22 +301,43 @@ function drawSoundWaves(ctx, cx, cy, stageR, sc, cueStart, t) {
   ctx.restore();
 }
 
-function drawHookStage(ctx, W, H, sc, t, timeline, item) {
+function drawHookStage(ctx, W, H, layout, t, timeline, item) {
+  const { isWide, sc, bodyTop, bodyBot } = layout;
   const picks = timeline.picks || [];
   const topic = timeline.topic;
   const hasAvatarCards = topic === "animals" || topic === "fruits";
-  const centerY = H * 0.46;
-  const cx = W * 0.49;
+
+  const isEn = timeline.lang === "en";
+  const defaultMsg =
+    topic === "animals"
+      ? isEn
+        ? "What animals will we find?"
+        : "Bugun qaysi hayvonlarni topamiz?"
+      : topic === "fruits"
+        ? isEn
+          ? "What fruits will we find?"
+          : "Bugun qaysi mevalarni topamiz?"
+        : isEn
+          ? "What colors will we find?"
+          : "Bugun qaysi ranglarni topamiz?";
+  const msg = item.display || defaultMsg;
+
+  const bannerY = isWide ? bodyTop + 36 * sc : H * 0.24;
+  drawWrappedPill(ctx, isWide ? W * 0.5 : W * 0.49, bannerY, msg, "#0f172a", "#ffffff", "#ffd43b", Math.round(34 * sc), isWide ? W * 0.72 : W * 0.82);
+
+  const cx = isWide ? W * 0.5 : W * 0.49;
+  const centerY = isWide ? bodyTop + 86 * sc + (bodyBot - (bodyTop + 86 * sc)) * 0.50 : H * 0.46;
 
   const orbitItems = picks.slice(0, Math.min(10, picks.length));
-  const orbitR = 200 * sc;
+  const orbitR = isWide ? Math.min(190 * sc, (bodyBot - centerY - 46 * sc) * 0.92) : 200 * sc;
+  const centerCircleR = isWide ? Math.min(120 * sc, orbitR * 0.62) : 128 * sc;
   for (let i = 0; i < orbitItems.length; i++) {
     const a = (i / Math.max(1, orbitItems.length)) * Math.PI * 2 + t * 1.1;
     const dx = cx + Math.cos(a) * orbitR;
-    const dy = centerY + Math.sin(a) * (orbitR * 0.78);
+    const dy = centerY + Math.sin(a) * (orbitR * (isWide ? 0.82 : 0.78));
     ctx.save();
     if (hasAvatarCards) {
-      const badgeR = 42 * sc;
+      const badgeR = (isWide ? 36 : 42) * sc;
       ctx.translate(dx, dy);
       ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
       ctx.strokeStyle = orbitItems[i].fill;
@@ -292,7 +355,7 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 5 * sc;
       ctx.beginPath();
-      ctx.arc(dx, dy, 36 * sc, 0, Math.PI * 2);
+      ctx.arc(dx, dy, (isWide ? 30 : 36) * sc, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -307,27 +370,11 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
   ctx.strokeStyle = "#0f172a";
   ctx.lineWidth = 6 * sc;
   ctx.beginPath();
-  ctx.arc(0, 0, 128 * sc, 0, Math.PI * 2);
+  ctx.arc(0, 0, centerCircleR, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  drawOutlinedText(ctx, "?", 0, 6 * sc, 150 * sc, "#ff922b", "#7c2d12");
+  drawOutlinedText(ctx, "?", 0, 6 * sc, centerCircleR * 1.15, "#ff922b", "#7c2d12");
   ctx.restore();
-
-  const isEn = timeline.lang === "en";
-  const defaultMsg =
-    topic === "animals"
-      ? isEn
-        ? "What animals will we find?"
-        : "Bugun qaysi hayvonlarni topamiz?"
-      : topic === "fruits"
-        ? isEn
-          ? "What fruits will we find?"
-          : "Bugun qaysi mevalarni topamiz?"
-        : isEn
-          ? "What colors will we find?"
-          : "Bugun qaysi ranglarni topamiz?";
-  const msg = item.display || defaultMsg;
-  drawWrappedPill(ctx, W * 0.49, H * 0.24, msg, "#0f172a", "#ffffff", "#ffd43b", Math.round(34 * sc), W * 0.82);
 }
 
 function getCountSlotLayout(n, cardW, cardH, sc) {
@@ -401,9 +448,12 @@ function getCountSlotLayout(n, cardW, cardH, sc) {
   return { slots, propScale };
 }
 
-function drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick) {
-  const cx = W * 0.49;
-  const centerY = H * 0.455;
+function drawPracticeCountStage(ctx, W, H, layout, t, timeline, active, pick) {
+  const { isWide, sc, midY, bodyH } = layout;
+  const cardCx = isWide ? W * 0.34 : W * 0.49;
+  const centerY = isWide ? midY : H * 0.455;
+  const textCx = isWide ? W * 0.77 : cardCx;
+  const textMaxW = isWide ? W * 0.36 : W * 0.82;
   const localT = Math.max(0, t - active.start);
   const cues = active.cues || [];
   const targetCount = active.countTarget || pick.count || Math.max(1, cues.length);
@@ -417,16 +467,26 @@ function drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick) {
   const bannerText = inSummary
     ? active.summaryDisplay || `${targetCount} ${(isUz ? pick.uz : pick.pluralEn || pick.en).toUpperCase()}!`
     : active.display || (isUz ? "KELING, SANAYMIZ!" : "LET'S COUNT!");
-  drawWrappedPill(ctx, cx, H * 0.23, bannerText, bannerBg, bannerFg, bannerBorder, Math.round(30 * sc), W * 0.82);
+  drawWrappedPill(
+    ctx,
+    textCx,
+    isWide ? midY - 115 * sc : H * 0.23,
+    bannerText,
+    bannerBg,
+    bannerFg,
+    bannerBorder,
+    Math.round(30 * sc),
+    textMaxW
+  );
 
   // Clean wide showcase stage card so 1..N fruits pop in side-by-side without clipping
-  const cardW = Math.min(W * 0.86, 860 * sc);
-  const cardH = 445 * sc;
+  const cardW = isWide ? Math.min(W * 0.50, 680 * sc) : Math.min(W * 0.86, 860 * sc);
+  const cardH = isWide ? Math.min(410 * sc, bodyH * 0.80) : 445 * sc;
   const cardR = 48 * sc;
   const enterPop = easeOutBack(clamp01(localT / 0.28));
 
   ctx.save();
-  ctx.translate(cx, centerY);
+  ctx.translate(cardCx, centerY);
   ctx.scale(enterPop, enterPop);
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
@@ -543,46 +603,47 @@ function drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick) {
   ctx.restore();
 
   if (inSummary) {
-    drawCelebrationBurst(ctx, cx, centerY, sc, Math.max(0, t - active.summaryStart), pick.fill);
+    drawCelebrationBurst(ctx, cardCx, centerY, sc, Math.max(0, t - active.summaryStart), pick.fill);
   }
 
-  // Bottom synchronized counter readout
-  const wordY = H * 0.675;
-  const subY = H * 0.752;
-  const fillCol = pick.fill;
-  const strokeCol = pick.stroke || "#0f172a";
+  // Bottom / right synchronized counter readout
+  const wordY = isWide ? midY + 8 * sc : H * 0.675;
+  const subY = isWide ? midY + 122 * sc : H * 0.752;
+  const wordStyle = getWordCardStyle(pick);
 
   if (inSummary) {
     const sumPop = easeOutBack(clamp01((t - active.summaryStart) / 0.28));
     const sumLabel = active.summaryDisplay || `${targetCount} ${(isUz ? pick.uz : pick.pluralEn || pick.en).toUpperCase()}!`;
-    let sumSize = Math.round(78 * sc);
+    let sumSize = Math.round((isWide ? 62 : 76) * sc);
     ctx.save();
     ctx.font = `900 ${sumSize}px ${FONT_FAMILY}`;
     const mw = ctx.measureText(sumLabel).width;
-    if (mw > W * 0.84) {
-      sumSize = Math.max(Math.round(44 * sc), Math.floor(sumSize * ((W * 0.84) / mw)));
+    const fitW = textMaxW * 0.88;
+    if (mw > fitW) {
+      sumSize = Math.max(Math.round(36 * sc), Math.floor(sumSize * (fitW / mw)));
     }
     ctx.restore();
-    drawOutlinedText(ctx, sumLabel, cx, wordY, sumSize, fillCol, strokeCol, sumPop);
+    drawOutlinedWordCard(ctx, sumLabel, textCx, wordY, sumSize, wordStyle.fill, wordStyle.stroke, wordStyle.cardBg, wordStyle.cardBorder, sumPop);
 
     const subTxt = isUz
       ? `INGLIZCHADA: ${targetCount} ${(targetCount === 1 ? pick.en : pick.pluralEn || pick.en).toUpperCase()}`
       : (pick.enFact || pick.en).toUpperCase();
     const subBg = isUz ? "#0f172a" : pick.fill;
     const subFg = isUz ? "#ffd43b" : isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
-    drawWrappedPill(ctx, cx, subY, subTxt, subBg, subFg, "#ffffff", Math.round(28 * sc), W * 0.78, "star", t * 1.4);
+    drawWrappedPill(ctx, textCx, subY, subTxt, subBg, subFg, "#ffffff", Math.round(28 * sc), textMaxW, "star", t * 1.4);
   } else if (visibleCount > 0 && latestCue) {
     const numPop = easeOutBack(clamp01((t - latestCue.start) / 0.22));
-    drawOutlinedText(ctx, String(visibleCount), cx, wordY, Math.round(108 * sc), "#ffd43b", "#7c2d12", numPop);
+    drawOutlinedWordCard(ctx, String(visibleCount), textCx, wordY, Math.round((isWide ? 86 : 104) * sc), "#ffd43b", "#7c2d12", "rgba(15, 23, 42, 0.84)", "#ffffff", numPop);
     const labelName = (isUz ? pick.uz : pick.en).toUpperCase();
-    drawWrappedPill(ctx, cx, subY, `${visibleCount} • ${labelName}`, "#0f172a", "#ffd43b", "#ffffff", Math.round(28 * sc), W * 0.74);
+    drawWrappedPill(ctx, textCx, subY, `${visibleCount} • ${labelName}`, "#0f172a", "#ffd43b", "#ffffff", Math.round(28 * sc), textMaxW * 0.94);
   } else {
     const seqDots = Array.from({ length: targetCount }, (_, i) => String(i + 1)).join(" • ");
-    drawWrappedPill(ctx, cx, wordY, seqDots, "#ffd43b", "#0f172a", "#ffffff", Math.round(38 * sc), W * 0.56);
+    drawWrappedPill(ctx, textCx, wordY, seqDots, "#ffd43b", "#0f172a", "#ffffff", Math.round(34 * sc), textMaxW * 0.86);
   }
 }
 
-function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
+function drawFinaleStage(ctx, W, H, layout, t, timeline, item) {
+  const { isWide, sc, bodyTop, bodyBot } = layout;
   const picks = timeline.picks || [];
   const topic = timeline.topic;
   const total = picks.length;
@@ -591,7 +652,7 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
   const activeCueIdx = getItemIndex(activeCue);
 
   // Paginate cleanly into 8-card pages when > 12 items (e.g. 25 or 34 animals)
-  const pageSize = 8;
+  const pageSize = isWide ? 10 : 8;
   let visiblePicks = picks;
   let pageOffset = 0;
   if (total > 12) {
@@ -601,13 +662,17 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
   }
 
   const n = visiblePicks.length;
-  const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
-  const rows = Math.ceil(n / cols);
-  const gridTop = H * 0.255;
-  const gridBot = H * 0.675;
-  const cellW = (W * 0.84) / cols;
+  const cols = isWide ? (n <= 3 ? n : n <= 8 ? 4 : 5) : n <= 4 ? 2 : n <= 6 ? 3 : 4;
+  const rows = Math.ceil(n / Math.max(1, cols));
+  const gridTop = isWide ? bodyTop + 14 * sc : H * 0.255;
+  const gridBot = isWide ? bodyBot - 88 * sc : H * 0.675;
+  const gridW = isWide ? W * 0.88 : W * 0.84;
+  const gridLeft = (W - gridW) / 2;
+  const cellW = gridW / Math.max(1, cols);
   const cellH = (gridBot - gridTop) / Math.max(1, rows);
-  const cardR = Math.min(cellW * 0.39, cellH * (rows >= 3 ? 0.30 : 0.38));
+  const cardR = isWide
+    ? Math.min(cellW * 0.30, cellH * 0.29, 86 * sc)
+    : Math.min(cellW * 0.39, cellH * (rows >= 3 ? 0.30 : 0.38));
 
   visiblePicks.forEach((p, localIdx) => {
     const idx = pageOffset + localIdx;
@@ -615,8 +680,8 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
     const row = Math.floor(localIdx / cols);
     const itemsInRow = row === rows - 1 ? n - row * cols : cols;
     const rowOffset = (cols - itemsInRow) * cellW * 0.5;
-    const cx = W * 0.08 + rowOffset + (col + 0.5) * cellW;
-    const cy = gridTop + (row + 0.46) * cellH;
+    const cx = gridLeft + rowOffset + (col + 0.5) * cellW;
+    const cy = gridTop + (row + (isWide ? 0.40 : 0.46)) * cellH;
 
     const isSpoken = activeCueIdx !== null ? activeCueIdx === idx : false;
     const pop = isSpoken ? 1.14 + Math.sin(t * 14) * 0.04 : 1 + Math.sin(t * 3 + idx) * 0.025;
@@ -642,14 +707,18 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
 
     const lbl = timeline.lang === "en" ? p.en.toUpperCase() : p.uz.toUpperCase();
     const fg = isDarkAccentText(p) ? "#0f172a" : "#ffffff";
-    drawWrappedPill(ctx, 0, cardR + 18 * sc, lbl, p.fill, fg, "#0f172a", Math.round(21 * sc), cellW * 0.94);
+    drawWrappedPill(ctx, 0, cardR + (isWide ? 24 : 18) * sc, lbl, p.fill, fg, "#0f172a", Math.round((isWide ? 18 : 21) * sc), cellW * 0.92);
     ctx.restore();
   });
 
+  const bottomPillY = isWide ? bodyBot - 36 * sc : H * 0.76;
+  const bottomPillX = isWide ? W * 0.5 : W * 0.49;
+  const bottomMaxW = isWide ? W * 0.65 : W * 0.80;
+
   if (item.kind === "outro") {
     const msg = timeline.lang === "en" ? "GREAT JOB!" : "BARAKALLA!";
-    drawCelebrationBurst(ctx, W * 0.49, H * 0.48, sc, t - item.start, "#ffd43b");
-    drawWrappedPill(ctx, W * 0.49, H * 0.76, msg, "#22c55e", "#ffffff", "#ffffff", Math.round(44 * sc), W * 0.78, "party");
+    drawCelebrationBurst(ctx, bottomPillX, isWide ? layout.midY : H * 0.48, sc, t - item.start, "#ffd43b");
+    drawWrappedPill(ctx, bottomPillX, bottomPillY, msg, "#22c55e", "#ffffff", "#ffffff", Math.round(40 * sc), bottomMaxW, "party");
   } else {
     const isEn = timeline.lang === "en";
     const defaultRecap =
@@ -665,7 +734,7 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
             ? "LOOK AT ALL THE COLORS!"
             : "RANGLARNI TAKRORLAYMIZ!";
     const recapMsg = item.display || defaultRecap;
-    drawWrappedPill(ctx, W * 0.49, H * 0.76, recapMsg, "#0f172a", "#ffd43b", "#ffffff", Math.round(30 * sc), W * 0.80, "star", t * 1.5);
+    drawWrappedPill(ctx, bottomPillX, bottomPillY, recapMsg, "#0f172a", "#ffd43b", "#ffffff", Math.round(30 * sc), bottomMaxW, "star", t * 1.5);
   }
 }
 
@@ -675,7 +744,8 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
 export function renderQuizFrame(ctx, t, timeline) {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
-  const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
+  const layout = computeQuizLayout(W, H, timeline);
+  const { isWide, sc, bodyH, midY } = layout;
 
   const topic = ["animals", "fruits"].includes(timeline?.topic) ? timeline.topic : "colors";
   const items = timeline?.items || [];
@@ -709,18 +779,18 @@ export function renderQuizFrame(ctx, t, timeline) {
 
   const sceneId = timeline?.sceneId || "mountain_river";
   renderCalmQuizBackdrop(ctx, t, tintColor, tintStrength, sceneId);
-  drawChannelBadge(ctx, W, H, sc);
-  drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeItemIdx, t);
+  drawChannelBadge(ctx, W, H, layout);
+  drawProgressStrip(ctx, W, layout, topic, picks, unlockedCount, activeItemIdx, t);
 
   if (!active) return;
 
   if (active.kind === "hook") {
-    drawHookStage(ctx, W, H, sc, t, timeline, active);
+    drawHookStage(ctx, W, H, layout, t, timeline, active);
     return;
   }
 
   if (active.kind === "finale" || active.kind === "outro") {
-    drawFinaleStage(ctx, W, H, sc, t, timeline, active);
+    drawFinaleStage(ctx, W, H, layout, t, timeline, active);
     return;
   }
 
@@ -729,17 +799,19 @@ export function renderQuizFrame(ctx, t, timeline) {
   if (!pick) return;
 
   if (active.kind === "practice_count") {
-    drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick);
+    drawPracticeCountStage(ctx, W, H, layout, t, timeline, active, pick);
     return;
   }
 
-  const cx = W * 0.49;
-  const centerY = H * 0.455;
-  const stageR = 212 * sc;
+  const cx = isWide ? W * 0.30 : W * 0.49;
+  const centerY = isWide ? midY : H * 0.455;
+  const stageR = isWide ? Math.min(205 * sc, bodyH * 0.38) : 212 * sc;
+  const textCx = isWide ? W * 0.685 : cx;
+  const textMaxW = isWide ? W * 0.45 : W * 0.82;
   const localT = Math.max(0, t - active.start);
   const isRevealed = isRevealedKind(active.kind);
 
-  // Top question / clue / reveal banner
+  // Top / Right-top question / clue / reveal banner
   let bannerText = active.display || "";
   let bannerBg = "#0f172a";
   let bannerFg = "#ffffff";
@@ -752,7 +824,17 @@ export function renderQuizFrame(ctx, t, timeline) {
     bannerFg = isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
     bannerBorder = "#ffffff";
   }
-  drawWrappedPill(ctx, cx, H * 0.23, bannerText, bannerBg, bannerFg, bannerBorder, Math.round(30 * sc), W * 0.82);
+  drawWrappedPill(
+    ctx,
+    textCx,
+    isWide ? midY - 120 * sc : H * 0.23,
+    bannerText,
+    bannerBg,
+    bannerFg,
+    bannerBorder,
+    Math.round(30 * sc),
+    textMaxW
+  );
 
   let stageScale = 1;
   if (active.kind === "intro_clue") {
@@ -790,7 +872,7 @@ export function renderQuizFrame(ctx, t, timeline) {
   ctx.arc(0, 0, stageR - 12 * sc, 0, Math.PI * 2);
   ctx.stroke();
 
-  const propScale = sc * 1.20;
+  const propScale = (stageR / 212) * 1.20;
   ctx.scale(propScale, propScale);
   if (topic === "animals" || topic === "fruits") {
     const mode = isRevealed ? "revealed" : "silhouette";
@@ -818,33 +900,34 @@ export function renderQuizFrame(ctx, t, timeline) {
     drawCelebrationBurst(ctx, cx, centerY, sc, localT, pick.fill);
   }
 
-  // Bottom Word Card (within Shorts safe margin y <= 0.77)
-  const wordY = H * 0.675;
+  // Bottom / Right Word Card
+  const wordY = isWide ? midY + 8 * sc : H * 0.675;
+  const subY = isWide ? midY + 124 * sc : H * 0.752;
   if (!isRevealed) {
     const qPulse = 1 + Math.sin(t * 7) * 0.05;
     ctx.save();
-    ctx.translate(cx, wordY);
+    ctx.translate(textCx, wordY);
     ctx.scale(qPulse, qPulse);
-    drawWrappedPill(ctx, 0, 0, "? ? ?", "#ffd43b", "#0f172a", "#ffffff", Math.round(40 * sc), W * 0.45);
+    drawWrappedPill(ctx, 0, 0, "? ? ?", "#ffd43b", "#0f172a", "#ffffff", Math.round(40 * sc), isWide ? textMaxW * 0.6 : W * 0.45);
     ctx.restore();
   } else {
     const isUz = timeline.lang === "uz";
     const mainWord = (isUz ? pick.uz : pick.en).toUpperCase();
-    const fillCol = pick.colorId === "white" ? "#ffffff" : pick.fill;
-    const strokeCol = pick.colorId === "white" ? "#1e293b" : pick.stroke;
+    const wordStyle = getWordCardStyle(pick);
     const wordScale = easeOutBack(clamp01(localT / 0.28));
 
-    // Fit long animal names (e.g. SAKKIZOYOQ / CHAMELEON) cleanly inside viewport width
-    let wordSize = Math.round(82 * sc);
+    // Fit long color/animal names cleanly inside viewport/column width
+    let wordSize = Math.round((isWide ? 66 : 80) * sc);
     ctx.save();
     ctx.font = `900 ${wordSize}px ${FONT_FAMILY}`;
     const measured = ctx.measureText(mainWord).width;
-    if (measured > W * 0.84) {
-      wordSize = Math.max(Math.round(44 * sc), Math.floor(wordSize * ((W * 0.84) / measured)));
+    const fitMax = isWide ? textMaxW * 0.86 : W * 0.80;
+    if (measured > fitMax) {
+      wordSize = Math.max(Math.round(36 * sc), Math.floor(wordSize * (fitMax / measured)));
     }
     ctx.restore();
 
-    drawOutlinedText(ctx, mainWord, cx, wordY, wordSize, fillCol, strokeCol, wordScale);
+    drawOutlinedWordCard(ctx, mainWord, textCx, wordY, wordSize, wordStyle.fill, wordStyle.stroke, wordStyle.cardBg, wordStyle.cardBorder, wordScale);
 
     const subText = isUz
       ? `INGLIZCHADA: ${pick.en.toUpperCase()}`
@@ -855,6 +938,6 @@ export function renderQuizFrame(ctx, t, timeline) {
           : pick.enName.toUpperCase();
     const subBg = isUz ? "#0f172a" : pick.fill;
     const subFg = isUz ? "#ffd43b" : isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
-    drawWrappedPill(ctx, cx, H * 0.752, subText, subBg, subFg, "#ffffff", Math.round(28 * sc), W * 0.78, "star", t * 1.4);
+    drawWrappedPill(ctx, textCx, subY, subText, subBg, subFg, "#ffffff", Math.round(28 * sc), textMaxW, "star", t * 1.4);
   }
 }

@@ -1,6 +1,6 @@
 import { renderCountryFrame } from "./worldScene.js";
 import db from "../data/countries.json" with { type: "json" };
-import { createProtectedAudioController, installBrowserViewGuard } from "../../../shared/browserGuard.js";
+import { createProtectedAudioController, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -44,6 +44,7 @@ async function startLiveCountryPlayer() {
   let countryQuery = params.get("country") || "UZB";
 
   const overlay = document.getElementById("status-overlay");
+  const overlaySpinner = document.getElementById("overlay-spinner");
   const overlayTitle = document.getElementById("overlay-title");
   const manualPlayBtn = document.getElementById("manual-play-btn");
   const replayBtn = document.getElementById("replay-btn");
@@ -96,6 +97,7 @@ async function startLiveCountryPlayer() {
     const mySeq = ++loadSeq;
     audio.clear();
     overlay.classList.remove("hidden");
+    if (overlaySpinner) overlaySpinner.classList.remove("hidden");
     manualPlayBtn.classList.add("hidden");
     overlayTitle.textContent =
       lang === "en"
@@ -126,36 +128,59 @@ async function startLiveCountryPlayer() {
         overlay.classList.add("hidden");
         guard.hideShield();
       } else {
+        if (overlaySpinner) overlaySpinner.classList.add("hidden");
         overlayTitle.textContent = lang === "en" ? "Ready to watch!" : "Ko‘rishga tayyor!";
         manualPlayBtn.classList.remove("hidden");
       }
     } catch {
+      if (overlaySpinner) overlaySpinner.classList.add("hidden");
       overlayTitle.textContent = lang === "en" ? "Ready to watch!" : "Ko‘rishga tayyor!";
       manualPlayBtn.classList.remove("hidden");
     }
   }
 
+  const loadingLbl = lang === "en" ? "Loading..." : "Tayyorlanmoqda...";
+
   manualPlayBtn.addEventListener("click", async () => {
     if (!audio.isLoaded()) return;
-    await audio.start(audio.getPausedOffset());
-    overlay.classList.add("hidden");
-    guard.hideShield();
+    setButtonLoading(manualPlayBtn, true, loadingLbl);
+    try {
+      await audio.start(audio.getPausedOffset());
+      overlay.classList.add("hidden");
+      guard.hideShield();
+    } finally {
+      setButtonLoading(manualPlayBtn, false);
+    }
   });
 
   replayBtn.addEventListener("click", async () => {
     if (!audio.isLoaded()) return;
-    await audio.start(0);
-    overlay.classList.add("hidden");
-    guard.hideShield();
+    setButtonLoading(replayBtn, true, loadingLbl);
+    try {
+      await audio.start(0);
+      overlay.classList.add("hidden");
+      guard.hideShield();
+    } finally {
+      setButtonLoading(replayBtn, false);
+    }
   });
 
-  rerollBtn.addEventListener("click", () => {
-    loadAndPlay("random").catch((err) => {
+  rerollBtn.addEventListener("click", async () => {
+    setButtonLoading(rerollBtn, true, loadingLbl);
+    setButtonLoading(replayBtn, true, loadingLbl);
+    try {
+      await loadAndPlay("random");
+    } catch (err) {
+      if (overlaySpinner) overlaySpinner.classList.add("hidden");
       overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
-    });
+    } finally {
+      setButtonLoading(rerollBtn, false);
+      setButtonLoading(replayBtn, false);
+    }
   });
 
   loadAndPlay(countryQuery).catch((err) => {
+    if (overlaySpinner) overlaySpinner.classList.add("hidden");
     overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
   });
 }

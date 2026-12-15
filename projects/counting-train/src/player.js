@@ -1,6 +1,6 @@
 import { renderCountingFrame, renderScenicBackdrop } from "./drawWorld.js";
 import fallbackTimeline from "../assets/timeline.json";
-import { fetchProtectedBlob, installBrowserViewGuard } from "../../../shared/browserGuard.js";
+import { fetchProtectedBlob, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -119,6 +119,7 @@ async function startDirectFolderPlayer() {
 
   const voiceBadge = document.getElementById("voice-badge");
   const overlay = document.getElementById("status-overlay");
+  const overlaySpinner = document.getElementById("overlay-spinner");
   const overlayTitle = document.getElementById("overlay-title");
   const manualPlayBtn = document.getElementById("manual-play-btn");
   const replayBtn = document.getElementById("replay-btn");
@@ -271,6 +272,8 @@ async function startDirectFolderPlayer() {
     };
   }
 
+  const topBar = document.querySelector(".top-bar");
+
   function frameLoop(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
@@ -285,7 +288,9 @@ async function startDirectFolderPlayer() {
     }
 
     if (currentIndex >= 0 && playlist.length > 0) {
-      renderCountingFrame(ctx, bgClock, buildLiveSnapshot());
+      const snap = buildLiveSnapshot();
+      snap._safeTop = topBar ? topBar.getBoundingClientRect().bottom : 0;
+      renderCountingFrame(ctx, bgClock, snap);
     } else {
       renderScenicBackdrop(ctx, bgClock);
     }
@@ -439,21 +444,38 @@ async function startDirectFolderPlayer() {
 
     playlist = list;
 
-    replayBtn.addEventListener("click", () => {
-      startSequence().catch(console.error);
+    const loadingLbl = lang === "en" ? "Loading..." : "Tayyorlanmoqda...";
+    replayBtn.addEventListener("click", async () => {
+      setButtonLoading(replayBtn, true, loadingLbl);
+      try {
+        await startSequence();
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setButtonLoading(replayBtn, false);
+      }
     });
-    manualPlayBtn.addEventListener("click", () => {
-      startSequence().catch(console.error);
+    manualPlayBtn.addEventListener("click", async () => {
+      setButtonLoading(manualPlayBtn, true, loadingLbl);
+      try {
+        await startSequence();
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setButtonLoading(manualPlayBtn, false);
+      }
     });
 
     try {
       await startSequence();
     } catch {
       stopCurrent();
+      if (overlaySpinner) overlaySpinner.classList.add("hidden");
       overlayTitle.textContent = lang === "en" ? `Ready: ${fromNum} to ${toNum}!` : `${fromNum} dan ${toNum} gacha tayyor!`;
       manualPlayBtn.classList.remove("hidden");
     }
   } catch (err) {
+    if (overlaySpinner) overlaySpinner.classList.add("hidden");
     overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
   }
 }

@@ -414,13 +414,27 @@ function getProjectInputs() {
   return inputs;
 }
 
+const EXTRA_ALLOWED_HOSTS = (process.env.VITE_ALLOWED_HOSTS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const ALLOWED_HOSTS = EXTRA_ALLOWED_HOSTS.includes("*")
+  ? true
+  : [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app", ".ngrok.io", ".trycloudflare.com", ...EXTRA_ALLOWED_HOSTS];
+
 export default defineConfig({
   plugins: [countingGeneratorPlugin()],
   server: {
     host: true,
+    allowedHosts: ALLOWED_HOSTS,
     watch: {
       ignored: ["**/out/**", "**/assets/**", "**/vois/**", "**/phrases/**", "**/voicebank/**"],
     },
+  },
+  preview: {
+    host: true,
+    allowedHosts: ALLOWED_HOSTS,
   },
   build: {
     rollupOptions: {

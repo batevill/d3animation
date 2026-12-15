@@ -996,7 +996,8 @@ export function renderScenicBackdrop(ctx, t, themeState = { prevIdx: 0, idx: 0, 
   }
 }
 
-function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
+function drawChannelBadge(ctx, W, H, sc, safeTop = 0, label = "TinyMind123") {
+  const isWide = W >= H * 1.1;
   ctx.save();
   const fontSize = Math.round(20 * sc);
   ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
@@ -1006,8 +1007,8 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
   const gap = 9 * sc;
   const h = 40 * sc;
   const w = padX * 2 + starR * 2 + gap + textW;
-  const x = W / 2 - w / 2;
-  const cy = H * 0.225;
+  const x = isWide || safeTop > 0 ? 18 : W / 2 - w / 2;
+  const cy = isWide || safeTop > 0 ? H - h / 2 - 14 : H * 0.225;
   const y = cy - h / 2;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.50)";
@@ -1033,7 +1034,11 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
 export function renderCountingFrame(ctx, t, timeline) {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
-  const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
+  const safeTop = typeof timeline?._safeTop === "number" ? timeline._safeTop : 0;
+  const isWide = W >= H * 1.1;
+  const sc = isWide
+    ? Math.max(0.55, Math.min(1.05, Math.min(W / 1280, Math.max(360, H - safeTop) / 760)))
+    : Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
   const items = timeline?.items || [];
   const spokenNums = items.filter((it) => it.kind === "number" && t >= it.start);
@@ -1075,21 +1080,28 @@ export function renderCountingFrame(ctx, t, timeline) {
     gapX = Math.min((W - 110) / Math.max(1, visibleNums.length - 0.15), 106 * sc);
   }
 
+  const counterY = safeTop > 0 ? safeTop + 20 * sc : H * 0.08;
+  const stripY = safeTop > 0
+    ? Math.max(H * 0.16, safeTop + (allCount > maxVisible ? 60 : 34) * sc)
+    : H * 0.16;
+
   if (allCount > maxVisible && spokenNums.length > 0) {
-    drawPill(ctx, W / 2, H * 0.08, `${spokenNums.length} / ${allCount}`, "rgba(15,23,42,0.75)", "#ffd43b", "#ffffff", Math.round(20 * sc), 240);
+    drawPill(ctx, W / 2, counterY, `${spokenNums.length} / ${allCount}`, "rgba(15,23,42,0.75)", "#ffd43b", "#ffffff", Math.round(20 * sc), 240);
   }
 
   visibleNums.forEach((it, idx) => {
     const rx = W / 2 + (idx - (visibleNums.length - 1) / 2) * gapX;
-    const ry = H * 0.16;
+    const ry = stripY;
     const colorObj = NUM_COLORS[Math.abs(it.num) % NUM_COLORS.length];
     const pop = clamp01((t - it.start) / 0.22);
     const s = easeOutBack(pop);
     drawOutlinedNumber(ctx, String(it.num), rx, ry, chipSize, colorObj.fill, colorObj.stroke, s);
   });
 
-  // Hero Number / Intro / Outro in center sky area
-  const centerY = H * 0.43;
+  // Hero Number / Intro / Outro centered safely between top strip and railway track
+  const heroMinY = stripY + (isWide ? 145 : 195) * sc;
+  const heroMaxY = H * 0.64;
+  const centerY = isWide ? Math.min(heroMaxY, Math.max(heroMinY, (stripY + H * 0.72) * 0.50)) : H * 0.43;
   if (active) {
     const localT = Math.max(0, t - active.start);
     const pop = clamp01(localT / 0.28);
@@ -1161,5 +1173,5 @@ export function renderCountingFrame(ctx, t, timeline) {
     }
   }
 
-  drawChannelBadge(ctx, W, H, sc);
+  drawChannelBadge(ctx, W, H, sc, safeTop);
 }

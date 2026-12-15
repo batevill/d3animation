@@ -1,4 +1,5 @@
 import { renderScenicBackdrop } from "./drawWorld.js";
+import { bindFormSubmitLoading } from "../../../shared/browserGuard.js";
 
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
@@ -76,4 +77,10 @@ form.addEventListener("submit", (e) => {
     );
   }
 });
+
+bindFormSubmitLoading(
+  form,
+  document.getElementById("submit-btn"),
+  () => (langSelect && langSelect.value === "en" ? "Generating..." : "Tayyorlanmoqda...")
+);
 

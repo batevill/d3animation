@@ -1,4 +1,5 @@
 import db from "../data/countries.json" with { type: "json" };
+import { bindFormSubmitLoading, setButtonLoading } from "../../../shared/browserGuard.js";
 
 const bgCanvas = document.getElementById("bg-canvas");
 const bgCtx = bgCanvas.getContext("2d");
@@ -95,10 +96,18 @@ function updateLabels() {
   populateCountries(searchInput.value);
 }
 
+const countryForm = document.getElementById("country-form");
+bindFormSubmitLoading(
+  countryForm,
+  submitBtn,
+  () => (langSelect.value === "en" ? "Generating..." : "Tayyorlanmoqda...")
+);
+
 langSelect.addEventListener("change", updateLabels);
 searchInput.addEventListener("input", () => populateCountries(searchInput.value));
 randomBtn.addEventListener("click", () => {
   const lang = langSelect.value === "en" ? "en" : "uz";
+  setButtonLoading(randomBtn, true, lang === "en" ? "Loading..." : "Yuklanmoqda...");
   window.location.href = `./player.html?country=random&lang=${lang}`;
 });
 

@@ -104,6 +104,17 @@ export function drawPartyCone(ctx, x, y, size) {
   ctx.restore();
 }
 
+export function isLightHex(hex) {
+  if (typeof hex !== "string") return false;
+  const h = hex.trim().replace(/^#/, "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return false;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5;
+}
+
 export function drawOutlinedText(ctx, text, x, y, fontSize, fill, stroke, scale = 1, alpha = 1) {
   ctx.save();
   ctx.translate(x, y);
@@ -113,21 +124,61 @@ export function drawOutlinedText(ctx, text, x, y, fontSize, fill, stroke, scale 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
-  ctx.fillText(text, 0, Math.max(4, fontSize * 0.045));
+  ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+  ctx.fillText(text, 0, Math.max(4, fontSize * 0.055));
 
   ctx.lineJoin = "round";
-  ctx.lineWidth = Math.max(7, fontSize * 0.12);
+  ctx.lineWidth = Math.max(10, fontSize * 0.16);
   ctx.strokeStyle = stroke;
   ctx.strokeText(text, 0, 0);
 
-  ctx.lineWidth = Math.max(2.5, fontSize * 0.045);
+  ctx.lineWidth = Math.max(2.6, fontSize * 0.046);
   ctx.strokeStyle = "#ffffff";
   ctx.strokeText(text, 0, 0);
 
   ctx.fillStyle = fill;
   ctx.fillText(text, 0, 0);
   ctx.restore();
+}
+
+export function drawOutlinedWordCard(
+  ctx,
+  text,
+  x,
+  y,
+  fontSize,
+  fill,
+  stroke,
+  cardBg = "rgba(15, 23, 42, 0.84)",
+  cardBorder = "#ffffff",
+  scale = 1
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.font = `900 ${fontSize}px ${FONT_FAMILY}`;
+  const textW = ctx.measureText(text).width;
+  const padX = Math.max(24, fontSize * 0.44);
+  const padY = Math.max(10, fontSize * 0.22);
+  const w = textW + padX * 2;
+  const h = fontSize * 1.15 + padY * 2;
+  const r = Math.min(36, h / 2);
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2 + 6, w, h, r);
+  ctx.fill();
+
+  ctx.fillStyle = cardBg;
+  ctx.strokeStyle = cardBorder;
+  ctx.lineWidth = Math.max(3, fontSize * 0.055);
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, r);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  drawOutlinedText(ctx, text, x, y, fontSize, fill, stroke, scale);
 }
 
 export function drawWrappedPill(

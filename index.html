@@ -35,6 +35,29 @@
         transition: transform 0.15s ease, border-color 0.15s ease;
       }
       a.card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+      a.card.is-loading {
+        opacity: 0.78;
+        pointer-events: none;
+        border-color: #38bdf8;
+      }
+      .card-loading-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #38bdf8;
+      }
+      .card-spin {
+        width: 14px;
+        height: 14px;
+        border: 2.5px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: hub-spin 0.65s linear infinite;
+      }
+      @keyframes hub-spin { to { transform: rotate(360deg); } }
       .tag {
         display: inline-block;
         font-size: 12px;
@@ -104,6 +127,25 @@
         </a>
       </div>
     </main>
+    <script>
+      window.addEventListener("pageshow", () => {
+        document.querySelectorAll("a.card.is-loading").forEach((c) => {
+          c.classList.remove("is-loading");
+          const p = c.querySelector(".card-loading-pill");
+          if (p) p.remove();
+        });
+      });
+      document.querySelectorAll("a.card").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (card.classList.contains("is-loading")) return;
+          card.classList.add("is-loading");
+          const pill = document.createElement("div");
+          pill.className = "card-loading-pill";
+          pill.innerHTML = '<span class="card-spin"></span><span>Ochilmoqda... / Loading...</span>';
+          card.appendChild(pill);
+        });
+      });
+    </script>
   </body>
 </html>
 

@@ -237,6 +237,74 @@ export function createProtectedAudioController({ loop = false, onEnded = null } 
   };
 }
 
+function ensureLoadingStyles() {
+  if (document.getElementById("agy-loading-style")) return;
+  const style = document.createElement("style");
+  style.id = "agy-loading-style";
+  style.textContent = [
+    "@keyframes agy-spin { to { transform: rotate(360deg); } }",
+    ".agy-spinner { display: inline-block; width: 1em; height: 1em; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: agy-spin 0.65s linear infinite; vertical-align: -0.15em; flex-shrink: 0; }",
+    "button.agy-loading { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; opacity: 0.78 !important; cursor: wait !important; pointer-events: none; }",
+    "a.agy-card-loading { opacity: 0.78 !important; pointer-events: none; border-color: #38bdf8 !important; }",
+  ].join("\n");
+  document.head.appendChild(style);
+}
+
+/**
+ * Show an inline spinner + loading label on a button and prevent double-clicks.
+ */
+export function setButtonLoading(btn, loading, label = null) {
+  if (!btn) return;
+  ensureLoadingStyles();
+  if (loading) {
+    if (btn.dataset.agyBusy !== "1") {
+      btn.dataset.agyOrigText = btn.textContent || "";
+      btn.dataset.agyBusy = "1";
+    }
+    btn.disabled = true;
+    btn.classList.add("agy-loading");
+    const spin = document.createElement("span");
+    spin.className = "agy-spinner";
+    spin.setAttribute("aria-hidden", "true");
+    const txt = document.createElement("span");
+    txt.textContent = label || btn.dataset.agyOrigText || "Loading...";
+    btn.replaceChildren(spin, txt);
+    return;
+  }
+  const restoreText = label !== null ? label : (btn.dataset.agyOrigText ?? btn.textContent ?? "");
+  delete btn.dataset.agyBusy;
+  delete btn.dataset.agyOrigText;
+  btn.disabled = false;
+  btn.classList.remove("agy-loading");
+  btn.textContent = restoreText;
+}
+
+let pageshowBound = false;
+function ensurePageshowReset() {
+  if (pageshowBound) return;
+  pageshowBound = true;
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll("button.agy-loading").forEach((b) => setButtonLoading(b, false));
+    document.querySelectorAll("a.agy-card-loading").forEach((a) => {
+      a.classList.remove("agy-card-loading");
+      const badge = a.querySelector(".agy-card-spinner");
+      if (badge) badge.remove();
+    });
+  });
+}
+
+/**
+ * Show loading state on form submit unless a prior validator called preventDefault().
+ */
+export function bindFormSubmitLoading(form, btn, getLabel = () => "Tayyorlanmoqda...") {
+  if (!form || !btn) return;
+  ensurePageshowReset();
+  form.addEventListener("submit", (e) => {
+    if (e.defaultPrevented) return;
+    setButtonLoading(btn, true, typeof getLabel === "function" ? getLabel() : getLabel);
+  });
+}
+
 /**
  * Shared Play/Pause/Restart HUD wiring for static-asset preview projects.
  */
@@ -260,35 +328,50 @@ export function mountProtectedLoopHud({
     lang: "en",
     onFocusLost: () => {
       audio.pause();
-      toggleBtn.textContent = "Play";
+      setButtonLoading(toggleBtn, false, "Play");
     },
     onResumeRequest: async () => {
-      await audioReady;
-      await audio.start(audio.getPausedOffset());
-      toggleBtn.textContent = "Pause";
+      setButtonLoading(toggleBtn, true, "Loading...");
+      try {
+        await audioReady;
+        await audio.start(audio.getPausedOffset());
+        setButtonLoading(toggleBtn, false, "Pause");
+      } catch {
+        setButtonLoading(toggleBtn, false, "Play");
+      }
     },
   });
 
   updateAt(0);
 
   toggleBtn.addEventListener("click", async () => {
-    await audioReady;
     if (!audio.isPlaying()) {
-      await audio.start(audio.getPausedOffset());
-      toggleBtn.textContent = "Pause";
-      guard.hideShield();
+      setButtonLoading(toggleBtn, true, "Loading...");
+      try {
+        await audioReady;
+        await audio.start(audio.getPausedOffset());
+        setButtonLoading(toggleBtn, false, "Pause");
+        guard.hideShield();
+      } catch {
+        setButtonLoading(toggleBtn, false, "Play");
+      }
     } else {
       audio.pause();
-      toggleBtn.textContent = "Play";
+      setButtonLoading(toggleBtn, false, "Play");
     }
   });
 
   restartBtn.addEventListener("click", async () => {
-    await audioReady;
-    await audio.start(0);
-    updateAt(0);
-    toggleBtn.textContent = "Pause";
-    guard.hideShield();
+    setButtonLoading(restartBtn, true, "Loading...");
+    try {
+      await audioReady;
+      await audio.start(0);
+      updateAt(0);
+      setButtonLoading(toggleBtn, false, "Pause");
+      guard.hideShield();
+    } finally {
+      setButtonLoading(restartBtn, false);
+    }
   });
 
   function loop() {

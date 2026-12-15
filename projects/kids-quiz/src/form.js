@@ -3,6 +3,8 @@ import { NATURE_SCENE_IDS } from "./natureScenes.js";
 import { selectColors } from "./topics/colors.js";
 import { getAnimalPoolForPreset, selectAnimals } from "./topics/animals.js";
 import { getFruitPoolForPreset, selectFruits } from "./topics/fruits.js";
+import { isLightHex } from "../../../shared/canvasHelpers.js";
+import { bindFormSubmitLoading } from "../../../shared/browserGuard.js";
 
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
@@ -115,6 +117,12 @@ function syncPoolOptions() {
   }
 }
 
+function chipTextColor(p) {
+  return p.darkText || p.colorId === "yellow" || p.colorId === "white" || isLightHex(p.fill)
+    ? "#0f172a"
+    : "#ffffff";
+}
+
 function refreshRandomPreview() {
   const seed = Math.floor(Math.random() * 90000) + 10000;
   seedInput.value = String(seed);
@@ -135,7 +143,7 @@ function refreshRandomPreview() {
       const chip = document.createElement("span");
       chip.className = "dot-chip";
       chip.style.background = p.fill;
-      chip.style.color = p.darkText ? "#0f172a" : "#ffffff";
+      chip.style.color = chipTextColor(p);
       chip.textContent = isEn ? p.en : `${p.uz} • ${p.en}`;
       previewDots.appendChild(chip);
     }
@@ -155,7 +163,7 @@ function refreshRandomPreview() {
       const chip = document.createElement("span");
       chip.className = "dot-chip";
       chip.style.background = p.fill;
-      chip.style.color = p.darkText ? "#0f172a" : "#ffffff";
+      chip.style.color = chipTextColor(p);
       chip.textContent = isEn ? `${p.en} ×${p.count}` : `${p.uz} • ${p.en} ×${p.count}`;
       previewDots.appendChild(chip);
     }
@@ -176,7 +184,7 @@ function refreshRandomPreview() {
       const chip = document.createElement("span");
       chip.className = "dot-chip";
       chip.style.background = p.fill;
-      chip.style.color = p.colorId === "yellow" || p.colorId === "white" ? "#0f172a" : "#ffffff";
+      chip.style.color = chipTextColor(p);
       chip.textContent = isEn ? `${p.en} (${p.propId})` : `${p.uz} • ${p.en}`;
       previewDots.appendChild(chip);
     }
@@ -255,6 +263,11 @@ topicSelect.addEventListener("change", () => {
 form.addEventListener("submit", () => {
   countInput.value = String(getSafeCount());
 });
+bindFormSubmitLoading(
+  form,
+  document.getElementById("submit-btn"),
+  () => (langSelect.value === "en" ? "Generating..." : "Tayyorlanmoqda...")
+);
 
 langSelect.addEventListener("change", syncLabels);
 poolSelect.addEventListener("change", () => {
