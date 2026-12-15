@@ -7,13 +7,13 @@ Kod asosida YouTube Shorts va bolalar uchun ta’limiy videolar (`1080×1920`, `
 ## Papkalar Tuzilmasi
 - `Makefile` — Barcha loyihalar va ovoz banklari uchun yagona alohida buyruqlar to‘plami
 - `projects/world-countries/` — **Dunyo davlatlari (`195` davlat):** [dunyo_davlatlari_statistikasi_195.xlsx](dunyo_davlatlari_statistikasi_195.xlsx) asosida har buyruqda navbatdagi `1` ta davlat videosini chiqaradi (`uz` va `en` navbatlari alohida)
-- `projects/kids-quiz/` — **Ranglar va Hayvonlar viktorinasi (`Learn Colors` & `Learn Animals`):** `10` ta rang (`25` obyekt) va `34` ta hayvon, sirli siluet, `3-2-1` taymer va real CC0 hayvon ovozlari
+- `projects/kids-quiz/` — **Ranglar, Hayvonlar va Mevalar viktorinasi (`Learn Colors`, `Learn Animals`, `Learn Fruits`):** `10` ta rang (`25` obyekt), `34` ta hayvon (`18` ta CC0 ovoz), `32` ta meva (`1..N` sanash bilan), sirli siluet va `3-2-1` taymer
 - `projects/counting-train/` — **Sonlar poyezdi (`Counting Train`):** `uz`/`en` tillarida `0..1000` sonlar, qadamlab sanash, dinamik rangli/vagonli poyezd, kun/tun sikli
 - `projects/map-facts/` — **Geografiya va faktlar:** `d3-geo` + `world-atlas` xaritalari, animatsiyali grafiklar, Atlas personaji va inglizcha ovoz
 - `projects/road-rules/` — **Yo‘l harakati qoidalari:** yuqoridan ko‘rinishdagi 2D simulyator, ikki ovozli suhbat va karaoke subtitrlar
 - `shared/` — `exportNodeCanvas.mjs` (Chrome’siz tezkor `Node Skia` + `SharedArrayBuffer` `8`-workerli `RGBA` → `FFmpeg` dvigateli), `exportVideo.mjs` (Chrome zaxira va HTML/CSS overlayli loyihalar uchun) va `canvasHelpers.js`
 - `vois/` — `0..1000` sonlar ovoz banki (`9` ta `uz` va `7` ta `en` ovoz, jami `16,016` ta `.mp3` klip)
-- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `numbers/`, `facts/`, `auto/`)
+- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `fruits/`, `numbers/`, `facts/`, `auto/`)
 - `YouTube.md` — YouTube `.txt` metadata (sarlavha, tavsif, hashtag va teglar) shabloni
 - `TZ.md` — Hali bajarilmagan (rejalashtirilgan) keyingi ishlar ro‘yxati
 
@@ -48,11 +48,21 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 - **Ovoz va SFX bazasini tayyorlash:**
   - `make animal-sfx` *(CC0 hayvon ovozlarini yuklash/tekshirish)*
   - `make animal-sfx-force` *(barcha `34` ta WAV SFX ni qayta yig‘ish)*
-  - `make voicebank-quiz` *(oflayn TTS voicebank yaratish/yangilash)*
+  - `make voicebank-quiz` *(oflayn TTS voicebank yaratish/yangilash: `TOPIC=animals|colors|fruits|all`)*
 
 *(Natija: `videos/animals/{uz,en}/learn_animals_<timestamp>.mp4` + `.txt`)*
 
-### 3. Ranglar Viktorinasi (`make colors`)
+### 3. Mevalar va Sanash Viktorinasi (`make fruits`)
+- **O‘zbekcha (`4` ta tasodifiy meva + `1..N` sanash):** `make fruits`
+- **Inglizcha (`4` ta tasodifiy meva + `1..N` sanash):** `make fruits-en` *(yoki `make fruits L=en COUNT=4`)*
+- **Ham `uz`, ham `en` ni bittada chiqarish:** `make fruits-all`
+- **Maxsus guruh / ro‘yxat / nom:**
+  - `make fruits POOL=classic COUNT=5` *(yoki `orchard|berries|citrus|tropical`)*
+  - `make fruits FRUITS=apple,banana,orange,strawberry L=all OUT_NAME=learn_fruits`
+
+*(Natija: `videos/fruits/{uz,en}/learn_fruits_<timestamp>.mp4` + `.txt`)*
+
+### 4. Ranglar Viktorinasi (`make colors`)
 - **O‘zbekcha (`4` ta tasodifiy rang):** `make colors`
 - **Inglizcha (`7` ta tasodifiy rang):** `make colors-en` *(yoki `make colors L=en COUNT=4`)*
 - **Barcha `10` ta rang (`uz`):** `make colors COUNT=10`
@@ -60,7 +70,7 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 
 *(Natija: `videos/colors/{uz,en}/learn_colors_<...>.mp4` + `.txt`)*
 
-### 4. Sonlar Poyezdi (`make counting`)
+### 5. Sonlar Poyezdi (`make counting`)
 - **O‘zbekcha (`0..5`):** `make counting`
 - **Inglizcha (`0..10`):** `make counting-en`
 - **Istalgan oraliq va qadam:**
@@ -71,7 +81,7 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 
 *(Natija: `videos/numbers/{uz,en}/count_<from>_<to>[_stepN].mp4` + `.txt`)*
 
-### 5. Boshqa Loyihalar
+### 6. Boshqa Loyihalar
 - **Map Facts MP4:** `make map-facts` → `videos/facts/uzbekistan_facts.mp4`
 - **Road Rules MP4:** `make road-rules` → `videos/auto/traffic.mp4`
 
@@ -86,11 +96,12 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 - **Personajlar va bezaklar:** `9` ta vektor hayvoncha (`animals.js`) `1.5s` qadam bilan `3×3` xavfsiz zonalarda ko‘rinadi. `10`/`100` marralarida `24`/`36` ta konfetti va kengayuvchi oltin halqa chiziladi; emojisiz sof vektor `drawMiniStar` / `drawPartyCone` hamda `"TinyMind123"` brend nishoni ishlatiladi.
 - **Audio va qadamlar:** `19.2s` li `C – G – Am – F/G` marimba kuyi (`marimba_loop_v2.wav`), *pop* va `10`/`100` arpejiosi, `1.5s` hayvoncha *bloop* SFX (`NO_ANIMAL_SFX=1` bilan o‘chiriladi), `STEP=2|5|10` qadamli sanash va `0..1000` ovoz banki (`16,016` ta son + `48` ta ibora klipi).
 
-### B. Ranglar va Hayvonlar Viktorinasi (`projects/kids-quiz/`)
-- **4 bosqichli interaktiv sikl (`quizScene.js`):** `intro_clue` (sirli siluet yoki kontur) → `question_wait` (`3-2-1` taymer halqasi + tovush to‘lqinlari) → `reveal_fill` / `reveal_answer` (bo‘yoq to‘lishi / qahramon ochilishi + konfetti) → `reinforce` → `finale` va `outro`.
+### B. Ranglar, Hayvonlar va Mevalar Viktorinasi (`projects/kids-quiz/`)
+- **Interaktiv sikl (`quizScene.js`):** `intro_clue` (sirli siluet yoki kontur) → `question_wait` (`3-2-1` taymer halqasi + tovush to‘lqinlari) → `reveal_fill` / `reveal_answer` (bo‘yoq to‘lishi / qahramon ochilishi + konfetti) → `reinforce` yoki `practice_count` → `finale` va `outro`.
 - **Ranglar (`colors`):** `10` ta rang va `25` ta vektor obyekt (`colorProps.js`), `uz` versiyada o‘zbekcha savol-javob va `en-US` ovozi bilan inglizcha rang nomi talaffuzi.
 - **Hayvonlar (`animals`):** `34` ta hayvon (`farm`, `wild`, `water`, `critters`), `5` xil tabiat sahnasi (`natureScenes.js`), **`18` ta CC0 / Public Domain haqiqiy hayvon yozuvi** (Wikimedia Commons va Archive.org dan `FFmpeg` `loudnorm=-18` bilan moslangan — [SOURCES.md](projects/kids-quiz/assets/sfx/animals/SOURCES.md)) hamda `16` ta sintez SFX.
-- **Oflayn `voicebank/` va toza metadata:** `2,292` ta oflayn klip (renderlar `0` ta internet so‘rovisiz bajariladi), izchil `en-US` talaffuz, qisqa timestamp fayl nomlari (`learn_animals_<timestamp>.mp4/.txt`) hamda `TITLE <= 100` belgi (`#kids #animal #love` teglari bilan).
+- **Mevalar va Sanash (`fruits`):** `32` ta vektor meva ([fruitProps.js](projects/kids-quiz/src/props/fruitProps.js), [fruits_pool.json](projects/kids-quiz/scenarios/fruits_pool.json)), `practice_count` bosqichida `1..N` ta meva *pop* animatsiyasi, `vois/{uz,en}/<voice>/<n>.mp3` son ovozlari hamda *pop* / *tada* SFX lari bilan sinxron sanash.
+- **Oflayn `voicebank/` va toza metadata:** `8,100` ta oflayn klip (renderlar `0 online` so‘rovisiz bajariladi), izchil `en-US` talaffuz, qisqa timestamp fayl nomlari (`learn_{animals,fruits}_<timestamp>.mp4/.txt`) hamda `TITLE <= 100` belgi (`#kids #animal #love` / `#fruits #kids #love`).
 
 ### C. Dunyo Davlatlari (`projects/world-countries/`)
 - **Ma’lumotlar va xaritalar:** [dunyo_davlatlari_statistikasi_195.xlsx](dunyo_davlatlari_statistikasi_195.xlsx) dagi `195` davlatning barcha statistikasi (`countries.json`), `194/195` `world-atlas` `50m` chegaralari va markaziy koordinatalar (`TUV` nuqtali marker bilan).

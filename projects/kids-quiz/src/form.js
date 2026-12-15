@@ -2,6 +2,7 @@ import { renderCalmQuizBackdrop } from "./quizScene.js";
 import { NATURE_SCENE_IDS } from "./natureScenes.js";
 import { selectColors } from "./topics/colors.js";
 import { getAnimalPoolForPreset, selectAnimals } from "./topics/animals.js";
+import { getFruitPoolForPreset, selectFruits } from "./topics/fruits.js";
 
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
@@ -24,9 +25,9 @@ const seedInput = document.getElementById("seed-input");
 const shuffleBtn = document.getElementById("shuffle-btn");
 const previewDots = document.getElementById("preview-dots");
 
-if (params.get("topic") === "animals") {
-  topicSelect.value = "animals";
-  countInput.value = "5";
+if (["animals", "fruits"].includes(params.get("topic"))) {
+  topicSelect.value = params.get("topic");
+  countInput.value = params.get("topic") === "animals" ? "5" : "4";
 }
 
 let previewSceneId = NATURE_SCENE_IDS[0];
@@ -38,23 +39,24 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 function getMaxCount() {
-  if (topicSelect.value !== "animals") return 10;
-  return getAnimalPoolForPreset(poolSelect.value).length;
+  if (topicSelect.value === "animals") return getAnimalPoolForPreset(poolSelect.value).length;
+  if (topicSelect.value === "fruits") return getFruitPoolForPreset(poolSelect.value).length;
+  return 10;
 }
 
 function getSafeCount() {
   const maxN = getMaxCount();
-  const def = topicSelect.value === "animals" ? Math.min(5, maxN) : 4;
+  const def = topicSelect.value === "animals" ? Math.min(5, maxN) : Math.min(4, maxN);
   const raw = parseInt(countInput.value, 10);
   if (Number.isNaN(raw)) return def;
   return Math.max(1, Math.min(maxN, raw));
 }
 
 function syncPoolOptions() {
-  const isAnimals = topicSelect.value === "animals";
+  const topic = topicSelect.value;
   const isEn = langSelect.value === "en";
   poolSelect.innerHTML = "";
-  if (isAnimals) {
+  if (topic === "animals") {
     const opts = isEn
       ? [
           ["all", "All Animals (34)"],
@@ -79,6 +81,31 @@ function syncPoolOptions() {
       poolSelect.appendChild(opt);
     }
     poolWrap.style.display = "flex";
+  } else if (topic === "fruits") {
+    const opts = isEn
+      ? [
+          ["all", "All Fruits (32)"],
+          ["classic", "Classic Favorites (20)"],
+          ["orchard", "Orchard & Stone (11)"],
+          ["berries", "Berries & Vine (6)"],
+          ["citrus", "Citrus & Melons (7)"],
+          ["tropical", "Tropical (8)"],
+        ]
+      : [
+          ["all", "Barchasi (32 ta)"],
+          ["classic", "20 Asosiy Meva"],
+          ["orchard", "Bogʻ mevalari (11 ta)"],
+          ["berries", "Rezavorlar (6 ta)"],
+          ["citrus", "Sitrus va Qovun (7 ta)"],
+          ["tropical", "Tropik (8 ta)"],
+        ];
+    for (const [val, label] of opts) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = label;
+      poolSelect.appendChild(opt);
+    }
+    poolWrap.style.display = "flex";
   } else {
     const opt = document.createElement("option");
     opt.value = getSafeCount() > 8 ? "full" : "core";
@@ -92,7 +119,7 @@ function refreshRandomPreview() {
   const seed = Math.floor(Math.random() * 90000) + 10000;
   seedInput.value = String(seed);
   const isEn = langSelect.value === "en";
-  const isAnimals = topicSelect.value === "animals";
+  const topic = topicSelect.value;
   const count = getSafeCount();
   countInput.max = String(getMaxCount());
   previewSceneId = NATURE_SCENE_IDS[seed % NATURE_SCENE_IDS.length];
@@ -100,10 +127,10 @@ function refreshRandomPreview() {
   const cliNote = document.getElementById("cli-note");
   previewDots.innerHTML = "";
 
-  if (isAnimals) {
+  if (topic === "animals") {
     const res = selectAnimals({ pool: poolSelect.value, count, seed });
-    const poolFlag = poolSelect.value !== "all" ? ` -- --pool ${poolSelect.value}` : "";
-    if (cliNote) cliNote.textContent = `CLI: npm run render:animals ${count} ${langSelect.value}${poolFlag}`;
+    const poolArg = poolSelect.value !== "all" ? ` POOL=${poolSelect.value}` : "";
+    if (cliNote) cliNote.textContent = `Make: make animals COUNT=${count} L=${langSelect.value}${poolArg}`;
     for (const p of res.picks.slice(0, 12)) {
       const chip = document.createElement("span");
       chip.className = "dot-chip";
@@ -120,11 +147,31 @@ function refreshRandomPreview() {
       more.textContent = `+${res.picks.length - 12}`;
       previewDots.appendChild(more);
     }
+  } else if (topic === "fruits") {
+    const res = selectFruits({ pool: poolSelect.value, count, seed });
+    const poolArg = poolSelect.value !== "all" ? ` POOL=${poolSelect.value}` : "";
+    if (cliNote) cliNote.textContent = `Make: make fruits COUNT=${count} L=${langSelect.value}${poolArg}`;
+    for (const p of res.picks.slice(0, 12)) {
+      const chip = document.createElement("span");
+      chip.className = "dot-chip";
+      chip.style.background = p.fill;
+      chip.style.color = p.darkText ? "#0f172a" : "#ffffff";
+      chip.textContent = isEn ? `${p.en} ×${p.count}` : `${p.uz} • ${p.en} ×${p.count}`;
+      previewDots.appendChild(chip);
+    }
+    if (res.picks.length > 12) {
+      const more = document.createElement("span");
+      more.className = "dot-chip";
+      more.style.background = "#0f172a";
+      more.style.color = "#ffd43b";
+      more.textContent = `+${res.picks.length - 12}`;
+      previewDots.appendChild(more);
+    }
   } else {
     const poolName = count > 8 ? "full" : "core";
     poolSelect.value = poolName;
     const res = selectColors({ pool: poolName, count, seed });
-    if (cliNote) cliNote.textContent = `CLI: npm run render:colors ${count} ${langSelect.value}`;
+    if (cliNote) cliNote.textContent = `Make: make colors COUNT=${count} L=${langSelect.value}`;
     for (const p of res.picks) {
       const chip = document.createElement("span");
       chip.className = "dot-chip";
@@ -138,7 +185,7 @@ function refreshRandomPreview() {
 
 function syncLabels() {
   const isEn = langSelect.value === "en";
-  const isAnimals = topicSelect.value === "animals";
+  const topic = topicSelect.value;
   const prevPool = poolSelect.value;
   syncPoolOptions();
   if ([...poolSelect.options].some((o) => o.value === prevPool)) {
@@ -146,33 +193,51 @@ function syncLabels() {
   }
 
   const maxN = getMaxCount();
-  document.getElementById("form-badge").textContent = isAnimals
-    ? "34 TA HAYVON • SOYA + OVOZ + UZ/EN"
-    : "RANDOM ASOSIY RANGLAR • UZ + EN";
-  document.getElementById("form-title").textContent = isAnimals
-    ? isEn
-      ? "Let's Learn Animals!"
-      : "Hayvonlarni o‘rganamiz!"
-    : isEn
-      ? "Let's Learn Colors!"
-      : "Ranglarni o‘rganamiz!";
-  document.getElementById("form-sub").textContent = isAnimals
-    ? isEn
-      ? "Listen to fun clues and sounds, guess the shadow in 3-2-1, and discover animated animals across 5 nature scenes!"
-      : "Qiziqarli ishora va ovoz orqali 3-2-1 taymerda sirli hayvon soyasini toping va inglizchasini o‘rganing!"
-    : isEn
-      ? "Every video automatically picks random colors, objects, and animated nature scenes. Just choose count and language!"
-      : "Har safar ranglar, obyektlar va jonli tabiat manzarasi avtomatik tasodifiy tanlanadi. Shunchaki son va tilni kiriting!";
+  document.getElementById("form-badge").textContent =
+    topic === "animals"
+      ? "34 TA HAYVON • SOYA + OVOZ + UZ/EN"
+      : topic === "fruits"
+        ? "32 TA MEVA • SOYA + 1..N SANASH + UZ/EN"
+        : "RANDOM ASOSIY RANGLAR • UZ + EN";
+  document.getElementById("form-title").textContent =
+    topic === "animals"
+      ? isEn
+        ? "Let's Learn Animals!"
+        : "Hayvonlarni o‘rganamiz!"
+      : topic === "fruits"
+        ? isEn
+          ? "Learn Fruits & Count!"
+          : "Mevalar va Sanash!"
+        : isEn
+          ? "Let's Learn Colors!"
+          : "Ranglarni o‘rganamiz!";
+  document.getElementById("form-sub").textContent =
+    topic === "animals"
+      ? isEn
+        ? "Listen to fun clues and sounds, guess the shadow in 3-2-1, and discover animated animals across 5 nature scenes!"
+        : "Qiziqarli ishora va ovoz orqali 3-2-1 taymerda sirli hayvon soyasini toping va inglizchasini o‘rganing!"
+      : topic === "fruits"
+        ? isEn
+          ? "Guess each fruit shadow in 3-2-1, discover its name, and count the yummy fruits 1 to N together!"
+          : "3-2-1 taymerda meva soyasini toping, nomini o‘rganing va 1 dan N gacha birga sanab chiqing!"
+        : isEn
+          ? "Every video automatically picks random colors, objects, and animated nature scenes. Just choose count and language!"
+          : "Har safar ranglar, obyektlar va jonli tabiat manzarasi avtomatik tasodifiy tanlanadi. Shunchaki son va tilni kiriting!";
 
   document.getElementById("topic-label").textContent = isEn ? "Topic" : "Mavzu (Topic)";
   document.getElementById("lang-label").textContent = isEn ? "Language" : "Til (Language)";
-  document.getElementById("count-label").textContent = isAnimals
-    ? isEn
-      ? `Animals Count (1–${maxN})`
-      : `Hayvonlar soni (1–${maxN})`
-    : isEn
-      ? "Colors Count (1–10)"
-      : "Ranglar soni (1–10)";
+  document.getElementById("count-label").textContent =
+    topic === "animals"
+      ? isEn
+        ? `Animals Count (1–${maxN})`
+        : `Hayvonlar soni (1–${maxN})`
+      : topic === "fruits"
+        ? isEn
+          ? `Fruits Count (1–${maxN})`
+          : `Mevalar soni (1–${maxN})`
+        : isEn
+          ? "Colors Count (1–10)"
+          : "Ranglar soni (1–10)";
   document.getElementById("pool-label").textContent = isEn ? "Category" : "Guruh (Pool)";
 
   const hubBackBtn = document.getElementById("hub-back-btn");

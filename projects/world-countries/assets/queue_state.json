@@ -17,7 +17,7 @@
     ]
   },
   "en": {
-    "nextIndex": 12,
+    "nextIndex": 14,
     "completed": [
       {
         "num": 1,
@@ -90,6 +90,18 @@
         "iso3": "JPN",
         "uz": "Yaponiya",
         "fileStem": "012_JPN_japan"
+      },
+      {
+        "num": 13,
+        "iso3": "EGY",
+        "uz": "Misr",
+        "fileStem": "013_EGY_egypt"
+      },
+      {
+        "num": 14,
+        "iso3": "PHL",
+        "uz": "Filippin",
+        "fileStem": "014_PHL_philippines"
       }
     ]
   }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 AI-free Bilingual Audio, Random Topic Selector, Procedural & Animal SFX & Timeline Builder
-for Kids Quiz (`colors` & `animals` -> videos/<topic>/{uz,en}/).
+for Kids Quiz (`colors`, `animals` & `fruits` -> videos/<topic>/{uz,en}/).
 
 Features:
-- Supports `--topic colors` (10 colors, 25 objects) and `--topic animals` (34 animals).
+- Supports `--topic colors` (10 colors, 25 objects), `--topic animals` (34 animals),
+  and `--topic fruits` (32 fruits with `1..N` counting stage using `vois/` clips).
 - Every run picks items randomly (or deterministically via --seed) with
   contrast balancing across groups/habitats.
 - In 'uz' mode, Uzbek sentences use UZ_VOICES while target English words
@@ -13,7 +14,6 @@ Features:
 """
 import argparse
 import array
-import hashlib
 import json
 import math
 import os
@@ -42,6 +42,7 @@ from build_audio import ensure_marimba_loop, get_wav_duration
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from build_animal_sfx import SFX_DIR as ANIMAL_SFX_DIR, ensure_all_animal_sfx
+from quiz_common import en_count_phrase, segment_cache_key, uz_count_phrase
 
 SYNTH_WORKER = r'''
 import asyncio, json, sys, edge_tts
@@ -215,6 +216,60 @@ def select_random_animals(pool_name="all", count=5, seed=None, animal_ids=None):
     return actual_seed, picks
 
 
+def select_random_fruits(pool_name="all", count=4, seed=None, fruit_ids=None):
+    all_fruits = load_pool("fruits_pool.json", "fruits")
+    by_id = {f["id"]: f for f in all_fruits}
+    actual_seed = seed if seed is not None else random.SystemRandom().randint(10000, 99999)
+    rng = random.Random(actual_seed)
+
+    if fruit_ids:
+        chosen = []
+        for raw_id in fruit_ids:
+            fid = raw_id.strip().lower()
+            if fid in by_id and by_id[fid] not in chosen:
+                chosen.append(by_id[fid])
+        if not chosen:
+            raise ValueError(f"No valid fruits matched: {fruit_ids}")
+    else:
+        if pool_name == "classic":
+            candidates = [f for f in all_fruits if f.get("classic")]
+        elif pool_name in ("orchard", "berries", "citrus", "tropical"):
+            candidates = [f for f in all_fruits if f["pool"] == pool_name]
+        else:
+            candidates = list(all_fruits)
+
+        safe_count = max(1, min(len(candidates), count))
+        shuffled = list(candidates)
+        rng.shuffle(shuffled)
+        chosen = order_for_contrast(shuffled[:safe_count], lambda f: f"{f['group']}:{f['count']}")
+
+    picks = []
+    for f in chosen:
+        picks.append({
+            "fruitId": f["id"],
+            "propId": f["id"],
+            "pool": f["pool"],
+            "classic": bool(f.get("classic")),
+            "count": int(f.get("count", 3)),
+            "en": f["en"],
+            "pluralEn": f.get("pluralEn", f"{f['en']}s"),
+            "uz": f["uz"],
+            "fill": f["fill"],
+            "shade": f["shade"],
+            "stroke": f["stroke"],
+            "bgTint": f["bgTint"],
+            "darkText": bool(f.get("darkText")),
+            "group": f["group"],
+            "enLook": f["enLook"],
+            "uzLook": f["uzLook"],
+            "enQuestion": f["enQuestion"],
+            "uzQuestion": f["uzQuestion"],
+            "enFact": f["enFact"],
+            "uzFact": f["uzFact"],
+        })
+    return actual_seed, picks
+
+
 def pair_en_voice(uz_voice, rng):
     is_female = "madina" in uz_voice["id"]
     us_voices = [v for v in EN_VOICES if v["voice"].startswith("en-US-")] or EN_VOICES
@@ -222,11 +277,6 @@ def pair_en_voice(uz_voice, rng):
     male_en = [v for v in us_voices if "boy" in v["id"]]
     pool = female_en if is_female and female_en else (male_en if male_en else us_voices)
     return rng.choice(pool)
-
-
-def segment_cache_key(voice_id, text, speed=0.95):
-    speed_tag = int(round(speed * 100))
-    return hashlib.sha1(f"{voice_id}|{speed_tag}|{text}".encode("utf-8")).hexdigest()[:16]
 
 
 def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
@@ -241,8 +291,11 @@ def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
     for seg in segments:
         vp = seg["voice"]
         text = seg["text"]
+        vois_num = seg.get("vois_num")
+        vois_lang = seg.get("vois_lang")
         key = segment_cache_key(vp["id"], text, speed=speed)
-        wav_path = os.path.join(tmp_dir, f"seg_{vp['id']}_{key}.wav")
+        cache_prefix = f"vois_{vois_lang}" if vois_num is not None else "seg"
+        wav_path = os.path.join(tmp_dir, f"{cache_prefix}_{vp['id']}_{key}.wav")
         seg["wav_path"] = wav_path
         if wav_path in seen_wavs:
             continue
@@ -250,6 +303,12 @@ def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
         if os.path.exists(wav_path) and os.path.getsize(wav_path) > 500:
             cached_hits += 1
             continue
+
+        if vois_num is not None:
+            vois_mp3 = os.path.join(ROOT_DIR, "vois", vois_lang, vp["id"], f"{int(vois_num)}.mp3")
+            if os.path.exists(vois_mp3) and os.path.getsize(vois_mp3) > 400:
+                bank_decodes.append((vois_mp3, wav_path))
+                continue
 
         bank_mp3 = os.path.join(VOICEBANK_DIR, vp["id"], f"{key}.mp3")
         if os.path.exists(bank_mp3) and os.path.getsize(bank_mp3) > 400:
@@ -367,6 +426,15 @@ def mix_quiz_sfx(speech_wav, timeline_items, sfx_overlays=None):
         elif kind in ("reveal_fill", "reveal_answer"):
             for k, nf in enumerate((523.25, 659.25, 783.99, 1046.50)):
                 add_tone(arr, sr, st + 0.03 + k * 0.065, nf, nf, 0.24, 0.11, "soft_bell")
+        elif kind == "practice_count":
+            scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.50]
+            for idx_c, cue in enumerate(it.get("cues", [])):
+                nf = scale[idx_c % len(scale)] * 1.25
+                add_tone(arr, sr, cue["start"], nf, nf * 1.15, 0.11, 0.125)
+            if isinstance(it.get("summaryStart"), (int, float)):
+                s_st = it["summaryStart"]
+                for k, nf in enumerate((523.25, 659.25, 783.99, 1046.50)):
+                    add_tone(arr, sr, s_st + 0.02 + k * 0.055, nf, nf, 0.22, 0.11, "soft_bell")
         elif kind == "finale":
             scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.50]
             for idx, cue in enumerate(it.get("cues", [])):
@@ -482,6 +550,73 @@ def build_youtube_metadata(topic, lang, picks, seed):
                     "love",
                 ],
                 [n.lower() for n in uz_names + en_names] + ["learn animals uzbek", f"seed {seed}"],
+            )
+        return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
+
+    if topic == "fruits":
+        if lang == "en":
+            en_names = [p["en"] for p in picks]
+            fruit_list = ", ".join(en_names)
+            title = fit_youtube_title("Learn Fruits & Count", en_names, "🍓 | Kids Quiz #fruits #kids #love")
+            hook = f"Can you guess these yummy fruits and count them 1-2-3? Let's learn {fruit_list}! 🍓"
+            desc = (
+                f"{hook}\n\n"
+                "Welcome to an interactive, AI-free fruit guessing and counting quiz for toddlers and preschoolers (ages 3–5)! "
+                "Children guess each fruit from its shadow, discover its name, and count 1 to 5 together with fun pop animations!\n\n"
+                f"🍎 Fruits in this video ({len(picks)}): {fruit_list}\n\n"
+                "🎯 Perfect for:\n"
+                "• Toddlers and preschoolers learning fruit names & counting\n"
+                "• Early math 1–5 practice & healthy food vocabulary\n"
+                "• Interactive parent-child guessing games\n\n"
+                "👍 Like and subscribe for more fruits & counting videos!\n\n"
+                "#LearnFruits #FruitsForKids #CountingForKids #KidsQuiz #fruits #kids #love"
+            )
+            tags = fit_youtube_tags(
+                [
+                    "learn fruits",
+                    "fruits for kids",
+                    "counting for kids",
+                    "learn to count",
+                    "fruit quiz for kids",
+                    "preschool learning",
+                    "kids",
+                    "fruits",
+                    "love",
+                ],
+                [n.lower() for n in en_names] + ["toddler counting", "preschool fruits", f"seed {seed}"],
+            )
+        else:
+            uz_names = [p["uz"] for p in picks]
+            en_names = [p["en"] for p in picks]
+            list_uz = ", ".join(uz_names)
+            list_en = ", ".join(en_names)
+            title = fit_youtube_title("Mevalar va Sanash", uz_names, "🍓 | Learn Fruits #fruits #kids #love")
+            hook = f"Keling, {list_uz} kabi mazali mevalarni topamiz, inglizchasini o‘rganamiz va 1 dan 5 gacha sanaymiz! 🍓"
+            desc = (
+                f"{hook}\n\n"
+                "3–5 yoshli bolajonlar uchun qiziqarli mevalar va sanash viktorinasi! "
+                "Avval mevaning sirli soyasi 3-2-1 taymerda topiladi, nomi o‘zbek va ingliz tillarida aytiladi, so‘ngra mevalar 1 dan N gacha birga sanaladi.\n\n"
+                f"🍎 Ushbu videodagi mevalar ({len(picks)} ta): {list_uz} ({list_en})\n\n"
+                "🎯 Kimlar uchun:\n"
+                "• Kichkintoylar va bog‘cha yoshidagi bolalar\n"
+                "• Meva nomlarini o‘zbekcha va inglizcha o‘rganuvchilar\n"
+                "• 1 dan 5 gacha qiziqarli sanash mashqlari\n\n"
+                "👍 Video yoqqan bo‘lsa layk bosing va kanalimizga obuna bo‘ling!\n\n"
+                "#MevalarniOrganamiz #SanashniOrganamiz #BolalarUchun #LearnFruits #fruits #kids #love"
+            )
+            tags = fit_youtube_tags(
+                [
+                    "mevalarni organamiz",
+                    "sanashni organamiz",
+                    "bolalar uchun mevalar",
+                    "inglizcha mevalar",
+                    "mevalar viktorinasi",
+                    "bolalar uchun sanash",
+                    "kids",
+                    "fruits",
+                    "love",
+                ],
+                [n.lower() for n in uz_names + en_names] + ["learn fruits uzbek", f"seed {seed}"],
             )
         return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
 
@@ -743,16 +878,129 @@ def build_animal_blocks(lang, picks, main_pool, enc_pool, rng_py, cur_voice, add
     return blocks, cur_voice
 
 
+def build_fruit_blocks(lang, picks, main_pool, enc_pool, rng_py, cur_voice, add_seg, fixed_voice):
+    blocks = []
+    hook_text = (
+        "What fruits will we find? Let's count!"
+        if lang == "en"
+        else "Qaysi mevalarni topamiz? Keling, sanaymiz!"
+    )
+    blocks.append({
+        "kind": "hook",
+        "itemIndex": None,
+        "display": "What fruits will we find?" if lang == "en" else "Bugun qaysi mevalarni topamiz?",
+        "segments": [add_seg(cur_voice, hook_text, 0.06)],
+        "tail_pad": 0.0,
+    })
+
+    for idx, p in enumerate(picks):
+        if not fixed_voice:
+            others = [v for v in main_pool if v["id"] != cur_voice["id"]]
+            cur_voice = rng_py.choice(others) if others else cur_voice
+        en_voice = cur_voice if lang == "en" else pair_en_voice(cur_voice, rng_py)
+
+        look_phrase = p["enLook"] if lang == "en" else p["uzLook"]
+        question_spoken = p["enQuestion"] if lang == "en" else p["uzQuestion"]
+
+        blocks.append({
+            "kind": "intro_clue",
+            "itemIndex": idx,
+            "display": look_phrase,
+            "segments": [add_seg(cur_voice, look_phrase, 0.02)],
+            "tail_pad": 0.0,
+        })
+        blocks.append({
+            "kind": "question_wait",
+            "itemIndex": idx,
+            "display": question_spoken.upper(),
+            "segments": [add_seg(cur_voice, question_spoken, 0.0)],
+            "tail_pad": 1.05,
+        })
+
+        if lang == "en":
+            if p["fruitId"] == "grapes":
+                rev_spoken = f"They're {p['en'].lower()}!"
+                rev_disp = f"THEY'RE {p['en'].upper()}!"
+            else:
+                article = "an" if p["en"][0].lower() in "aeiou" else "a"
+                rev_spoken = f"It's {article} {p['en'].lower()}!"
+                rev_disp = f"IT'S {article.upper()} {p['en'].upper()}!"
+            rev_segs = [add_seg(en_voice, rev_spoken, 0.03)]
+        else:
+            rev_segs = [
+                add_seg(cur_voice, f"Bu {p['uz'].lower()}! Inglizchada:", 0.03),
+                add_seg(en_voice, f"{p['en']}!", 0.03),
+            ]
+            rev_disp = f"BU {p['uz'].upper()}!"
+
+        blocks.append({
+            "kind": "reveal_answer",
+            "itemIndex": idx,
+            "display": rev_disp,
+            "segments": rev_segs,
+            "tail_pad": 0.0,
+        })
+
+        target_count = max(1, int(p.get("count", 3)))
+        _, enc_text = enc_pool[idx % len(enc_pool)]
+        prefix_segs = [add_seg(cur_voice, "Let's count!" if lang == "en" else "Sanaymiz!", 0.05)]
+        count_segs = [
+            add_seg(cur_voice, f"{n}!", 0.04, vois_num=n, vois_lang=lang)
+            for n in range(1, target_count + 1)
+        ]
+        if lang == "en":
+            sum_segs = [add_seg(en_voice, f"{en_count_phrase(target_count, p)} {enc_text}", 0.0)]
+            noun_up = (p["en"] if target_count == 1 else p.get("pluralEn", f"{p['en']}s")).upper()
+            sum_disp = f"{target_count} {noun_up}!"
+        else:
+            sum_segs = [add_seg(cur_voice, f"{uz_count_phrase(target_count, p['uz'])} {enc_text}", 0.0)]
+            sum_disp = f"{target_count} TA {p['uz'].upper()}!"
+
+        blocks.append({
+            "kind": "practice_count",
+            "itemIndex": idx,
+            "countTarget": target_count,
+            "display": "LET'S COUNT!" if lang == "en" else "KELING, SANAYMIZ!",
+            "summaryDisplay": sum_disp,
+            "prefix_segs": prefix_segs,
+            "count_segs": count_segs,
+            "summary_segs": sum_segs,
+            "segments": [],
+            "tail_pad": 0.05,
+        })
+
+    finale_segs = []
+    for idx, p in enumerate(picks):
+        en_voice = cur_voice if lang == "en" else pair_en_voice(cur_voice, rng_py)
+        if lang == "en":
+            finale_segs.append({"itemIndex": idx, "segs": [add_seg(en_voice, f"{p['en']}!", 0.06)]})
+        else:
+            finale_segs.append({
+                "itemIndex": idx,
+                "segs": [add_seg(cur_voice, f"{p['uz']}!", 0.03), add_seg(en_voice, f"{p['en']}!", 0.05)],
+            })
+    blocks.append({
+        "kind": "finale",
+        "itemIndex": None,
+        "display": "LOOK AT ALL THE FRUITS!" if lang == "en" else "MEVALARNI TAKRORLAYMIZ!",
+        "finale_groups": finale_segs,
+        "segments": [],
+        "tail_pad": 0.10,
+    })
+    return blocks, cur_voice
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--topic", choices=["colors", "animals"], default="colors")
+    parser.add_argument("--topic", choices=["colors", "animals", "fruits"], default="colors")
     parser.add_argument("--lang", choices=["uz", "en"], default="uz")
-    parser.add_argument("--count", type=int, default=None, help="Number of items per video (default: 4 colors, 5 animals)")
-    parser.add_argument("--pool", default=None, help="Preset pool (colors: core|primary|full; animals: all|wonder|farm|wild|water|critters)")
+    parser.add_argument("--count", type=int, default=None, help="Number of items per video (default: 4 colors/fruits, 5 animals)")
+    parser.add_argument("--pool", default=None, help="Preset pool (colors: core|primary|full; animals: all|wonder|farm|wild|water|critters; fruits: all|classic|orchard|berries|citrus|tropical)")
     parser.add_argument("--scene", choices=["random"] + NATURE_SCENES, default="random")
     parser.add_argument("--seed", type=int, default=None, help="Random seed (omit for fresh random pick each run)")
     parser.add_argument("--colors", default=None, help="Optional comma-separated color IDs override")
     parser.add_argument("--animals", default=None, help="Optional comma-separated animal IDs override")
+    parser.add_argument("--fruits", default=None, help="Optional comma-separated fruit IDs override")
     parser.add_argument("--fixed-objects", action="store_true", help="Use default first object per color instead of random object")
     parser.add_argument("--voice", default="random")
     parser.add_argument("--speed", type=float, default=0.95, help="Speech rate multiplier (0.7..1.2)")
@@ -765,7 +1013,7 @@ def main():
     lang = args.lang
     speech_speed = max(0.7, min(1.2, args.speed))
     count = args.count if args.count is not None else (5 if topic == "animals" else 4)
-    pool = args.pool or ("all" if topic == "animals" else "core")
+    pool = args.pool or ("all" if topic in ("animals", "fruits") else "core")
 
     if topic == "animals":
         animal_ids = [x.strip() for x in args.animals.split(",") if x.strip()] if args.animals else None
@@ -774,6 +1022,14 @@ def main():
             count=count,
             seed=args.seed,
             animal_ids=animal_ids,
+        )
+    elif topic == "fruits":
+        fruit_ids = [x.strip() for x in args.fruits.split(",") if x.strip()] if args.fruits else None
+        actual_seed, picks = select_random_fruits(
+            pool_name=pool,
+            count=count,
+            seed=args.seed,
+            fruit_ids=fruit_ids,
         )
     else:
         color_ids = [x.strip() for x in args.colors.split(",") if x.strip()] if args.colors else None
@@ -809,14 +1065,16 @@ def main():
 
     all_segments = []
 
-    def add_seg(voice, text, pause_after=0.0):
-        seg = {"voice": voice, "text": text, "pause_after": pause_after}
+    def add_seg(voice, text, pause_after=0.0, **extra):
+        seg = {"voice": voice, "text": text, "pause_after": pause_after, **extra}
         all_segments.append(seg)
         return seg
 
     fixed_voice = args.voice != "random"
     if topic == "animals":
         blocks, cur_voice = build_animal_blocks(lang, picks, main_pool, enc_pool, rng_py, cur_voice, add_seg, fixed_voice)
+    elif topic == "fruits":
+        blocks, cur_voice = build_fruit_blocks(lang, picks, main_pool, enc_pool, rng_py, cur_voice, add_seg, fixed_voice)
     else:
         blocks, cur_voice = build_color_blocks(lang, picks, main_pool, enc_pool, rng_py, cur_voice, add_seg, fixed_voice)
 
@@ -827,7 +1085,7 @@ def main():
         "itemIndex": None,
         "display": outro_text.upper(),
         "segments": [add_seg(outro_voice, outro_text, 0.0)],
-        "tail_pad": 0.55,
+        "tail_pad": 0.30 if topic == "fruits" else 0.55,
     })
 
     synthesize_segments_to_cache(all_segments, tmp_dir, speed=speech_speed)
@@ -844,27 +1102,11 @@ def main():
         blk_start = round(cursor, 4)
         cues = []
         sfx_cues = []
+        summary_start = None
 
-        if blk["kind"] == "finale":
-            for grp in blk["finale_groups"]:
-                c_start = round(cursor, 4)
-                for seg in grp["segs"]:
-                    dur = get_wav_duration(seg["wav_path"])
-                    with wave.open(seg["wav_path"], "rb") as wf:
-                        all_pcm.extend(wf.readframes(wf.getnframes()))
-                    cursor += dur
-                    if seg["pause_after"] > 0:
-                        all_pcm.extend(b"\x00\x00" * int(seg["pause_after"] * sr))
-                        cursor += seg["pause_after"]
-                c_end = round(cursor, 4)
-                cues.append({
-                    "itemIndex": grp["itemIndex"],
-                    "colorIndex": grp["itemIndex"],
-                    "start": c_start,
-                    "end": c_end,
-                })
-        else:
-            for seg in blk["segments"]:
+        def _append_segs(seg_list):
+            nonlocal cursor
+            for seg in seg_list:
                 dur = get_wav_duration(seg["wav_path"])
                 with wave.open(seg["wav_path"], "rb") as wf:
                     all_pcm.extend(wf.readframes(wf.getnframes()))
@@ -872,6 +1114,29 @@ def main():
                 if seg["pause_after"] > 0:
                     all_pcm.extend(b"\x00\x00" * int(seg["pause_after"] * sr))
                     cursor += seg["pause_after"]
+
+        if blk["kind"] == "finale":
+            for grp in blk["finale_groups"]:
+                c_start = round(cursor, 4)
+                _append_segs(grp["segs"])
+                c_end = round(cursor, 4)
+                cues.append({
+                    "itemIndex": grp["itemIndex"],
+                    "colorIndex": grp["itemIndex"],
+                    "start": c_start,
+                    "end": c_end,
+                })
+        elif blk["kind"] == "practice_count":
+            _append_segs(blk["prefix_segs"])
+            for k, cseg in enumerate(blk["count_segs"]):
+                c_start = round(cursor, 4)
+                _append_segs([cseg])
+                c_end = round(cursor, 4)
+                cues.append({"num": k + 1, "index": k, "start": c_start, "end": c_end})
+            summary_start = round(cursor, 4)
+            _append_segs(blk["summary_segs"])
+        else:
+            _append_segs(blk["segments"])
 
         if blk.get("tail_sfx"):
             tsfx = blk["tail_sfx"]
@@ -904,6 +1169,11 @@ def main():
             item_entry["cues"] = cues
         if sfx_cues:
             item_entry["sfxCues"] = sfx_cues
+        if blk["kind"] == "practice_count":
+            item_entry["countTarget"] = blk["countTarget"]
+            item_entry["summaryDisplay"] = blk["summaryDisplay"]
+            if summary_start is not None:
+                item_entry["summaryStart"] = summary_start
         timeline_items.append(item_entry)
 
     speech_wav = os.path.join(tmp_dir, "quiz_speech_only.wav")
@@ -950,13 +1220,13 @@ def main():
             check=True,
         )
 
-    if topic == "animals":
+    if topic in ("animals", "fruits"):
         ts = int(time.time())
-        default_stem = f"learn_animals_{ts}"
+        default_stem = f"learn_{topic}_{ts}"
         if not args.out_name and not args.meta_out:
             out_dir_lang = os.path.join(ROOT_DIR, "videos", topic, lang)
             if os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.txt")) or os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.mp4")):
-                default_stem = f"learn_animals_{int(time.time() * 1000)}"
+                default_stem = f"learn_{topic}_{int(time.time() * 1000)}"
     else:
         color_slug = "_".join(p["colorId"] for p in picks)
         default_stem = f"learn_colors_{color_slug}_s{actual_seed}"
@@ -985,6 +1255,9 @@ def main():
     if topic == "animals":
         summary = ", ".join(p["animalId"] for p in picks)
         print(f"Topic: animals | Lang: {lang} | Scene: {scene_id} | Seed: {actual_seed} | Animals ({len(picks)}): {summary} | Duration: {timeline['duration']}s")
+    elif topic == "fruits":
+        summary = ", ".join(f"{p['fruitId']}(x{p['count']})" for p in picks)
+        print(f"Topic: fruits | Lang: {lang} | Scene: {scene_id} | Seed: {actual_seed} | Fruits ({len(picks)}): {summary} | Duration: {timeline['duration']}s")
     else:
         summary = ", ".join(f"{p['colorId']}:{p['propId']}" for p in picks)
         print(f"Topic: colors | Lang: {lang} | Scene: {scene_id} | Seed: {actual_seed} | Colors ({len(picks)}): {summary} | Duration: {timeline['duration']}s")

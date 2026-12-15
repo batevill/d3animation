@@ -3,13 +3,12 @@
 Pre-populates the offline Kids Quiz voicebank:
   projects/kids-quiz/voicebank/<voice_id>/<sha1>.mp3
 
-Includes all 34 animals' short names, clues, questions, facts, and repeatable phrases
-across all 9 UZ voices and 7 EN voices (plus optional colors phrases), matching
-`build_audio.py`'s exact cache keys at speed=0.95 so CLI renders run offline in <2s!
+Includes all 34 animals' short names, clues, questions, facts, fruits & counting phrases,
+and repeatable phrases across all 9 UZ voices and 7 EN voices (plus optional colors phrases),
+matching `build_audio.py`'s exact cache keys at speed=0.95 so CLI renders run offline in <2s!
 """
 import argparse
 import concurrent.futures
-import hashlib
 import json
 import os
 import subprocess
@@ -20,6 +19,7 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICEBANK_DIR = os.path.join(PROJECT_DIR, "voicebank")
 TMP_DIR = os.path.join(PROJECT_DIR, "out", "tts_tmp")
 sys.path.insert(0, os.path.join(ROOT_DIR, "vois"))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from generate_vois import (
     EN_ENCOURAGEMENTS,
@@ -29,6 +29,7 @@ from generate_vois import (
     UZ_VOICES,
     find_edge_python,
 )
+from quiz_common import en_count_phrase, segment_cache_key as cache_key, uz_count_phrase
 
 BATCH_SYNTH_SCRIPT = r'''
 import asyncio, json, os, sys, edge_tts
@@ -69,9 +70,15 @@ asyncio.run(main())
 '''
 
 
-def cache_key(voice_id, text, speed=0.95):
-    speed_tag = int(round(speed * 100))
-    return hashlib.sha1(f"{voice_id}|{speed_tag}|{text}".encode("utf-8")).hexdigest()[:16]
+def expand_voices(uz_texts, en_texts):
+    entries = []
+    for vp in UZ_VOICES:
+        for t in sorted(uz_texts):
+            entries.append((vp, t))
+    for vp in EN_VOICES:
+        for t in sorted(en_texts):
+            entries.append((vp, t))
+    return entries
 
 
 def collect_animals_entries():
@@ -106,14 +113,7 @@ def collect_animals_entries():
         en_texts.add(f"It's {article} {a['en'].lower()}!{en_sound}")
         en_texts.add(a["enFact"])
 
-    entries = []
-    for vp in UZ_VOICES:
-        for t in sorted(uz_texts):
-            entries.append((vp, t))
-    for vp in EN_VOICES:
-        for t in sorted(en_texts):
-            entries.append((vp, t))
-    return entries
+    return expand_voices(uz_texts, en_texts)
 
 
 def collect_colors_entries():
@@ -143,28 +143,61 @@ def collect_colors_entries():
             en_texts.add(obj["enQuestion"])
             en_texts.add(f"It's {c['en']}! {obj['enName'].capitalize()}!")
 
-    entries = []
-    for vp in UZ_VOICES:
-        for t in sorted(uz_texts):
-            entries.append((vp, t))
-    for vp in EN_VOICES:
-        for t in sorted(en_texts):
-            entries.append((vp, t))
-    return entries
+    return expand_voices(uz_texts, en_texts)
+
+
+def collect_fruits_entries():
+    pool_path = os.path.join(PROJECT_DIR, "scenarios", "fruits_pool.json")
+    with open(pool_path, "r", encoding="utf-8") as f:
+        fruits = json.load(f)["fruits"]
+
+    uz_texts = {
+        "Qaysi mevalarni topamiz? Keling, sanaymiz!",
+        "Sanaymiz!",
+        "Barakalla!",
+    }
+    en_texts = {
+        "What fruits will we find? Let's count!",
+        "Let's count!",
+        "Great job!",
+    }
+    for fr in fruits:
+        n = int(fr.get("count", 3))
+        uz_texts.add(fr["uzLook"])
+        uz_texts.add(fr["uzQuestion"])
+        uz_texts.add(f"Bu {fr['uz'].lower()}! Inglizchada:")
+        uz_texts.add(f"{fr['uz']}!")
+        for _, enc in UZ_ENCOURAGEMENTS:
+            uz_texts.add(f"{uz_count_phrase(n, fr['uz'])} {enc}")
+
+        en_texts.add(fr["enLook"])
+        en_texts.add(fr["enQuestion"])
+        en_texts.add(f"{fr['en']}!")
+        if fr["id"] == "grapes":
+            en_texts.add(f"They're {fr['en'].lower()}!")
+        else:
+            article = "an" if fr["en"][0].lower() in "aeiou" else "a"
+            en_texts.add(f"It's {article} {fr['en'].lower()}!")
+        for _, enc in EN_ENCOURAGEMENTS:
+            en_texts.add(f"{en_count_phrase(n, fr)} {enc}")
+
+    return expand_voices(uz_texts, en_texts)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--topic", choices=["animals", "colors", "both"], default="animals")
+    parser.add_argument("--topic", choices=["animals", "colors", "fruits", "both", "all"], default="animals")
     parser.add_argument("--speed", type=float, default=0.95)
     parser.add_argument("--batch-size", type=int, default=60)
     args = parser.parse_args()
 
     entries = []
-    if args.topic in ("animals", "both"):
+    if args.topic in ("animals", "both", "all"):
         entries.extend(collect_animals_entries())
-    if args.topic in ("colors", "both"):
+    if args.topic in ("colors", "both", "all"):
         entries.extend(collect_colors_entries())
+    if args.topic in ("fruits", "all"):
+        entries.extend(collect_fruits_entries())
 
     af_chain = f"{TRIM_FILTER},atempo={args.speed:.2f}" if abs(args.speed - 1.0) > 1e-3 else TRIM_FILTER
     migrated = 0

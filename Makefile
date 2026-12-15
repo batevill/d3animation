@@ -2,6 +2,7 @@
 	country country-en country-status country-reset extract-countries \
 	animals animals-en animals-all animal-sfx animal-sfx-force voicebank-quiz \
 	colors colors-en colors-all \
+	fruits fruits-en fruits-all \
 	counting counting-en voicebank-numbers \
 	map-facts map-facts-audio road-rules road-rules-audio
 
@@ -35,19 +36,24 @@ help:
 	@echo "  make animals-all         Ham UZ, ham EN (COUNT=5)"
 	@echo "  make animal-sfx          CC0 hayvon ovozlarini tayyorlash/tekshirish"
 	@echo "  make animal-sfx-force    Barcha 34 ta hayvon WAV SFX ni qayta yig'ish"
-	@echo "  make voicebank-quiz      Oflayn TTS voicebank yaratish (TOPIC=animals)"
+	@echo "  make voicebank-quiz      Oflayn TTS voicebank yaratish (TOPIC=animals|colors|fruits|all)"
 	@echo ""
-	@echo "3. Ranglar Viktorinasi (10 ta rang):"
+	@echo "3. Mevalar va Sanash Viktorinasi (32 ta meva, 1..N sanash):"
+	@echo "  make fruits              Tasodifiy mevalar + sanash (COUNT=4 L=uz|en|all)"
+	@echo "  make fruits-en           Inglizcha mevalar + sanash (COUNT=4)"
+	@echo "  make fruits-all          Ham UZ, ham EN (COUNT=4)"
+	@echo ""
+	@echo "4. Ranglar Viktorinasi (10 ta rang):"
 	@echo "  make colors              Tasodifiy ranglar (COUNT=4 L=uz|en|all)"
 	@echo "  make colors-en           Inglizcha ranglar (COUNT=7)"
 	@echo "  make colors-all          Ham UZ, ham EN (COUNT=4)"
 	@echo ""
-	@echo "4. Sonlar Poyezdi (0..1000):"
+	@echo "5. Sonlar Poyezdi (0..1000):"
 	@echo "  make counting            Sonlar videosi (FROM=0 TO=5 L=uz STEP=1)"
 	@echo "  make counting-en         Inglizcha sonlar videosi (FROM=0 TO=10)"
 	@echo "  make voicebank-numbers   vois/ son ovoz bankini yaratish"
 	@echo ""
-	@echo "5. Boshqa Loyihalar:"
+	@echo "6. Boshqa Loyihalar:"
 	@echo "  make map-facts           Map Facts audio + video eksport"
 	@echo "  make road-rules          Road Rules audio + video eksport"
 
@@ -115,7 +121,23 @@ colors-en:
 colors-all:
 	@$(MAKE) colors L=all COUNT=$(or $(COUNT),4)
 
-# --- 4. Counting Train (0..1000) ---
+# --- 4. Kids Quiz: Fruits & Counting ---
+FRUIT_COUNT ?= 4
+fruits:
+	node projects/kids-quiz/scripts/render.mjs --topic fruits --count $(or $(COUNT),$(FRUIT_COUNT)) --lang $(L) \
+		$(if $(POOL),--pool "$(POOL)",) \
+		$(if $(FRUITS),--fruits "$(FRUITS)",) \
+		$(if $(SCENE),--scene "$(SCENE)",) \
+		$(if $(SEED),--seed "$(SEED)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+fruits-en:
+	@$(MAKE) fruits L=en COUNT=$(or $(COUNT),4)
+
+fruits-all:
+	@$(MAKE) fruits L=all COUNT=$(or $(COUNT),4)
+
+# --- 5. Counting Train (0..1000) ---
 counting:
 	node projects/counting-train/scripts/render.mjs --from $(or $(FROM),0) --to $(or $(TO),5) --lang $(L) --step $(STEP) --speed $(SPEED) --gap $(GAP) --min-beat $(MIN_BEAT) \
 		$(if $(VOICE),--voice "$(VOICE)",) \
@@ -130,7 +152,7 @@ VB_LANG ?= both
 voicebank-numbers:
 	python3 vois/generate_vois.py --from $(or $(FROM),0) --to $(or $(TO),1000) --lang $(VB_LANG)
 
-# --- 5. Map Facts & Road Rules ---
+# --- 6. Map Facts & Road Rules ---
 map-facts-audio:
 	python3 projects/map-facts/scripts/build_audio.py
 

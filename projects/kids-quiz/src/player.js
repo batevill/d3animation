@@ -34,10 +34,11 @@ if (isExport) {
 }
 
 async function startLiveQuizPlayer() {
-  const topic = params.get("topic") === "animals" ? "animals" : "colors";
+  const rawTopic = params.get("topic") || "colors";
+  const topic = ["animals", "fruits"].includes(rawTopic) ? rawTopic : "colors";
   const lang = params.get("lang") === "en" ? "en" : "uz";
   const count = params.get("count") || (topic === "animals" ? "5" : "4");
-  const pool = params.get("pool") || (topic === "animals" ? "all" : "core");
+  const pool = params.get("pool") || (topic === "colors" ? "core" : "all");
   const scene = params.get("scene") || "random";
   const fixedObjects = params.get("fixedObjects") === "1" ? "1" : "0";
   let seed = params.get("seed") || "";
@@ -94,9 +95,13 @@ async function startLiveQuizPlayer() {
         ? lang === "en"
           ? "Generating random animals & audio..."
           : "Tasodifiy hayvonlar va ovoz tayyorlanmoqda..."
-        : lang === "en"
-          ? "Generating random colors & audio..."
-          : "Tasodifiy ranglar va ovoz tayyorlanmoqda...";
+        : topic === "fruits"
+          ? lang === "en"
+            ? "Generating random fruits & counting audio..."
+            : "Mevalar va sanash ovozi tayyorlanmoqda..."
+          : lang === "en"
+            ? "Generating random colors & audio..."
+            : "Tasodifiy ranglar va ovoz tayyorlanmoqda...";
 
     if (forceNewSeed) {
       seed = String(Math.floor(Math.random() * 90000) + 10000);

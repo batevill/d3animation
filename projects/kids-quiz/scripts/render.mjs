@@ -13,6 +13,7 @@ const rendererPath = new URL("../src/quizScene.js", import.meta.url).href;
 // CLI:
 //   npm run render:colors 4 uz
 //   npm run render:animals 5 uz
+//   npm run render:fruits 4 uz
 //   npm run render:animals 5 all -- --pool wonder
 const argv = process.argv.slice(2);
 let topicArg = "colors";
@@ -23,6 +24,7 @@ let sceneArg = "random";
 let seedArg = null;
 let colorsArg = null;
 let animalsArg = null;
+let fruitsArg = null;
 let outNameArg = null;
 let usePng = false;
 let useChrome = false;
@@ -40,17 +42,18 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--seed" && argv[i + 1] !== undefined) seedArg = argv[++i];
   else if (a === "--colors" && argv[i + 1] !== undefined) colorsArg = argv[++i];
   else if (a === "--animals" && argv[i + 1] !== undefined) animalsArg = argv[++i];
+  else if (a === "--fruits" && argv[i + 1] !== undefined) fruitsArg = argv[++i];
   else if (a === "--out-name" && argv[i + 1] !== undefined) outNameArg = argv[++i];
-  else if (["colors", "animals"].includes(low)) topicArg = low;
+  else if (["colors", "animals", "fruits"].includes(low)) topicArg = low;
   else if (["uz", "en", "all"].includes(low)) langArg = low;
   else if (/^\d+$/.test(a)) countNum = parseInt(a, 10);
 }
 
-const topic = topicArg === "animals" ? "animals" : "colors";
-const maxCount = topic === "animals" ? 34 : 10;
+const topic = ["animals", "fruits"].includes(topicArg) ? topicArg : "colors";
+const maxCount = topic === "animals" ? 34 : topic === "fruits" ? 32 : 10;
 const defaultCount = topic === "animals" ? 5 : 4;
 const count = String(Math.max(1, Math.min(maxCount, countNum || defaultCount)));
-const pool = poolArg || (topic === "animals" ? "all" : Number(count) > 8 ? "full" : "core");
+const pool = poolArg || (topic === "animals" || topic === "fruits" ? "all" : Number(count) > 8 ? "full" : "core");
 const langs = langArg === "all" ? ["uz", "en"] : [langArg === "en" ? "en" : "uz"];
 const sharedSeed = seedArg || (langs.length > 1 ? String(Math.floor(Math.random() * 90000) + 10000) : null);
 
@@ -70,6 +73,7 @@ for (const lang of langs) {
   if (sharedSeed !== null) audioArgs.push("--seed", sharedSeed);
   if (colorsArg) audioArgs.push("--colors", colorsArg);
   if (animalsArg) audioArgs.push("--animals", animalsArg);
+  if (fruitsArg) audioArgs.push("--fruits", fruitsArg);
   if (outNameArg) audioArgs.push("--out-name", outNameArg);
 
   const audioRes = spawnSync("python3", audioArgs, { stdio: "inherit" });
@@ -80,7 +84,9 @@ for (const lang of langs) {
   const timelinePath = path.join(projectDir, "assets", "timeline.json");
   const outAudioPath = path.join(projectDir, "out", "audio.wav");
   const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
-  const fileStem = timeline.fileStem || (topic === "animals" ? "learn_animals" : "learn_colors");
+  const fileStem =
+    timeline.fileStem ||
+    (topic === "animals" ? "learn_animals" : topic === "fruits" ? "learn_fruits" : "learn_colors");
   const outVideoPath = path.join(rootDir, "videos", topic, lang, `${fileStem}.mp4`);
 
   if (usePng || useChrome) {

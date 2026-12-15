@@ -139,14 +139,20 @@ function attachQuizMiddleware(middlewares) {
 
   middlewares.use("/api/quiz-build", (req, res) => {
     const url = new URL(req.url || "", "http://localhost");
-    const topic = url.searchParams.get("topic") === "animals" ? "animals" : "colors";
+    const rawTopic = url.searchParams.get("topic") || "colors";
+    const topic = ["animals", "fruits"].includes(rawTopic) ? rawTopic : "colors";
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
-    const maxCount = topic === "animals" ? 34 : 10;
+    const maxCount = topic === "animals" ? 34 : topic === "fruits" ? 32 : 10;
     const defaultCount = topic === "animals" ? 5 : 4;
     const countRaw = parseInt(url.searchParams.get("count") ?? String(defaultCount), 10);
     const count = Number.isNaN(countRaw) ? defaultCount : Math.max(1, Math.min(maxCount, countRaw));
-    const poolRaw = url.searchParams.get("pool") || (topic === "animals" ? "all" : "core");
-    const allowedPools = topic === "animals" ? ["all", "wonder", "farm", "wild", "water", "critters"] : ["core", "primary", "full"];
+    const poolRaw = url.searchParams.get("pool") || (topic === "colors" ? "core" : "all");
+    const allowedPools =
+      topic === "animals"
+        ? ["all", "wonder", "farm", "wild", "water", "critters"]
+        : topic === "fruits"
+          ? ["all", "classic", "orchard", "berries", "citrus", "tropical"]
+          : ["core", "primary", "full"];
     const pool = allowedPools.includes(poolRaw) ? poolRaw : allowedPools[0];
     const sceneRaw = url.searchParams.get("scene") || "random";
     const allowedScenes = ["random", "lake_fishing", "mountain_river", "waterfall_valley", "rainbow_pond", "sunset_valley"];
@@ -155,6 +161,7 @@ function attachQuizMiddleware(middlewares) {
     const seedParam = url.searchParams.get("seed");
     const animalsParam = (url.searchParams.get("animals") || "").replace(/[^a-zA-Z_,]/g, "");
     const colorsParam = (url.searchParams.get("colors") || "").replace(/[^a-zA-Z_,]/g, "");
+    const fruitsParam = (url.searchParams.get("fruits") || "").replace(/[^a-zA-Z_,]/g, "");
 
     const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
     const args = [scriptPath, "--topic", topic, "--lang", lang, "--count", String(count), "--pool", pool, "--scene", scene];
@@ -166,6 +173,9 @@ function attachQuizMiddleware(middlewares) {
     }
     if (topic === "colors" && colorsParam) {
       args.push("--colors", colorsParam);
+    }
+    if (topic === "fruits" && fruitsParam) {
+      args.push("--fruits", fruitsParam);
     }
     if (fixedObjects) {
       args.push("--fixed-objects");

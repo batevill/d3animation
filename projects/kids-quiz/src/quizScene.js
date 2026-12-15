@@ -1,6 +1,6 @@
 /**
  * Deterministic 1080x1920 Kids Quiz Scene Renderer (Node Skia + Browser).
- * Supports both "colors" and "animals" topics with zero Math.random() calls.
+ * Supports "colors", "animals", and "fruits" topics with zero Math.random() calls.
  */
 import {
   FONT_FAMILY,
@@ -13,6 +13,7 @@ import {
 } from "../../../shared/canvasHelpers.js";
 import { drawColorProp } from "./props/colorProps.js";
 import { drawAnimalProp } from "./props/animalProps.js";
+import { drawFruitProp } from "./props/fruitProps.js";
 import { renderNatureScene } from "./natureScenes.js";
 
 export function renderCalmQuizBackdrop(ctx, t, accentHex = null, tintStrength = 0, sceneId = "mountain_river") {
@@ -27,7 +28,12 @@ function getItemIndex(obj) {
 }
 
 function isRevealedKind(kind) {
-  return kind === "reveal_fill" || kind === "reveal_answer" || kind === "reinforce";
+  return (
+    kind === "reveal_fill" ||
+    kind === "reveal_answer" ||
+    kind === "reinforce" ||
+    kind === "practice_count"
+  );
 }
 
 function isDarkAccentText(pick) {
@@ -37,6 +43,8 @@ function isDarkAccentText(pick) {
 function drawTopicProp(ctx, topic, pick, mode, progress, t) {
   if (topic === "animals") {
     drawAnimalProp(ctx, pick.propId || pick.animalId, pick, mode, progress, t);
+  } else if (topic === "fruits") {
+    drawFruitProp(ctx, pick.propId || pick.fruitId, pick, mode, progress, t);
   } else {
     drawColorProp(ctx, pick.propId, pick, mode, progress, t);
   }
@@ -75,7 +83,7 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
 function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx, t) {
   if (!picks || picks.length === 0) return;
   const total = picks.length;
-  const isAnimals = topic === "animals";
+  const hasAvatarCards = topic === "animals" || topic === "fruits";
   const y = H * 0.138;
 
   // For > 10 items (e.g. 25 or 34 animals), render a compact counter pill + 8-slot sliding window
@@ -128,7 +136,7 @@ function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx
     }
 
     if (isUnlocked) {
-      if (isAnimals) {
+      if (hasAvatarCards) {
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = p.fill;
         ctx.lineWidth = 4.2 * sc;
@@ -143,7 +151,7 @@ function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx
         ctx.clip();
         const miniScale = (dotR * 0.72) / 140;
         ctx.scale(miniScale, miniScale);
-        drawAnimalProp(ctx, p.propId || p.animalId, p, "revealed", 1, t + idx * 0.4);
+        drawTopicProp(ctx, topic, p, "revealed", 1, t + idx * 0.4);
         ctx.restore();
       } else {
         ctx.fillStyle = p.fill;
@@ -172,7 +180,7 @@ function drawProgressStrip(ctx, W, H, sc, topic, picks, unlockedCount, activeIdx
       ctx.fill();
       ctx.stroke();
 
-      if (isAnimals) {
+      if (hasAvatarCards) {
         ctx.fillStyle = isCurrent ? "#0f172a" : "rgba(15, 23, 42, 0.55)";
         ctx.font = `900 ${Math.round(dotR * 0.95)}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
@@ -253,7 +261,8 @@ function drawSoundWaves(ctx, cx, cy, stageR, sc, cueStart, t) {
 
 function drawHookStage(ctx, W, H, sc, t, timeline, item) {
   const picks = timeline.picks || [];
-  const isAnimals = timeline.topic === "animals";
+  const topic = timeline.topic;
+  const hasAvatarCards = topic === "animals" || topic === "fruits";
   const centerY = H * 0.46;
   const cx = W * 0.49;
 
@@ -264,7 +273,7 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
     const dx = cx + Math.cos(a) * orbitR;
     const dy = centerY + Math.sin(a) * (orbitR * 0.78);
     ctx.save();
-    if (isAnimals) {
+    if (hasAvatarCards) {
       const badgeR = 42 * sc;
       ctx.translate(dx, dy);
       ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
@@ -277,7 +286,7 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
 
       const miniScale = (badgeR * 0.68) / 140;
       ctx.scale(miniScale, miniScale);
-      drawAnimalProp(ctx, orbitItems[i].propId || orbitItems[i].animalId, orbitItems[i], "silhouette", 1, t + i * 0.4);
+      drawTopicProp(ctx, topic, orbitItems[i], "silhouette", 1, t + i * 0.4);
     } else {
       ctx.fillStyle = orbitItems[i].fill;
       ctx.strokeStyle = "#ffffff";
@@ -304,20 +313,278 @@ function drawHookStage(ctx, W, H, sc, t, timeline, item) {
   drawOutlinedText(ctx, "?", 0, 6 * sc, 150 * sc, "#ff922b", "#7c2d12");
   ctx.restore();
 
-  const defaultMsg = isAnimals
-    ? timeline.lang === "en"
-      ? "What animals will we find?"
-      : "Bugun qaysi hayvonlarni topamiz?"
-    : timeline.lang === "en"
-      ? "What colors will we find?"
-      : "Bugun qaysi ranglarni topamiz?";
+  const isEn = timeline.lang === "en";
+  const defaultMsg =
+    topic === "animals"
+      ? isEn
+        ? "What animals will we find?"
+        : "Bugun qaysi hayvonlarni topamiz?"
+      : topic === "fruits"
+        ? isEn
+          ? "What fruits will we find?"
+          : "Bugun qaysi mevalarni topamiz?"
+        : isEn
+          ? "What colors will we find?"
+          : "Bugun qaysi ranglarni topamiz?";
   const msg = item.display || defaultMsg;
   drawWrappedPill(ctx, W * 0.49, H * 0.24, msg, "#0f172a", "#ffffff", "#ffd43b", Math.round(34 * sc), W * 0.82);
 }
 
+function getCountSlotLayout(n, cardW, cardH, sc) {
+  if (n <= 1) {
+    return { slots: [{ x: 0, y: -8 * sc }], propScale: 1.05 * sc };
+  }
+  if (n === 2) {
+    return {
+      slots: [{ x: -165 * sc, y: -8 * sc }, { x: 165 * sc, y: -8 * sc }],
+      propScale: 0.82 * sc,
+    };
+  }
+  if (n === 3) {
+    return {
+      slots: [{ x: -230 * sc, y: -8 * sc }, { x: 0, y: -8 * sc }, { x: 230 * sc, y: -8 * sc }],
+      propScale: 0.68 * sc,
+    };
+  }
+  if (n === 4) {
+    return {
+      slots: [
+        { x: -160 * sc, y: -96 * sc },
+        { x: 160 * sc, y: -96 * sc },
+        { x: -160 * sc, y: 96 * sc },
+        { x: 160 * sc, y: 96 * sc },
+      ],
+      propScale: 0.64 * sc,
+    };
+  }
+  if (n === 5) {
+    return {
+      slots: [
+        { x: -220 * sc, y: -96 * sc },
+        { x: 0, y: -96 * sc },
+        { x: 220 * sc, y: -96 * sc },
+        { x: -125 * sc, y: 96 * sc },
+        { x: 125 * sc, y: 96 * sc },
+      ],
+      propScale: 0.58 * sc,
+    };
+  }
+  if (n === 6) {
+    return {
+      slots: [
+        { x: -220 * sc, y: -96 * sc },
+        { x: 0, y: -96 * sc },
+        { x: 220 * sc, y: -96 * sc },
+        { x: -220 * sc, y: 96 * sc },
+        { x: 0, y: 96 * sc },
+        { x: 220 * sc, y: 96 * sc },
+      ],
+      propScale: 0.57 * sc,
+    };
+  }
+  const cols = Math.ceil(Math.sqrt(n * 1.45));
+  const rows = Math.ceil(n / cols);
+  const cellW = (cardW * 0.82) / cols;
+  const cellH = (cardH * 0.78) / rows;
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const inRow = row === rows - 1 ? n - row * cols : cols;
+    const rowOffset = (cols - inRow) * cellW * 0.5;
+    slots.push({
+      x: -((cols - 1) * cellW) / 2 + rowOffset + col * cellW,
+      y: -((rows - 1) * cellH) / 2 + row * cellH,
+    });
+  }
+  const propScale = Math.min(cellW, cellH) / 270;
+  return { slots, propScale };
+}
+
+function drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick) {
+  const cx = W * 0.49;
+  const centerY = H * 0.455;
+  const localT = Math.max(0, t - active.start);
+  const cues = active.cues || [];
+  const targetCount = active.countTarget || pick.count || Math.max(1, cues.length);
+  const inSummary = typeof active.summaryStart === "number" && t >= active.summaryStart;
+  const isUz = timeline.lang === "uz";
+
+  // Top banner transitions to pick fill color during final summary count
+  const bannerBg = inSummary ? pick.fill : "#0f172a";
+  const bannerFg = inSummary ? (isDarkAccentText(pick) ? "#0f172a" : "#ffffff") : "#ffffff";
+  const bannerBorder = inSummary ? "#ffffff" : "#ffd43b";
+  const bannerText = inSummary
+    ? active.summaryDisplay || `${targetCount} ${(isUz ? pick.uz : pick.pluralEn || pick.en).toUpperCase()}!`
+    : active.display || (isUz ? "KELING, SANAYMIZ!" : "LET'S COUNT!");
+  drawWrappedPill(ctx, cx, H * 0.23, bannerText, bannerBg, bannerFg, bannerBorder, Math.round(30 * sc), W * 0.82);
+
+  // Clean wide showcase stage card so 1..N fruits pop in side-by-side without clipping
+  const cardW = Math.min(W * 0.86, 860 * sc);
+  const cardH = 445 * sc;
+  const cardR = 48 * sc;
+  const enterPop = easeOutBack(clamp01(localT / 0.28));
+
+  ctx.save();
+  ctx.translate(cx, centerY);
+  ctx.scale(enterPop, enterPop);
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2, -cardH / 2 + 14 * sc, cardW, cardH, cardR);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = pick.fill;
+  ctx.lineWidth = 9 * sc;
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, cardR);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = pick.bgTint || "rgba(226, 232, 240, 0.7)";
+  ctx.lineWidth = 4 * sc;
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2 + 12 * sc, -cardH / 2 + 12 * sc, cardW - 24 * sc, cardH - 24 * sc, Math.max(18, cardR - 10 * sc));
+  ctx.stroke();
+
+  const { slots, propScale } = getCountSlotLayout(targetCount, cardW, cardH, sc);
+  let visibleCount = 0;
+  let latestCue = null;
+
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i];
+    const cue = cues[i];
+    const cueStart = cue ? cue.start : active.start + 0.55 + i * 0.65;
+    const cueEnd = cue ? cue.end : cueStart + 0.55;
+    const isRevealedSlot = t >= cueStart;
+    const isActiveCue = t >= cueStart && t <= cueEnd;
+
+    if (!isRevealedSlot) {
+      ctx.save();
+      ctx.translate(slot.x, slot.y);
+      const slotR = Math.min(72 * sc, 118 * propScale);
+      ctx.setLineDash([10 * sc, 8 * sc]);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 3.5 * sc;
+      ctx.beginPath();
+      ctx.arc(0, 0, slotR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.font = `900 ${Math.round(slotR * 0.72)}px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), 0, 2 * sc);
+      ctx.restore();
+      continue;
+    }
+
+    visibleCount = i + 1;
+    latestCue = { start: cueStart, end: cueEnd, num: i + 1 };
+
+    const dt = Math.max(0, t - cueStart);
+    const popScale = easeOutBack(clamp01(dt / 0.24));
+    const emphasis = isActiveCue
+      ? 1.09 + Math.sin(dt * 12) * 0.035
+      : inSummary
+        ? 1.0 + Math.sin(t * 6 + i * 0.7) * 0.04
+        : 1.0;
+
+    ctx.save();
+    ctx.translate(slot.x, slot.y);
+    ctx.scale(popScale * emphasis, popScale * emphasis);
+
+    if (isActiveCue) {
+      ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 4.5 * sc;
+      ctx.beginPath();
+      ctx.arc(0, 0, 148 * propScale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.scale(propScale, propScale);
+    drawFruitProp(ctx, pick.propId || pick.fruitId, pick, "revealed", 1, t + i * 0.35);
+    ctx.restore();
+
+    // Pop sparkle stars during initial 0.42s entrance
+    if (dt < 0.42) {
+      const sp = dt / 0.42;
+      const dist = (60 + sp * 58) * sc;
+      for (let k = 0; k < 4; k++) {
+        const ang = (k / 4) * Math.PI * 2 + 0.45;
+        drawMiniStar(ctx, Math.cos(ang) * dist, Math.sin(ang) * dist, (1 - sp) * 14 * sc, (1 - sp) * 6 * sc, ang, "#ffd43b", "#0f172a");
+      }
+    }
+
+    // Crisp corner number badge beneath/right of each counted fruit
+    const bx = 92 * propScale;
+    const by = 88 * propScale;
+    const br = Math.max(19 * sc, 24 * sc);
+    ctx.fillStyle = isActiveCue || inSummary ? "#ffd43b" : pick.fill;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 3.2 * sc;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isActiveCue || inSummary || isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
+    ctx.font = `900 ${Math.round(br * 1.15)}px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), bx, by + 1 * sc);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  if (inSummary) {
+    drawCelebrationBurst(ctx, cx, centerY, sc, Math.max(0, t - active.summaryStart), pick.fill);
+  }
+
+  // Bottom synchronized counter readout
+  const wordY = H * 0.675;
+  const subY = H * 0.752;
+  const fillCol = pick.fill;
+  const strokeCol = pick.stroke || "#0f172a";
+
+  if (inSummary) {
+    const sumPop = easeOutBack(clamp01((t - active.summaryStart) / 0.28));
+    const sumLabel = active.summaryDisplay || `${targetCount} ${(isUz ? pick.uz : pick.pluralEn || pick.en).toUpperCase()}!`;
+    let sumSize = Math.round(78 * sc);
+    ctx.save();
+    ctx.font = `900 ${sumSize}px ${FONT_FAMILY}`;
+    const mw = ctx.measureText(sumLabel).width;
+    if (mw > W * 0.84) {
+      sumSize = Math.max(Math.round(44 * sc), Math.floor(sumSize * ((W * 0.84) / mw)));
+    }
+    ctx.restore();
+    drawOutlinedText(ctx, sumLabel, cx, wordY, sumSize, fillCol, strokeCol, sumPop);
+
+    const subTxt = isUz
+      ? `INGLIZCHADA: ${targetCount} ${(targetCount === 1 ? pick.en : pick.pluralEn || pick.en).toUpperCase()}`
+      : (pick.enFact || pick.en).toUpperCase();
+    const subBg = isUz ? "#0f172a" : pick.fill;
+    const subFg = isUz ? "#ffd43b" : isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
+    drawWrappedPill(ctx, cx, subY, subTxt, subBg, subFg, "#ffffff", Math.round(28 * sc), W * 0.78, "star", t * 1.4);
+  } else if (visibleCount > 0 && latestCue) {
+    const numPop = easeOutBack(clamp01((t - latestCue.start) / 0.22));
+    drawOutlinedText(ctx, String(visibleCount), cx, wordY, Math.round(108 * sc), "#ffd43b", "#7c2d12", numPop);
+    const labelName = (isUz ? pick.uz : pick.en).toUpperCase();
+    drawWrappedPill(ctx, cx, subY, `${visibleCount} • ${labelName}`, "#0f172a", "#ffd43b", "#ffffff", Math.round(28 * sc), W * 0.74);
+  } else {
+    const seqDots = Array.from({ length: targetCount }, (_, i) => String(i + 1)).join(" • ");
+    drawWrappedPill(ctx, cx, wordY, seqDots, "#ffd43b", "#0f172a", "#ffffff", Math.round(38 * sc), W * 0.56);
+  }
+}
+
 function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
   const picks = timeline.picks || [];
-  const isAnimals = timeline.topic === "animals";
+  const topic = timeline.topic;
   const total = picks.length;
   const cues = item.cues || [];
   const activeCue = cues.find((c) => t >= c.start && t <= c.end);
@@ -384,27 +651,33 @@ function drawFinaleStage(ctx, W, H, sc, t, timeline, item) {
     drawCelebrationBurst(ctx, W * 0.49, H * 0.48, sc, t - item.start, "#ffd43b");
     drawWrappedPill(ctx, W * 0.49, H * 0.76, msg, "#22c55e", "#ffffff", "#ffffff", Math.round(44 * sc), W * 0.78, "party");
   } else {
-    const defaultRecap = isAnimals
-      ? timeline.lang === "en"
-        ? "LOOK AT ALL THE ANIMALS!"
-        : "HAYVONLARNI TAKRORLAYMIZ!"
-      : timeline.lang === "en"
-        ? "LOOK AT ALL THE COLORS!"
-        : "RANGLARNI TAKRORLAYMIZ!";
+    const isEn = timeline.lang === "en";
+    const defaultRecap =
+      topic === "animals"
+        ? isEn
+          ? "LOOK AT ALL THE ANIMALS!"
+          : "HAYVONLARNI TAKRORLAYMIZ!"
+        : topic === "fruits"
+          ? isEn
+            ? "LOOK AT ALL THE FRUITS!"
+            : "MEVALARNI TAKRORLAYMIZ!"
+          : isEn
+            ? "LOOK AT ALL THE COLORS!"
+            : "RANGLARNI TAKRORLAYMIZ!";
     const recapMsg = item.display || defaultRecap;
     drawWrappedPill(ctx, W * 0.49, H * 0.76, recapMsg, "#0f172a", "#ffd43b", "#ffffff", Math.round(30 * sc), W * 0.80, "star", t * 1.5);
   }
 }
 
 /**
- * Main deterministic frame renderer for Kids Quiz videos (colors & animals).
+ * Main deterministic frame renderer for Kids Quiz videos (colors, animals & fruits).
  */
 export function renderQuizFrame(ctx, t, timeline) {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
-  const topic = timeline?.topic === "animals" ? "animals" : "colors";
+  const topic = ["animals", "fruits"].includes(timeline?.topic) ? timeline.topic : "colors";
   const items = timeline?.items || [];
   const picks = timeline?.picks || [];
   let active = items.find((it) => t >= it.start && t <= it.end);
@@ -454,6 +727,11 @@ export function renderQuizFrame(ctx, t, timeline) {
   const pickIdx = getItemIndex(active) ?? 0;
   const pick = picks[pickIdx] || picks[0];
   if (!pick) return;
+
+  if (active.kind === "practice_count") {
+    drawPracticeCountStage(ctx, W, H, sc, t, timeline, active, pick);
+    return;
+  }
 
   const cx = W * 0.49;
   const centerY = H * 0.455;
@@ -514,10 +792,10 @@ export function renderQuizFrame(ctx, t, timeline) {
 
   const propScale = sc * 1.20;
   ctx.scale(propScale, propScale);
-  if (topic === "animals") {
+  if (topic === "animals" || topic === "fruits") {
     const mode = isRevealed ? "revealed" : "silhouette";
     const revProg = active.kind === "reveal_answer" ? clamp01(localT / 0.32) : 1;
-    drawAnimalProp(ctx, pick.propId || pick.animalId, pick, mode, revProg, t);
+    drawTopicProp(ctx, topic, pick, mode, revProg, t);
   } else {
     drawColorProp(ctx, pick.propId, pick, "revealed", 1, t);
   }
@@ -572,7 +850,9 @@ export function renderQuizFrame(ctx, t, timeline) {
       ? `INGLIZCHADA: ${pick.en.toUpperCase()}`
       : topic === "animals"
         ? (pick.soundEn || pick.en).toUpperCase()
-        : pick.enName.toUpperCase();
+        : topic === "fruits"
+          ? (pick.enFact || pick.en).toUpperCase()
+          : pick.enName.toUpperCase();
     const subBg = isUz ? "#0f172a" : pick.fill;
     const subFg = isUz ? "#ffd43b" : isDarkAccentText(pick) ? "#0f172a" : "#ffffff";
     drawWrappedPill(ctx, cx, H * 0.752, subText, subBg, subFg, "#ffffff", Math.round(28 * sc), W * 0.78, "star", t * 1.4);
