@@ -1,6 +1,7 @@
 import { renderFactsCanvas } from "./drawScenes.js";
 import timelineData from "../assets/timeline.json";
 import audioUrl from "../assets/audio.mp3?url";
+import { mountProtectedLoopHud } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -116,49 +117,12 @@ async function init() {
     return;
   }
 
-  const audio = new Audio(audioUrl);
-  let playing = false;
-  let elapsed = 0;
-
-  const toggleBtn = document.getElementById("toggle-play");
-  const restartBtn = document.getElementById("restart");
-  const timeLabel = document.getElementById("time-label");
-
-  updateAt(0);
-
-  toggleBtn.addEventListener("click", async () => {
-    if (!playing) {
-      await audio.play();
-      playing = true;
-      toggleBtn.textContent = "Pause";
-    } else {
-      audio.pause();
-      playing = false;
-      toggleBtn.textContent = "Play";
-    }
+  mountProtectedLoopHud({
+    audioUrl,
+    sessionLabel: "FACTS",
+    duration: timeline.duration,
+    updateAt,
   });
-
-  restartBtn.addEventListener("click", async () => {
-    audio.currentTime = 0;
-    elapsed = 0;
-    await audio.play();
-    playing = true;
-    toggleBtn.textContent = "Pause";
-  });
-
-  function loop() {
-    if (playing) {
-      elapsed = audio.currentTime;
-      if (elapsed >= timeline.duration) {
-        audio.currentTime = 0;
-        elapsed = 0;
-      }
-      updateAt(elapsed);
-    }
-    timeLabel.textContent = `${elapsed.toFixed(2)}s / ${timeline.duration.toFixed(2)}s`;
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
 }
 
 init();

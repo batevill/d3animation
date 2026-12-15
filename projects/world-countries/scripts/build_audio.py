@@ -309,12 +309,13 @@ def build_youtube_metadata(country, lang):
 
 def synthesize_segments(segments, speed=1.0):
     os.makedirs(TMP_DIR, exist_ok=True)
+    pid = os.getpid()
     jobs = []
     conversions = []
     seen = set()
     speed_tag = int(round(speed * 100))
 
-    for seg in segments:
+    for idx, seg in enumerate(segments):
         vp = seg["voice"]
         text = seg["text"]
         key = hashlib.sha1(f"{vp['id']}|{speed_tag}|{text}".encode("utf-8")).hexdigest()[:16]
@@ -323,21 +324,26 @@ def synthesize_segments(segments, speed=1.0):
         if wav_path in seen or (os.path.exists(wav_path) and os.path.getsize(wav_path) > 500):
             continue
         seen.add(wav_path)
-        mp3_path = os.path.join(TMP_DIR, f"wc_{vp['id']}_{key}.tmp.mp3")
+        mp3_path = os.path.join(TMP_DIR, f"wc_{vp['id']}_{key}.tmp.{pid}_{idx}.mp3")
+        tmp_wav = os.path.join(TMP_DIR, f"wc_{vp['id']}_{key}.tmp.{pid}_{idx}.wav")
         jobs.append((mp3_path, vp["voice"], vp["pitch"], vp["rate"], text))
-        conversions.append((mp3_path, wav_path))
+        conversions.append((mp3_path, tmp_wav, wav_path))
 
     if jobs:
         edge_py = find_edge_python()
         subprocess.run([edge_py, "-c", SYNTH_WORKER], input=json.dumps(jobs), text=True, check=True)
         af = f"{TRIM_FILTER},atempo={speed:.2f}" if abs(speed - 1.0) > 1e-3 else TRIM_FILTER
-        for mp3_path, wav_path in conversions:
-            subprocess.run(
-                ["ffmpeg", "-y", "-i", mp3_path, "-af", af, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"],
-                check=True,
-            )
-            if os.path.exists(mp3_path):
-                os.remove(mp3_path)
+        for mp3_path, tmp_wav, wav_path in conversions:
+            try:
+                subprocess.run(
+                    ["ffmpeg", "-y", "-i", mp3_path, "-af", af, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", tmp_wav, "-loglevel", "error"],
+                    check=True,
+                )
+                os.replace(tmp_wav, wav_path)
+            finally:
+                for p in (mp3_path, tmp_wav):
+                    if os.path.exists(p):
+                        os.remove(p)
 
 
 def add_tone(arr, sr, start_sec, f0, f1, dur, amp):
@@ -407,18 +413,127 @@ def resolve_country(countries, state, lang, explicit_country=None):
     return next_idx, countries[next_idx], True
 
 
+def pick_country_voice(country, lang):
+    """Pick consistent deterministic voice per country number."""
+    pool = PREFERRED_EN_VOICES if lang == "en" else PREFERRED_UZ_VOICES
+    return pool[(country["num"] - 1) % len(pool)]
+
+
+def build_country_stages(country, lang):
+    """Return ordered narration stages for one country in the requested language."""
+    if lang == "en":
+        cap_clean = country["capitalUz"]
+        return [
+            {
+                "kind": "hook",
+                "text": f"{country['en']}!",
+                "gap": 0.45,
+            },
+            {
+                "kind": "location",
+                "text": f"{country['en']} is in {country['continentEn']}. Its capital city is {cap_clean}!",
+                "gap": 0.25,
+            },
+            {
+                "kind": "stats",
+                "text": f"It has about {en_spoken_pop(country['pop'])} people, and an area of {en_spoken_area(country['area'])} square kilometers!",
+                "gap": 0.28,
+            },
+            {
+                "kind": "fact",
+                "text": f"It ranks number {country['popRank']} in population and number {country['areaRank']} in total area worldwide!",
+                "gap": 0.28,
+            },
+            {
+                "kind": "outro",
+                "text": "Which country comes next? Like and subscribe to find out!",
+                "gap": 0.45,
+            },
+        ]
+
+    uz_name_tts = normalize_uz_apostrophes(country["uz"])
+    cont_tts = normalize_uz_apostrophes(country["continentUz"])
+    reg_tts = normalize_uz_apostrophes(country["regionUz"])
+    cap_tts = clean_capital_uz_tts(country["capitalUz"])
+    fact_tts = uz_tts_clean(country["factUz"])
+    return [
+        {
+            "kind": "hook",
+            "text": f"{uz_name_tts}!",
+            "gap": 0.45,
+        },
+        {
+            "kind": "location",
+            "text": f"{uz_name_tts} {cont_tts} qitʼasining {reg_tts} mintaqasida joylashgan. Poytaxti — {cap_tts}!",
+            "gap": 0.24,
+        },
+        {
+            "kind": "stats",
+            "text": f"Aholisi {uz_spoken_pop(country['pop'])} kishi, maydoni esa {uz_spoken_area(country['area'])} kvadrat kilometr!",
+            "gap": 0.28,
+        },
+        {
+            "kind": "fact",
+            "text": f"Qiziqarli fakt! {fact_tts}",
+            "gap": 0.30,
+        },
+        {
+            "kind": "outro",
+            "text": "Keyingi davlatni koʻrish uchun layk bosing va obuna boʻling!",
+            "gap": 0.45,
+        },
+    ]
+
+
+def precache_all_countries(countries, lang_arg):
+    """Pre-synthesize and cache all 195 countries' Edge-TTS segments for offline web playback."""
+    langs = ["uz", "en"] if lang_arg == "all" else [lang_arg]
+    counting_tmp = os.path.join(ROOT_DIR, "projects", "counting-train", "out", "tts_tmp")
+    os.makedirs(counting_tmp, exist_ok=True)
+    ensure_marimba_loop(os.path.join(counting_tmp, "marimba_loop_v2.wav"), None)
+
+    for l in langs:
+        speed = 1.02 if l == "uz" else 0.98
+        all_segs = []
+        for c in countries:
+            v = pick_country_voice(c, l)
+            for st in build_country_stages(c, l):
+                all_segs.append({"voice": v, "text": st["text"]})
+
+        batch_size = 45
+        total_batches = (len(all_segs) + batch_size - 1) // batch_size
+        print(f"[precache] {l.upper()}: caching up to {len(all_segs)} segments across {len(countries)} countries ({total_batches} batches)...", flush=True)
+        for bi in range(total_batches):
+            chunk = all_segs[bi * batch_size : (bi + 1) * batch_size]
+            synthesize_segments(chunk, speed=speed)
+            print(f"[precache] {l.upper()}: batch {bi + 1}/{total_batches} OK", flush=True)
+    print("[precache] All requested country voices are cached for offline playback!")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--lang", choices=["uz", "en"], default="uz")
+    parser.add_argument("--lang", choices=["uz", "en", "all"], default="uz")
     parser.add_argument("--country", default=None, help="Optional country № (1..195), ISO-3 (e.g. UZB), or name")
     parser.add_argument("--status", action="store_true", help="Show sequential queue progress and exit")
     parser.add_argument("--reset", action="store_true", help="Reset queue index for --lang back to #1")
     parser.add_argument("--commit", action="store_true", help="Mark current timeline country as completed in queue")
+    parser.add_argument("--precache", action="store_true", help="Pre-cache Edge-TTS audio for all 195 countries without changing queue")
     parser.add_argument("--no-preview-mp3", action="store_true")
+    parser.add_argument("--web-only", action="store_true", help="Skip CLI out/audio.wav, assets/timeline.json and YouTube .txt writes")
+    parser.add_argument("--timeline-out", default=None, help="Custom timeline.json output path for isolated web sessions")
+    parser.add_argument("--mp3-out", default=None, help="Custom preview .mp3 output path for isolated web sessions")
     args = parser.parse_args()
 
     db = load_countries()
     countries = db["countries"]
+
+    if args.precache:
+        precache_all_countries(countries, args.lang)
+        return
+
+    if args.lang == "all":
+        raise ValueError("--lang all is only supported together with --precache")
+
     state = load_queue_state()
 
     if args.reset:
@@ -460,73 +575,8 @@ def main():
 
     country_idx, country, advance_queue = resolve_country(countries, state, args.lang, args.country)
     lang = args.lang
-
-    # Pick consistent clear voice (rotates evenly across countries)
-    pool = PREFERRED_EN_VOICES if lang == "en" else PREFERRED_UZ_VOICES
-    voice = pool[(country["num"] - 1) % len(pool)]
-
-    if lang == "en":
-        cap_clean = country["capitalUz"]
-        stages = [
-            {
-                "kind": "hook",
-                "text": f"{country['en']}!",
-                "gap": 0.45,
-            },
-            {
-                "kind": "location",
-                "text": f"{country['en']} is in {country['continentEn']}. Its capital city is {cap_clean}!",
-                "gap": 0.25,
-            },
-            {
-                "kind": "stats",
-                "text": f"It has about {en_spoken_pop(country['pop'])} people, and an area of {en_spoken_area(country['area'])} square kilometers!",
-                "gap": 0.28,
-            },
-            {
-                "kind": "fact",
-                "text": f"It ranks number {country['popRank']} in population and number {country['areaRank']} in total area worldwide!",
-                "gap": 0.28,
-            },
-            {
-                "kind": "outro",
-                "text": "Which country comes next? Like and subscribe to find out!",
-                "gap": 0.45,
-            },
-        ]
-    else:
-        uz_name_tts = normalize_uz_apostrophes(country["uz"])
-        cont_tts = normalize_uz_apostrophes(country["continentUz"])
-        reg_tts = normalize_uz_apostrophes(country["regionUz"])
-        cap_tts = clean_capital_uz_tts(country["capitalUz"])
-        fact_tts = uz_tts_clean(country["factUz"])
-        stages = [
-            {
-                "kind": "hook",
-                "text": f"{uz_name_tts}!",
-                "gap": 0.45,
-            },
-            {
-                "kind": "location",
-                "text": f"{uz_name_tts} {cont_tts} qitʼasining {reg_tts} mintaqasida joylashgan. Poytaxti — {cap_tts}!",
-                "gap": 0.24,
-            },
-            {
-                "kind": "stats",
-                "text": f"Aholisi {uz_spoken_pop(country['pop'])} kishi, maydoni esa {uz_spoken_area(country['area'])} kvadrat kilometr!",
-                "gap": 0.28,
-            },
-            {
-                "kind": "fact",
-                "text": f"Qiziqarli fakt! {fact_tts}",
-                "gap": 0.30,
-            },
-            {
-                "kind": "outro",
-                "text": "Keyingi davlatni koʻrish uchun layk bosing va obuna boʻling!",
-                "gap": 0.45,
-            },
-        ]
+    voice = pick_country_voice(country, lang)
+    stages = build_country_stages(country, lang)
 
     segments = [{"voice": voice, "text": st["text"]} for st in stages]
     synthesize_segments(segments, speed=1.02 if lang == "uz" else 0.98)
@@ -553,47 +603,68 @@ def main():
         all_pcm.extend(b"\x00\x00" * int(st_cfg["gap"] * sr))
         cursor += dur + st_cfg["gap"]
 
-    speech_wav = os.path.join(TMP_DIR, "country_speech.wav")
-    with wave.open(speech_wav, "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        wf.writeframes(bytes(all_pcm))
+    mp3_target = args.mp3_out or os.path.join(ASSETS_DIR, "audio.mp3")
+    timeline_target = args.timeline_out or os.path.join(ASSETS_DIR, "timeline.json")
+    speech_dir = os.path.dirname(os.path.abspath(mp3_target)) if args.web_only else TMP_DIR
+    os.makedirs(speech_dir, exist_ok=True)
+    speech_wav = os.path.join(speech_dir, f"country_speech.{os.getpid()}.wav")
 
-    mix_transition_sfx(speech_wav, items)
+    try:
+        with wave.open(speech_wav, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(bytes(all_pcm))
 
-    counting_tmp = os.path.join(ROOT_DIR, "projects", "counting-train", "out", "tts_tmp")
-    os.makedirs(counting_tmp, exist_ok=True)
-    loop_wav = os.path.join(counting_tmp, "marimba_loop_v2.wav")
-    ensure_marimba_loop(loop_wav, None)
+        mix_transition_sfx(speech_wav, items)
 
-    master_wav = os.path.join(OUT_DIR, "audio.wav")
-    preview_mp3 = os.path.join(ASSETS_DIR, "audio.mp3")
-    if args.no_preview_mp3:
-        subprocess.run(
-            [
-                "ffmpeg", "-y",
-                "-i", speech_wav,
-                "-stream_loop", "-1", "-i", loop_wav,
-                "-filter_complex", "[1:a]volume=0.52[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0",
-                "-ar", "44100", "-ac", "1", master_wav,
-                "-loglevel", "error",
-            ],
-            check=True,
-        )
-    else:
-        subprocess.run(
-            [
-                "ffmpeg", "-y",
-                "-i", speech_wav,
-                "-stream_loop", "-1", "-i", loop_wav,
-                "-filter_complex", "[1:a]volume=0.52[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0,asplit=2[awav][amp3]",
-                "-map", "[awav]", "-ar", "44100", "-ac", "1", master_wav,
-                "-map", "[amp3]", "-b:a", "192k", preview_mp3,
-                "-loglevel", "error",
-            ],
-            check=True,
-        )
+        counting_tmp = os.path.join(ROOT_DIR, "projects", "counting-train", "out", "tts_tmp")
+        os.makedirs(counting_tmp, exist_ok=True)
+        loop_wav = os.path.join(counting_tmp, "marimba_loop_v2.wav")
+        ensure_marimba_loop(loop_wav, None)
+
+        master_wav = os.path.join(OUT_DIR, "audio.wav")
+        if args.web_only:
+            os.makedirs(os.path.dirname(os.path.abspath(mp3_target)), exist_ok=True)
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-i", speech_wav,
+                    "-stream_loop", "-1", "-i", loop_wav,
+                    "-filter_complex", "[1:a]volume=0.52[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0",
+                    "-ar", "44100", "-ac", "1", "-b:a", "192k", mp3_target,
+                    "-loglevel", "error",
+                ],
+                check=True,
+            )
+        elif args.no_preview_mp3:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-i", speech_wav,
+                    "-stream_loop", "-1", "-i", loop_wav,
+                    "-filter_complex", "[1:a]volume=0.52[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0",
+                    "-ar", "44100", "-ac", "1", master_wav,
+                    "-loglevel", "error",
+                ],
+                check=True,
+            )
+        else:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-i", speech_wav,
+                    "-stream_loop", "-1", "-i", loop_wav,
+                    "-filter_complex", "[1:a]volume=0.52[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0,asplit=2[awav][amp3]",
+                    "-map", "[awav]", "-ar", "44100", "-ac", "1", master_wav,
+                    "-map", "[amp3]", "-b:a", "192k", mp3_target,
+                    "-loglevel", "error",
+                ],
+                check=True,
+            )
+    finally:
+        if os.path.exists(speech_wav):
+            os.remove(speech_wav)
 
     slug = make_slug(country["en"] if lang == "en" else country["uz"])
     file_stem = f"{country['num']:03d}_{country['iso3']}_{slug}"
@@ -611,17 +682,20 @@ def main():
         "country": country,
         "items": items,
     }
-    timeline_path = os.path.join(ASSETS_DIR, "timeline.json")
-    with open(timeline_path, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(os.path.abspath(timeline_target)), exist_ok=True)
+    tmp_tl = f"{timeline_target}.tmp.{os.getpid()}"
+    with open(tmp_tl, "w", encoding="utf-8") as f:
         json.dump(timeline, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_tl, timeline_target)
 
-    meta_out = os.path.join(ROOT_DIR, "videos", "countries", lang, f"{file_stem}.txt")
-    os.makedirs(os.path.dirname(meta_out), exist_ok=True)
-    with open(meta_out, "w", encoding="utf-8") as yf:
-        yf.write(build_youtube_metadata(country, lang))
+    if not args.web_only:
+        meta_out = os.path.join(ROOT_DIR, "videos", "countries", lang, f"{file_stem}.txt")
+        os.makedirs(os.path.dirname(meta_out), exist_ok=True)
+        with open(meta_out, "w", encoding="utf-8") as yf:
+            yf.write(build_youtube_metadata(country, lang))
+        print(f"Metadata saved: {meta_out}")
 
     print(f"Country #{country['num']}/195: {country['uz']} ({country['en']}, {country['iso3']}) | Voice: {voice['label']} | Duration: {timeline['duration']}s")
-    print(f"Metadata saved: {meta_out}")
     print(f"FILE_STEM={file_stem}")
 
 

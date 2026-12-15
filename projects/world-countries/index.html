@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>Dunyo Davlatlari (195) — Preview</title>
+    <title>Dunyo Davlatlari (195) — Qiziqarli Geografiya</title>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body {
@@ -12,46 +12,176 @@
         height: 100%;
         overflow: hidden;
         background: #020617;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Ubuntu Sans", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+      }
+      #bg-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .center-wrap {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 20px;
       }
-      .top-bar {
-        position: fixed;
-        top: 16px;
-        left: 16px;
-        z-index: 20;
-        display: flex;
-        gap: 10px;
+      .card {
+        width: 100%;
+        max-width: 490px;
+        background: rgba(15, 23, 42, 0.90);
+        backdrop-filter: blur(14px);
+        border: 2px solid rgba(56, 189, 248, 0.35);
+        border-radius: 28px;
+        padding: 30px 26px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        color: #f8fafc;
+        text-align: center;
       }
-      .btn {
-        background: rgba(15, 23, 42, 0.85);
-        color: #ffffff;
-        border: 2px solid rgba(255, 255, 255, 0.78);
+      .badge {
+        display: inline-block;
+        background: #fbbf24;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 900;
+        padding: 6px 15px;
         border-radius: 999px;
-        padding: 9px 16px;
+        margin-bottom: 12px;
+        letter-spacing: 0.04em;
+      }
+      h1 {
+        font-size: 27px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+      .sub {
+        font-size: 14px;
+        color: #cbd5e1;
+        margin-bottom: 20px;
+        line-height: 1.45;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        text-align: left;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
         font-size: 13px;
         font-weight: 800;
-        text-decoration: none;
+        color: #94a3b8;
+      }
+      input[type="search"], select {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: 14px;
+        border: 2px solid rgba(148, 163, 184, 0.32);
+        background: rgba(30, 41, 59, 0.95);
+        color: #f8fafc;
+        outline: none;
+      }
+      input[type="search"]:focus, select:focus {
+        border-color: #38bdf8;
+      }
+      .btn-row {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .shuffle-btn {
+        padding: 15px 18px;
+        border: 2px solid rgba(148, 163, 184, 0.45);
+        border-radius: 18px;
+        background: rgba(30, 41, 59, 0.9);
+        color: #f8fafc;
+        font-size: 15px;
+        font-weight: 900;
         cursor: pointer;
       }
-      #world-canvas {
-        height: 94vh;
-        width: auto;
-        max-width: 96vw;
-        aspect-ratio: 9 / 16;
-        border-radius: 22px;
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      .submit-btn {
+        padding: 15px 22px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #38bdf8, #10b981);
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+      }
+      .hub-back {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 25;
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.88);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+      }
+      .note {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
       }
     </style>
   </head>
   <body>
-    <div class="top-bar">
-      <a class="btn" href="../../index.html">← Kategoriyalar</a>
-      <button class="btn" id="next-btn">Keyingi sahna →</button>
+    <canvas id="bg-canvas"></canvas>
+    <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+
+    <div class="center-wrap">
+      <div class="card">
+        <span class="badge" id="form-badge">195 DAVLAT • 3D GLOBUS + OVOZ</span>
+        <h1 id="form-title">Dunyo Davlatlari</h1>
+        <p class="sub" id="form-sub">Istalgan davlatni va tilni tanlang — 3D globus, poytaxt, aholi statistikasi va qiziqarli fakt ovoz bilan jonli ko‘rsatiladi.</p>
+
+        <form id="country-form" action="./player.html" method="GET">
+          <label>
+            <span id="lang-label">Til (Language)</span>
+            <select id="lang-select" name="lang">
+              <option value="uz" selected>O‘zbekcha (uz)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </label>
+          <label>
+            <span id="search-label">Davlat qidirish</span>
+            <input id="country-search" type="search" placeholder="Masalan: O‘zbekiston, Japan, UZB..." autocomplete="off" />
+          </label>
+          <label>
+            <span id="country-label">Davlat (1–195)</span>
+            <select id="country-select" name="country" required></select>
+          </label>
+
+          <div class="btn-row">
+            <button type="button" class="shuffle-btn" id="random-btn">🎲 Tasodifiy</button>
+            <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
+          </div>
+        </form>
+
+        <div class="note">CLI: make country COUNTRY=UZB</div>
+      </div>
     </div>
-    <canvas id="world-canvas" width="1080" height="1920"></canvas>
-    <script type="module" src="./src/player.js"></script>
+
+    <script type="module" src="./src/form.js"></script>
   </body>
 </html>

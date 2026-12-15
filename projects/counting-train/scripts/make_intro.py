@@ -43,13 +43,15 @@ asyncio.run(main())
 def synth_clip(text, vp, out_mp3):
     if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 400:
         return
-    raw_mp3 = out_mp3 + ".raw.mp3"
+    raw_mp3 = f"{out_mp3}.raw.{os.getpid()}.mp3"
+    tmp_mp3 = f"{out_mp3}.tmp.{os.getpid()}.mp3"
     edge_py = find_edge_python()
     subprocess.run([edge_py, "-c", SYNTH_ONE, raw_mp3, vp["voice"], vp["pitch"], vp["rate"], text], check=True)
     subprocess.run(
-        ["ffmpeg", "-y", "-i", raw_mp3, "-af", TRIM_FILTER, "-ar", "44100", "-ac", "1", "-b:a", "128k", out_mp3, "-loglevel", "error"],
+        ["ffmpeg", "-y", "-i", raw_mp3, "-af", TRIM_FILTER, "-ar", "44100", "-ac", "1", "-b:a", "128k", tmp_mp3, "-loglevel", "error"],
         check=True,
     )
+    os.replace(tmp_mp3, out_mp3)
     if os.path.exists(raw_mp3):
         os.remove(raw_mp3)
 

@@ -1,17 +1,22 @@
 import { renderCountryFrame } from "./worldScene.js";
 import db from "../data/countries.json" with { type: "json" };
+import { createProtectedAudioController, installBrowserViewGuard } from "../../../shared/browserGuard.js";
+
+const params = new URLSearchParams(window.location.search);
+const isExport = params.get("export") === "1";
+
+if (isExport) {
+  document.body.classList.add("export-mode");
+}
 
 const canvas = document.getElementById("world-canvas");
-const ctx = canvas.getContext("2d");
-const nextBtn = document.getElementById("next-btn");
+const ctx = canvas.getContext("2d", isExport ? { willReadFrequently: true } : undefined);
 
-let idx = 42; // Default preview: Uzbekistan (#43)
-let start = performance.now();
-
-function buildPreviewTimeline(country) {
+function buildFallbackTimeline(country = db.countries[42], lang = "uz") {
   return {
-    lang: "uz",
+    lang,
     totalCountries: db.totalCount,
+    duration: 18.5,
     palette: { bg1: "#1e1b4b", bg2: "#0f172a", accent: "#fbbf24", badge: "#f59e0b" },
     country,
     items: [
@@ -24,16 +29,133 @@ function buildPreviewTimeline(country) {
   };
 }
 
-if (nextBtn) {
-  nextBtn.addEventListener("click", () => {
-    idx = (idx + 1) % db.countries.length;
-    start = performance.now();
-  });
+if (isExport) {
+  const fallback = buildFallbackTimeline();
+  window.__DURATION = fallback.duration;
+  window.__renderAt = (t) => renderCountryFrame(ctx, t, fallback);
+  renderCountryFrame(ctx, 0, fallback);
+  window.__READY = true;
+} else {
+  startLiveCountryPlayer();
 }
 
-function tick(now) {
-  const t = ((now - start) / 1000) % 18.5;
-  renderCountryFrame(ctx, t, buildPreviewTimeline(db.countries[idx]));
-  requestAnimationFrame(tick);
+async function startLiveCountryPlayer() {
+  const lang = params.get("lang") === "en" ? "en" : "uz";
+  let countryQuery = params.get("country") || "UZB";
+
+  const overlay = document.getElementById("status-overlay");
+  const overlayTitle = document.getElementById("overlay-title");
+  const manualPlayBtn = document.getElementById("manual-play-btn");
+  const replayBtn = document.getElementById("replay-btn");
+  const rerollBtn = document.getElementById("reroll-btn");
+  const countryBadge = document.getElementById("country-badge");
+  const hubBtn = document.getElementById("hub-btn");
+  const backBtn = document.getElementById("back-btn");
+
+  if (lang === "en") {
+    if (hubBtn) hubBtn.textContent = "Categories";
+    if (backBtn) backBtn.textContent = "← Countries";
+    replayBtn.textContent = "Replay";
+    rerollBtn.textContent = "🎲 Random";
+    manualPlayBtn.textContent = "▶ Play";
+  }
+
+  const audio = createProtectedAudioController({ loop: false });
+  const guard = installBrowserViewGuard({
+    sessionLabel: "WORLD",
+    lang,
+    onFocusLost: () => audio.pause(),
+    onResumeRequest: () => {
+      if (audio.isLoaded() && overlay.classList.contains("hidden")) {
+        audio.start(audio.getPausedOffset()).catch(() => {});
+      }
+    },
+  });
+
+  let activeTimeline = null;
+  let loadSeq = 0;
+  let idleClock = 0;
+  let lastNow = performance.now();
+  const previewTimeline = buildFallbackTimeline(db.countries[42], lang);
+
+  function frameLoop(now) {
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    idleClock += dt;
+
+    if (activeTimeline && audio.isLoaded()) {
+      renderCountryFrame(ctx, audio.getTime(), activeTimeline);
+    } else {
+      renderCountryFrame(ctx, idleClock % previewTimeline.duration, previewTimeline);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+
+  async function loadAndPlay(targetCountry) {
+    const mySeq = ++loadSeq;
+    audio.clear();
+    overlay.classList.remove("hidden");
+    manualPlayBtn.classList.add("hidden");
+    overlayTitle.textContent =
+      lang === "en"
+        ? "Generating country map & voice narration..."
+        : "Davlat xaritasi va ovoz tayyorlanmoqda...";
+
+    const q = new URLSearchParams({
+      country: targetCountry || "random",
+      lang,
+    });
+    const resp = await fetch(`/api/country-build?${q.toString()}`, { cache: "no-store" });
+    if (!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+    if (mySeq !== loadSeq) return;
+
+    activeTimeline = data.timeline;
+    const c = activeTimeline.country;
+    countryQuery = c.iso3;
+    guard.setSessionLabel(data.sessionId || c.iso3);
+    countryBadge.textContent = `#${c.num} • ${lang === "en" ? c.en : c.uz} (${c.iso3})`;
+
+    await audio.load(data.audioUrl, data.sessionId || "live");
+    if (mySeq !== loadSeq) return;
+
+    try {
+      const started = await audio.start(0);
+      if (started) {
+        overlay.classList.add("hidden");
+        guard.hideShield();
+      } else {
+        overlayTitle.textContent = lang === "en" ? "Ready to watch!" : "Ko‘rishga tayyor!";
+        manualPlayBtn.classList.remove("hidden");
+      }
+    } catch {
+      overlayTitle.textContent = lang === "en" ? "Ready to watch!" : "Ko‘rishga tayyor!";
+      manualPlayBtn.classList.remove("hidden");
+    }
+  }
+
+  manualPlayBtn.addEventListener("click", async () => {
+    if (!audio.isLoaded()) return;
+    await audio.start(audio.getPausedOffset());
+    overlay.classList.add("hidden");
+    guard.hideShield();
+  });
+
+  replayBtn.addEventListener("click", async () => {
+    if (!audio.isLoaded()) return;
+    await audio.start(0);
+    overlay.classList.add("hidden");
+    guard.hideShield();
+  });
+
+  rerollBtn.addEventListener("click", () => {
+    loadAndPlay("random").catch((err) => {
+      overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
+    });
+  });
+
+  loadAndPlay(countryQuery).catch((err) => {
+    overlayTitle.textContent = `${lang === "en" ? "Error" : "Xatolik"}: ${err.message}`;
+  });
 }
-requestAnimationFrame(tick);

@@ -1,5 +1,6 @@
 import { renderCountingFrame, renderScenicBackdrop } from "./drawWorld.js";
 import fallbackTimeline from "../assets/timeline.json";
+import { fetchProtectedBlob, installBrowserViewGuard } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -140,16 +141,40 @@ async function startDirectFolderPlayer() {
 
   let playlist = [];
   let currentIndex = -1;
+  let resumeIndex = 0;
   let stepStartClock = 0;
   let bgClock = 0;
   let lastNow = performance.now();
   let isPlaying = false;
-  let currentAudio = null;
   let pauseTimer = null;
 
-  const bgMusic = new Audio("/counting-media/phrases/marimba_loop.mp3");
+  const sessionId = (crypto.randomUUID?.() || Math.random().toString(36).slice(2, 10)).replace(/-/g, "").slice(0, 8);
+  const blobCache = new Map();
+  async function loadProtectedBlobUrl(url) {
+    let blob = blobCache.get(url);
+    if (!blob) {
+      blob = await fetchProtectedBlob(url, sessionId);
+      blobCache.set(url, blob);
+    }
+    return URL.createObjectURL(blob);
+  }
+
+  const bgMusic = new Audio();
   bgMusic.loop = true;
   bgMusic.volume = 0.28;
+  let bgReadyPromise = null;
+  function ensureBgMusicLoaded() {
+    if (bgMusic.src) return Promise.resolve();
+    if (!bgReadyPromise) {
+      bgReadyPromise = loadProtectedBlobUrl("/counting-media/phrases/marimba_loop.mp3").then((bUrl) => {
+        bgMusic.addEventListener("loadeddata", () => URL.revokeObjectURL(bUrl), { once: true });
+        bgMusic.src = bUrl;
+      });
+    }
+    return bgReadyPromise;
+  }
+
+  const speechAudio = new Audio();
 
   const POP_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   let sfxCtx = null;
@@ -269,18 +294,29 @@ async function startDirectFolderPlayer() {
   requestAnimationFrame(frameLoop);
 
   function stopCurrent() {
+    if (isPlaying && currentIndex >= 0) {
+      resumeIndex = currentIndex;
+    }
     isPlaying = false;
     if (pauseTimer) {
       clearTimeout(pauseTimer);
       pauseTimer = null;
     }
-    if (currentAudio) {
-      currentAudio.onended = null;
-      currentAudio.pause();
-      currentAudio = null;
-    }
+    speechAudio.onended = null;
+    speechAudio.pause();
     bgMusic.pause();
   }
+
+  const guard = installBrowserViewGuard({
+    sessionLabel: sessionId,
+    lang,
+    onFocusLost: stopCurrent,
+    onResumeRequest: () => {
+      if (playlist.length > 0 && overlay.classList.contains("hidden")) {
+        startSequence(resumeIndex).catch(() => {});
+      }
+    },
+  });
 
   async function resolveClipUrl(item) {
     if (item.url) return item.url;
@@ -293,10 +329,12 @@ async function startDirectFolderPlayer() {
   async function playStep(idx) {
     if (!isPlaying || idx >= playlist.length) {
       isPlaying = false;
+      resumeIndex = 0;
       bgMusic.pause();
       return;
     }
     currentIndex = idx;
+    resumeIndex = idx;
     const item = playlist[idx];
     item.appearedAt = bgClock;
     stepStartClock = bgClock;
@@ -304,38 +342,45 @@ async function startDirectFolderPlayer() {
     voiceBadge.textContent = `${lang === "en" ? "Voice" : "Ovoz"}: ${item.voice.label}`;
 
     const url = await resolveClipUrl(item);
-    if (!isPlaying) return;
+    const blobUrl = await loadProtectedBlobUrl(url);
+    if (!isPlaying) {
+      URL.revokeObjectURL(blobUrl);
+      return;
+    }
 
-    const audio = new Audio(url);
-    audio.preservesPitch = true;
-    audio.playbackRate = item.kind === "number" ? numSpeed : 1.0;
-    currentAudio = audio;
-    audio.onended = () => {
+    speechAudio.onended = null;
+    speechAudio.addEventListener("loadeddata", () => URL.revokeObjectURL(blobUrl), { once: true });
+    speechAudio.src = blobUrl;
+    speechAudio.preservesPitch = true;
+    speechAudio.playbackRate = item.kind === "number" ? numSpeed : 1.0;
+    speechAudio.onended = () => {
       if (!isPlaying) return;
-      const playedMs = Number.isFinite(audio.duration) ? (audio.duration / (audio.playbackRate || 1)) * 1000 : 400;
+      const playedMs = Number.isFinite(speechAudio.duration) ? (speechAudio.duration / (speechAudio.playbackRate || 1)) * 1000 : 400;
       const waitMs = item.kind === "number" ? Math.max(item.gapMs, minBeatMs - playedMs) : item.gapMs;
       pauseTimer = setTimeout(() => {
         playStep(idx + 1).catch(console.error);
       }, waitMs);
     };
-    await audio.play();
+    await speechAudio.play();
     if (item.kind === "number") {
       playNumberChime(item.num, item.numSeqIdx ?? 0, idx);
     }
   }
 
-  async function startSequence() {
+  async function startSequence(startAtIdx = 0) {
     stopCurrent();
     isPlaying = true;
     ensureRawSfxCtx(true);
-    bgMusic.currentTime = 0;
     try {
+      await ensureBgMusicLoaded();
+      if (startAtIdx === 0) bgMusic.currentTime = 0;
       await bgMusic.play();
     } catch {
       // Ignore if music fails before user interaction
     }
-    await playStep(0);
+    await playStep(startAtIdx);
     overlay.classList.add("hidden");
+    guard.hideShield();
   }
 
   try {

@@ -1,5 +1,6 @@
 import { renderCalmQuizBackdrop, renderQuizFrame } from "./quizScene.js";
 import fallbackTimeline from "../assets/timeline.json";
+import { fetchProtectedAudioBuffer, installBrowserViewGuard } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -64,18 +65,94 @@ async function startLiveQuizPlayer() {
   }
 
   let activeTimeline = null;
-  let audioEl = null;
+  let audioCtx = null;
+  let decodedBuffer = null;
+  let sourceNode = null;
+  let playStartedAt = 0;
+  let pausedOffset = 0;
+  let isPlayingAudio = false;
+  let loadSeq = 0;
   let idleClock = 0;
   let lastNow = performance.now();
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    return audioCtx;
+  }
+
+  function getPlaybackTime() {
+    if (!decodedBuffer) return 0;
+    if (!isPlayingAudio || !audioCtx) return pausedOffset;
+    return Math.min(decodedBuffer.duration, Math.max(0, audioCtx.currentTime - playStartedAt));
+  }
+
+  function stopAudioSource() {
+    if (sourceNode) {
+      sourceNode.onended = null;
+      try {
+        sourceNode.stop();
+      } catch {
+        // already stopped
+      }
+      sourceNode.disconnect();
+      sourceNode = null;
+    }
+  }
+
+  function pauseAudio() {
+    if (!isPlayingAudio) return;
+    pausedOffset = getPlaybackTime();
+    isPlayingAudio = false;
+    stopAudioSource();
+  }
+
+  async function startAudioAt(offsetSec = 0) {
+    if (!decodedBuffer) return false;
+    const ctxAudio = ensureAudioCtx();
+    if (ctxAudio.state === "suspended") {
+      await ctxAudio.resume();
+    }
+    if (ctxAudio.state !== "running") return false;
+    stopAudioSource();
+    const safeOffset = Math.max(0, Math.min(decodedBuffer.duration - 0.02, offsetSec));
+    const src = ctxAudio.createBufferSource();
+    src.buffer = decodedBuffer;
+    src.connect(ctxAudio.destination);
+    pausedOffset = safeOffset;
+    playStartedAt = ctxAudio.currentTime - safeOffset;
+    isPlayingAudio = true;
+    src.onended = () => {
+      if (isPlayingAudio && getPlaybackTime() >= decodedBuffer.duration - 0.05) {
+        isPlayingAudio = false;
+        pausedOffset = 0;
+      }
+    };
+    src.start(0, safeOffset);
+    sourceNode = src;
+    return true;
+  }
+
+  const guard = installBrowserViewGuard({
+    sessionLabel: "QUIZ",
+    lang,
+    onFocusLost: pauseAudio,
+    onResumeRequest: () => {
+      if (decodedBuffer && overlay.classList.contains("hidden")) {
+        startAudioAt(pausedOffset).catch(() => {});
+      }
+    },
+  });
 
   function frameLoop(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     idleClock += dt;
 
-    if (activeTimeline && audioEl) {
-      const t = audioEl.currentTime || 0;
-      renderQuizFrame(ctx, t, activeTimeline);
+    if (activeTimeline && decodedBuffer) {
+      renderQuizFrame(ctx, getPlaybackTime(), activeTimeline);
     } else {
       renderCalmQuizBackdrop(ctx, idleClock);
     }
@@ -84,10 +161,10 @@ async function startLiveQuizPlayer() {
   requestAnimationFrame(frameLoop);
 
   async function loadAndPlay(forceNewSeed = false) {
-    if (audioEl) {
-      audioEl.pause();
-      audioEl = null;
-    }
+    const mySeq = ++loadSeq;
+    pauseAudio();
+    decodedBuffer = null;
+    pausedOffset = 0;
     overlay.classList.remove("hidden");
     manualPlayBtn.classList.add("hidden");
     overlayTitle.textContent =
@@ -117,19 +194,31 @@ async function startLiveQuizPlayer() {
     });
     if (seed) q.set("seed", seed);
 
-    const resp = await fetch(`/api/quiz-build?${q.toString()}`);
+    const resp = await fetch(`/api/quiz-build?${q.toString()}`, { cache: "no-store" });
     if (!resp.ok) throw new Error(await resp.text());
     const data = await resp.json();
+    if (mySeq !== loadSeq) return;
+
     activeTimeline = data.timeline;
     seed = String(activeTimeline.seed);
+    guard.setSessionLabel(data.sessionId || activeTimeline.seed);
 
     const names = activeTimeline.picks.map((p) => (lang === "en" ? p.en : p.uz)).join(" • ");
     seedBadge.textContent = `${activeTimeline.sceneId || "nature"} • ${names}`;
 
-    audioEl = new Audio(`${data.audioUrl}?v=${Date.now()}`);
+    const ctxAudio = ensureAudioCtx();
+    decodedBuffer = await fetchProtectedAudioBuffer(ctxAudio, data.audioUrl, data.sessionId || "live");
+    if (mySeq !== loadSeq) return;
+
     try {
-      await audioEl.play();
-      overlay.classList.add("hidden");
+      const started = await startAudioAt(0);
+      if (started) {
+        overlay.classList.add("hidden");
+        guard.hideShield();
+      } else {
+        overlayTitle.textContent = lang === "en" ? "Ready to play!" : "O‘ynashga tayyor!";
+        manualPlayBtn.classList.remove("hidden");
+      }
     } catch {
       overlayTitle.textContent = lang === "en" ? "Ready to play!" : "O‘ynashga tayyor!";
       manualPlayBtn.classList.remove("hidden");
@@ -137,16 +226,17 @@ async function startLiveQuizPlayer() {
   }
 
   manualPlayBtn.addEventListener("click", async () => {
-    if (!audioEl) return;
-    await audioEl.play();
+    if (!decodedBuffer) return;
+    await startAudioAt(pausedOffset || 0);
     overlay.classList.add("hidden");
+    guard.hideShield();
   });
 
   replayBtn.addEventListener("click", async () => {
-    if (!audioEl) return;
-    audioEl.currentTime = 0;
-    await audioEl.play();
+    if (!decodedBuffer) return;
+    await startAudioAt(0);
     overlay.classList.add("hidden");
+    guard.hideShield();
   });
 
   rerollBtn.addEventListener("click", () => {

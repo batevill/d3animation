@@ -1,5 +1,5 @@
 .PHONY: help dev build \
-	country country-en country-status country-reset extract-countries \
+	country country-en country-status country-reset country-voicebank extract-countries \
 	animals animals-en animals-all animal-sfx animal-sfx-force voicebank-quiz \
 	colors colors-en colors-all \
 	fruits fruits-en fruits-all \
@@ -28,6 +28,7 @@ help:
 	@echo "  make country COUNTRY=UZB Navbatni buzmasdan aniq davlat (№ / ISO-3)"
 	@echo "  make country-status      Navbat holatini ko'rish (L=uz|en)"
 	@echo "  make country-reset       Navbatni #1 ga qaytarish (L=uz|en)"
+	@echo "  make country-voicebank   Barcha 195 davlat ovozini oldindan keshlash (L=all|uz|en)"
 	@echo "  make extract-countries   Excel dan countries.json ni qayta yig'ish"
 	@echo ""
 	@echo "2. Hayvonlar Viktorinasi (34 ta hayvon):"
@@ -75,6 +76,10 @@ country-status:
 
 country-reset:
 	node projects/world-countries/scripts/render.mjs --lang $(L) --reset
+
+COUNTRY_VB_LANG := $(if $(filter command line,$(origin L)),$(L),all)
+country-voicebank:
+	python3 projects/world-countries/scripts/build_audio.py --precache --lang $(COUNTRY_VB_LANG)
 
 extract-countries:
 	python3 projects/world-countries/scripts/extract_countries.py

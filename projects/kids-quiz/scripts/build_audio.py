@@ -314,7 +314,7 @@ def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
         if os.path.exists(bank_mp3) and os.path.getsize(bank_mp3) > 400:
             bank_decodes.append((bank_mp3, wav_path))
         else:
-            mp3_path = os.path.join(tmp_dir, f"seg_{vp['id']}_{key}.tmp.mp3")
+            mp3_path = os.path.join(tmp_dir, f"seg_{vp['id']}_{key}.{os.getpid()}.tmp.mp3")
             jobs.append((mp3_path, vp["voice"], vp["pitch"], vp["rate"], text))
             online_conversions.append((mp3_path, wav_path, bank_mp3))
 
@@ -326,10 +326,12 @@ def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
     if bank_decodes:
         def _decode_bank(pair):
             bank_mp3, wav_path = pair
+            tmp_wav = f"{wav_path}.tmp.{os.getpid()}.wav"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", bank_mp3, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"],
+                ["ffmpeg", "-y", "-i", bank_mp3, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", tmp_wav, "-loglevel", "error"],
                 check=True,
             )
+            os.replace(tmp_wav, wav_path)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             list(ex.map(_decode_bank, bank_decodes))
@@ -341,16 +343,20 @@ def synthesize_segments_to_cache(segments, tmp_dir, speed=0.95):
 
         def _conv(triple):
             mp3_path, wav_path, bank_mp3 = triple
+            tmp_wav = f"{wav_path}.tmp.{os.getpid()}.wav"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", mp3_path, "-af", af_chain, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", wav_path, "-loglevel", "error"],
+                ["ffmpeg", "-y", "-i", mp3_path, "-af", af_chain, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", tmp_wav, "-loglevel", "error"],
                 check=True,
             )
+            os.replace(tmp_wav, wav_path)
             # Also persist into offline voicebank so future runs require zero network calls
             os.makedirs(os.path.dirname(bank_mp3), exist_ok=True)
+            tmp_bank = f"{bank_mp3}.tmp.{os.getpid()}.mp3"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", wav_path, "-ar", "44100", "-ac", "1", "-b:a", "96k", bank_mp3, "-loglevel", "error"],
+                ["ffmpeg", "-y", "-i", wav_path, "-ar", "44100", "-ac", "1", "-b:a", "96k", tmp_bank, "-loglevel", "error"],
                 check=True,
             )
+            os.replace(tmp_bank, bank_mp3)
             if os.path.exists(mp3_path):
                 os.remove(mp3_path)
 
@@ -1006,6 +1012,9 @@ def main():
     parser.add_argument("--speed", type=float, default=0.95, help="Speech rate multiplier (0.7..1.2)")
     parser.add_argument("--out-name", dest="out_name", default=None, help="Optional output file stem (e.g. learn_animals)")
     parser.add_argument("--meta-out", dest="meta_out", default=None, help="Output path for YouTube metadata .txt")
+    parser.add_argument("--timeline-out", dest="timeline_out", default=None, help="Custom output path for timeline.json (for isolated web sessions)")
+    parser.add_argument("--mp3-out", dest="mp3_out", default=None, help="Custom output path for audio.mp3 (for isolated web sessions)")
+    parser.add_argument("--web-only", dest="web_only", action="store_true", help="Skip out/audio.wav and YouTube .txt writes for concurrent web preview")
     parser.add_argument("--no-preview-mp3", dest="no_preview_mp3", action="store_true", help="Skip encoding assets/audio.mp3 during CLI render")
     args = parser.parse_args()
 
@@ -1176,7 +1185,11 @@ def main():
                 item_entry["summaryStart"] = summary_start
         timeline_items.append(item_entry)
 
-    speech_wav = os.path.join(tmp_dir, "quiz_speech_only.wav")
+    timeline_path = args.timeline_out or os.path.join(assets_dir, "timeline.json")
+    preview_mp3 = args.mp3_out or os.path.join(assets_dir, "audio.mp3")
+    session_work_dir = os.path.dirname(os.path.abspath(timeline_path)) if (args.web_only or args.timeline_out or args.mp3_out) else tmp_dir
+    os.makedirs(session_work_dir, exist_ok=True)
+    speech_wav = os.path.join(session_work_dir, f"quiz_speech_only_{os.getpid()}.wav")
     with wave.open(speech_wav, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -1193,8 +1206,22 @@ def main():
     ensure_marimba_loop(loop_wav, phrases_loop_mp3)
 
     master_wav = os.path.join(out_dir, "audio.wav")
-    preview_mp3 = os.path.join(assets_dir, "audio.mp3")
-    if args.no_preview_mp3:
+    os.makedirs(os.path.dirname(os.path.abspath(preview_mp3)), exist_ok=True)
+    if args.web_only:
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-i", speech_wav,
+                "-stream_loop", "-1", "-i", loop_wav,
+                "-filter_complex", "[1:a]volume=0.75[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0",
+                "-b:a", "192k", preview_mp3,
+                "-loglevel", "error",
+            ],
+            check=True,
+        )
+        if os.path.exists(speech_wav):
+            os.remove(speech_wav)
+    elif args.no_preview_mp3:
         subprocess.run(
             [
                 "ffmpeg", "-y",
@@ -1223,7 +1250,7 @@ def main():
     if topic in ("animals", "fruits"):
         ts = int(time.time())
         default_stem = f"learn_{topic}_{ts}"
-        if not args.out_name and not args.meta_out:
+        if not args.out_name and not args.meta_out and not args.web_only:
             out_dir_lang = os.path.join(ROOT_DIR, "videos", topic, lang)
             if os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.txt")) or os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.mp4")):
                 default_stem = f"learn_{topic}_{int(time.time() * 1000)}"
@@ -1243,14 +1270,16 @@ def main():
         "picks": picks,
         "items": timeline_items,
     }
-    timeline_path = os.path.join(assets_dir, "timeline.json")
+    os.makedirs(os.path.dirname(os.path.abspath(timeline_path)), exist_ok=True)
     with open(timeline_path, "w", encoding="utf-8") as f:
         json.dump(timeline, f, indent=2, ensure_ascii=False)
 
-    out_meta_path = args.meta_out or os.path.join(ROOT_DIR, "videos", topic, lang, f"{file_stem}.txt")
-    os.makedirs(os.path.dirname(out_meta_path), exist_ok=True)
-    with open(out_meta_path, "w", encoding="utf-8") as yf:
-        yf.write(build_youtube_metadata(topic, lang, picks, actual_seed))
+    if not args.web_only:
+        out_meta_path = args.meta_out or os.path.join(ROOT_DIR, "videos", topic, lang, f"{file_stem}.txt")
+        os.makedirs(os.path.dirname(out_meta_path), exist_ok=True)
+        with open(out_meta_path, "w", encoding="utf-8") as yf:
+            yf.write(build_youtube_metadata(topic, lang, picks, actual_seed))
+        print(f"Metadata saved: {out_meta_path}")
 
     if topic == "animals":
         summary = ", ".join(p["animalId"] for p in picks)
@@ -1261,7 +1290,6 @@ def main():
     else:
         summary = ", ".join(f"{p['colorId']}:{p['propId']}" for p in picks)
         print(f"Topic: colors | Lang: {lang} | Scene: {scene_id} | Seed: {actual_seed} | Colors ({len(picks)}): {summary} | Duration: {timeline['duration']}s")
-    print(f"Metadata saved: {out_meta_path}")
     print(f"FILE_STEM={file_stem}")
 
 

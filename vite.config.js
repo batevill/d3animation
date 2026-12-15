@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,6 +29,11 @@ const EN_VOICE_POOL = [
 function attachCountingMiddleware(middlewares) {
   // Serve /counting-media/voices/<lang>/<vid>/<n>.mp3 from vois/<lang>/, and phrases/ & out/ from counting-train
   middlewares.use("/counting-media", (req, res) => {
+    if (req.headers["x-quiz-player"] !== "1") {
+      res.statusCode = 403;
+      res.end("Direct media download disabled");
+      return;
+    }
     const cleanRel = decodeURIComponent((req.url || "").split("?")[0]).replace(/^\/+/, "");
     let target;
     let allowedRoot;
@@ -51,6 +57,8 @@ function attachCountingMiddleware(middlewares) {
     }
     res.setHeader("Content-Type", target.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream");
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Disposition", "inline");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     fs.createReadStream(target).pipe(res);
   });
 
@@ -122,9 +130,103 @@ function attachCountingMiddleware(middlewares) {
   });
 }
 
+const WEB_SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+
+function streamProtectedMediaFile(res, filePath) {
+  res.setHeader("Content-Type", filePath.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Content-Disposition", "inline");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  fs.createReadStream(filePath).pipe(res);
+}
+
+function createWebAudioSessionStore(sessionsRoot) {
+  const sessions = new Map();
+
+  function prune() {
+    const now = Date.now();
+    for (const [sid, meta] of sessions.entries()) {
+      if (now - meta.createdAt > WEB_SESSION_TTL_MS) {
+        sessions.delete(sid);
+        fs.rmSync(meta.dir, { recursive: true, force: true });
+      }
+    }
+    if (!fs.existsSync(sessionsRoot)) return;
+    for (const name of fs.readdirSync(sessionsRoot)) {
+      const dirPath = path.join(sessionsRoot, name);
+      try {
+        const stat = fs.statSync(dirPath);
+        if (stat.isDirectory() && now - stat.mtimeMs > WEB_SESSION_TTL_MS) {
+          fs.rmSync(dirPath, { recursive: true, force: true });
+        }
+      } catch {
+        // ignore concurrent unlink
+      }
+    }
+  }
+
+  function allocate() {
+    prune();
+    const sid = crypto.randomUUID().replace(/-/g, "");
+    const token = crypto.randomBytes(16).toString("hex");
+    const dir = path.join(sessionsRoot, sid);
+    fs.mkdirSync(dir, { recursive: true });
+    return {
+      sid,
+      token,
+      dir,
+      timelinePath: path.join(dir, "timeline.json"),
+      mp3Path: path.join(dir, "audio.mp3"),
+    };
+  }
+
+  function register(session) {
+    sessions.set(session.sid, {
+      dir: session.dir,
+      mp3Path: session.mp3Path,
+      token: session.token,
+      createdAt: Date.now(),
+    });
+  }
+
+  function handleAudioRequest(req, res) {
+    if (req.headers["x-quiz-player"] !== "1") {
+      res.statusCode = 403;
+      res.end("Direct download disabled");
+      return;
+    }
+    const url = new URL(req.url || "", "http://localhost");
+    const sid = (url.searchParams.get("sid") || "").replace(/[^a-f0-9]/gi, "");
+    const token = url.searchParams.get("token") || "";
+    const meta = sessions.get(sid);
+    if (!meta || meta.token !== token || !fs.existsSync(meta.mp3Path)) {
+      res.statusCode = 404;
+      res.end("Session audio not found or expired");
+      return;
+    }
+    streamProtectedMediaFile(res, meta.mp3Path);
+  }
+
+  return { allocate, register, handleAudioRequest };
+}
+
 function attachQuizMiddleware(middlewares) {
+  const store = createWebAudioSessionStore(path.resolve("projects/kids-quiz/out/web_sessions"));
+
+  middlewares.use("/api/quiz-audio", (req, res) => store.handleAudioRequest(req, res));
+
   middlewares.use("/quiz-media", (req, res) => {
+    if (req.headers["x-quiz-player"] !== "1") {
+      res.statusCode = 403;
+      res.end("Direct media download disabled");
+      return;
+    }
     const cleanRel = decodeURIComponent((req.url || "").split("?")[0]).replace(/^\/+/, "");
+    if (cleanRel.startsWith("out/") || cleanRel.startsWith("voicebank/")) {
+      res.statusCode = 403;
+      res.end("Forbidden");
+      return;
+    }
     const allowedRoot = path.resolve("projects/kids-quiz");
     const target = path.resolve(allowedRoot, cleanRel);
     if (!target.startsWith(allowedRoot) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
@@ -132,9 +234,7 @@ function attachQuizMiddleware(middlewares) {
       res.end("Not found");
       return;
     }
-    res.setHeader("Content-Type", target.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream");
-    res.setHeader("Cache-Control", "no-store");
-    fs.createReadStream(target).pipe(res);
+    streamProtectedMediaFile(res, target);
   });
 
   middlewares.use("/api/quiz-build", (req, res) => {
@@ -163,8 +263,20 @@ function attachQuizMiddleware(middlewares) {
     const colorsParam = (url.searchParams.get("colors") || "").replace(/[^a-zA-Z_,]/g, "");
     const fruitsParam = (url.searchParams.get("fruits") || "").replace(/[^a-zA-Z_,]/g, "");
 
+    const session = store.allocate();
+
     const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
-    const args = [scriptPath, "--topic", topic, "--lang", lang, "--count", String(count), "--pool", pool, "--scene", scene];
+    const args = [
+      scriptPath,
+      "--topic", topic,
+      "--lang", lang,
+      "--count", String(count),
+      "--pool", pool,
+      "--scene", scene,
+      "--web-only",
+      "--timeline-out", session.timelinePath,
+      "--mp3-out", session.mp3Path,
+    ];
     if (seedParam && /^\d+$/.test(seedParam)) {
       args.push("--seed", seedParam);
     }
@@ -185,17 +297,86 @@ function attachQuizMiddleware(middlewares) {
     let stderr = "";
     proc.stderr.on("data", (d) => (stderr += d.toString()));
     proc.on("close", (code) => {
-      if (code !== 0) {
+      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+        fs.rmSync(session.dir, { recursive: true, force: true });
         res.statusCode = 500;
         res.end(stderr || "Quiz audio generation failed");
         return;
       }
-      const timelinePath = path.resolve("projects/kids-quiz/assets/timeline.json");
-      const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
+      store.register(session);
+      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
       res.setHeader("Content-Type", "application/json");
       res.setHeader("Cache-Control", "no-store");
-      res.end(JSON.stringify({ timeline, audioUrl: "/quiz-media/assets/audio.mp3" }));
+      res.end(
+        JSON.stringify({
+          sessionId: session.sid,
+          timeline,
+          audioUrl: `/api/quiz-audio?sid=${session.sid}&token=${session.token}`,
+        })
+      );
     });
+  });
+}
+
+function attachWorldCountriesMiddleware(middlewares) {
+  const store = createWebAudioSessionStore(path.resolve("projects/world-countries/out/web_sessions"));
+
+  middlewares.use("/api/country-audio", (req, res) => store.handleAudioRequest(req, res));
+
+  middlewares.use("/api/country-build", (req, res) => {
+    const url = new URL(req.url || "", "http://localhost");
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
+    const rawCountry = (url.searchParams.get("country") || "").replace(/[\r\n\0]/g, "").trim().slice(0, 64);
+    const countryArg =
+      !rawCountry || rawCountry.toLowerCase() === "random"
+        ? String(Math.floor(Math.random() * 195) + 1)
+        : rawCountry;
+
+    const session = store.allocate();
+    const scriptPath = path.resolve("projects/world-countries/scripts/build_audio.py");
+    const args = [
+      scriptPath,
+      "--lang", lang,
+      "--country", countryArg,
+      "--web-only",
+      "--timeline-out", session.timelinePath,
+      "--mp3-out", session.mp3Path,
+    ];
+
+    const proc = spawn("python3", args);
+    let stderr = "";
+    proc.stderr.on("data", (d) => (stderr += d.toString()));
+    proc.on("close", (code) => {
+      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+        fs.rmSync(session.dir, { recursive: true, force: true });
+        res.statusCode = 500;
+        res.end(stderr || "Country audio generation failed");
+        return;
+      }
+      store.register(session);
+      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(
+        JSON.stringify({
+          sessionId: session.sid,
+          timeline,
+          audioUrl: `/api/country-audio?sid=${session.sid}&token=${session.token}`,
+        })
+      );
+    });
+  });
+}
+
+function attachStaticMp3DownloadGuard(middlewares) {
+  middlewares.use((req, res, next) => {
+    const reqPath = (req.url || "").split("?")[0].toLowerCase();
+    if (reqPath.endsWith(".mp3") && req.headers["x-quiz-player"] !== "1") {
+      res.statusCode = 403;
+      res.end("Direct audio download disabled");
+      return;
+    }
+    next();
   });
 }
 
@@ -203,12 +384,16 @@ function countingGeneratorPlugin() {
   return {
     name: "counting-generator-api",
     configureServer(server) {
+      attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
+      attachWorldCountriesMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
+      attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
+      attachWorldCountriesMiddleware(server.middlewares);
     },
   };
 }
@@ -232,6 +417,7 @@ function getProjectInputs() {
 export default defineConfig({
   plugins: [countingGeneratorPlugin()],
   server: {
+    host: true,
     watch: {
       ignored: ["**/out/**", "**/assets/**", "**/vois/**", "**/phrases/**", "**/voicebank/**"],
     },
