@@ -59,7 +59,7 @@ function populateCountries(filter = "") {
   countrySelect.appendChild(randOpt);
 
   for (const c of db.countries) {
-    const hay = `${c.num} ${c.uz} ${c.en} ${c.iso3} ${c.capitalUz}`.toLowerCase();
+    const hay = `${c.num} ${c.uz} ${c.en} ${c.iso3} ${c.capitalUz} ${c.capitalEn || ""}`.toLowerCase();
     if (q && !hay.includes(q)) continue;
     const opt = document.createElement("option");
     opt.value = c.iso3;

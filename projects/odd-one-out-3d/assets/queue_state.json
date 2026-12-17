@@ -1,0 +1,65 @@
+{
+  "uz": {
+    "nextIndex": 0,
+    "cycle": 1,
+    "totalRendered": 0,
+    "completedInCycle": [],
+    "lastCompleted": null
+  },
+  "en": {
+    "nextIndex": 6,
+    "cycle": 1,
+    "totalRendered": 6,
+    "completedInCycle": [
+      {
+        "num": 1,
+        "item": "caps",
+        "diffType": "smooth_skirt",
+        "cycle": 1,
+        "fileStem": "001_caps_c01_smooth_skirt"
+      },
+      {
+        "num": 2,
+        "item": "pens",
+        "diffType": "no_clip",
+        "cycle": 1,
+        "fileStem": "002_pens_c01_no_clip"
+      },
+      {
+        "num": 3,
+        "item": "pencils",
+        "diffType": "no_eraser",
+        "cycle": 1,
+        "fileStem": "003_pencils_c01_no_eraser"
+      },
+      {
+        "num": 4,
+        "item": "markers",
+        "diffType": "uncapped",
+        "cycle": 1,
+        "fileStem": "004_markers_c01_uncapped"
+      },
+      {
+        "num": 5,
+        "item": "erasers",
+        "diffType": "cut_corner",
+        "cycle": 1,
+        "fileStem": "005_erasers_c01_cut_corner"
+      },
+      {
+        "num": 6,
+        "item": "scissors",
+        "diffType": "missing_loop",
+        "cycle": 1,
+        "fileStem": "006_scissors_c01_missing_loop"
+      }
+    ],
+    "lastCompleted": {
+      "num": 6,
+      "item": "scissors",
+      "diffType": "missing_loop",
+      "cycle": 1,
+      "fileStem": "006_scissors_c01_missing_loop"
+    }
+  }
+}

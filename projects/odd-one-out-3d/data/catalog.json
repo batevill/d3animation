@@ -1,0 +1,1113 @@
+{
+  "surfaces": {
+    "travertine": { "baseHex": "#c7bca9", "veinHex": "#a99a83", "bgHex": "#bdb09c", "track": "#4a4035" },
+    "limestone":  { "baseHex": "#cfd4da", "veinHex": "#aeb6bf", "bgHex": "#c2c8d0", "track": "#3d444d" },
+    "slate":      { "baseHex": "#323741", "veinHex": "#252931", "bgHex": "#2a2f38", "track": "#646d7d" },
+    "walnut":     { "baseHex": "#5a4636", "veinHex": "#423225", "bgHex": "#4e3c2e", "track": "#8a735e" }
+  },
+  "items": {
+    "caps": {
+      "nameUz": "Butulka qopqog‘i",
+      "nameEn": "Bottle Caps",
+      "surface": "travertine",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "smooth_skirt",   "uz": "Bu yerdagi farq: yon qirralari silliq",    "en": "Difference: smooth edges (no ribs)" },
+        { "id": "missing_ring",   "uz": "Bu yerdagi farq: ichki halqasi yo‘q",      "en": "Difference: missing inner ring" },
+        { "id": "double_ring",    "uz": "Bu yerdagi farq: qo‘sh ichki halqa",       "en": "Difference: double inner ring" },
+        { "id": "no_tamper_band", "uz": "Bu yerdagi farq: pastki halqasi yo‘q",     "en": "Difference: missing bottom ring" }
+      ]
+    },
+    "pens": {
+      "nameUz": "Ruchka",
+      "nameEn": "Click Pens",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_clip",    "uz": "Bu yerdagi farq: qisqichi yo‘q",                  "en": "Difference: missing pocket clip" },
+        { "id": "two_rings",  "uz": "Bu yerdagi farq: 2 ta halqa (3 ta o‘rniga)",      "en": "Difference: only 2 grip rings" },
+        { "id": "clicked_in", "uz": "Bu yerdagi farq: tugmasi bosilgan",               "en": "Difference: click button pressed" }
+      ]
+    },
+    "pencils": {
+      "nameUz": "Qalam",
+      "nameEn": "Pencils",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_eraser",  "uz": "Bu yerdagi farq: orqasidagi o‘chirg‘ichi yo‘q", "en": "Difference: missing eraser" },
+        { "id": "broken_tip", "uz": "Bu yerdagi farq: uchi singan",                  "en": "Difference: broken graphite tip" }
+      ]
+    },
+    "markers": {
+      "nameUz": "Flomaster",
+      "nameEn": "Markers",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "uncapped", "uz": "Bu yerdagi farq: qopqog‘i yechilgan",     "en": "Difference: cap removed" },
+        { "id": "no_clip",  "uz": "Bu yerdagi farq: qopqoq qisqichi yo‘q",   "en": "Difference: missing cap clip" }
+      ]
+    },
+    "erasers": {
+      "nameUz": "O‘chirg‘ich",
+      "nameEn": "Erasers",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "cut_corner", "uz": "Bu yerdagi farq: bir burchagi kesilgan", "en": "Difference: clipped corner" },
+        { "id": "no_sleeve",  "uz": "Bu yerdagi farq: qog‘oz g‘ilofi yo‘q",   "en": "Difference: missing paper sleeve" }
+      ]
+    },
+    "scissors": {
+      "nameUz": "Qaychi",
+      "nameEn": "Scissors",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_loop", "uz": "Bu yerdagi farq: bitta barmoq halqasi yo‘q", "en": "Difference: missing one finger loop" },
+        { "id": "open_blades",  "uz": "Bu yerdagi farq: tig‘lari ochiq turibdi",    "en": "Difference: blades are open" }
+      ]
+    },
+    "rulers": {
+      "nameUz": "Chizg‘ich",
+      "nameEn": "Rulers",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "broken_end",  "uz": "Bu yerdagi farq: bir uchi singan (qisqaroq)", "en": "Difference: snapped shorter end" },
+        { "id": "no_markings", "uz": "Bu yerdagi farq: o‘lchov chiziqlari yo‘q",    "en": "Difference: blank (no markings)" }
+      ]
+    },
+    "paperclips": {
+      "nameUz": "Skrepka",
+      "nameEn": "Paperclips",
+      "surface": "walnut",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "unbent_end",    "uz": "Bu yerdagi farq: uchi ochilib qolgan",  "en": "Difference: bent-open end" },
+        { "id": "no_inner_loop", "uz": "Bu yerdagi farq: ichki halqasi yo‘q",   "en": "Difference: missing inner loop" }
+      ]
+    },
+    "staplers": {
+      "nameUz": "Stepler",
+      "nameEn": "Staplers",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_top", "uz": "Bu yerdagi farq: ustki qismi ochiq",     "en": "Difference: top arm lifted open" },
+        { "id": "no_anvil", "uz": "Bu yerdagi farq: old metall tagligi yo‘q", "en": "Difference: missing metal anvil" }
+      ]
+    },
+    "notebooks": {
+      "nameUz": "Bloknot",
+      "nameEn": "Notebooks",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_spiral", "uz": "Bu yerdagi farq: prujinasi yo‘q",      "en": "Difference: missing spiral binding" },
+        { "id": "no_band",   "uz": "Bu yerdagi farq: rezinka tasmasi yo‘q", "en": "Difference: missing elastic band" }
+      ]
+    },
+    "tapes": {
+      "nameUz": "Skotch",
+      "nameEn": "Tape Rolls",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "pulled_end", "uz": "Bu yerdagi farq: lentaning uchi chiqib turibdi", "en": "Difference: tape end sticking out" },
+        { "id": "no_core",    "uz": "Bu yerdagi farq: ichki halqasi yo‘q",             "en": "Difference: missing inner core" }
+      ]
+    },
+    "pushpins": {
+      "nameUz": "Knopka",
+      "nameEn": "Pushpins",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_needle", "uz": "Bu yerdagi farq: ignasi yo‘q",             "en": "Difference: missing steel needle" },
+        { "id": "flat_head", "uz": "Bu yerdagi farq: boshchasi tekis shaklda", "en": "Difference: flat pin head" }
+      ]
+    },
+    "magnifiers": {
+      "nameUz": "Lupa",
+      "nameEn": "Magnifying Glasses",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_lens",      "uz": "Bu yerdagi farq: ichki oynasi yo‘q",    "en": "Difference: missing glass lens" },
+        { "id": "short_handle", "uz": "Bu yerdagi farq: dastasi qisqaroq",     "en": "Difference: shortened handle" }
+      ]
+    },
+    "compasses": {
+      "nameUz": "Kompas",
+      "nameEn": "Compasses",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "reversed_needle", "uz": "Bu yerdagi farq: mili teskari qaragan", "en": "Difference: needle reversed" },
+        { "id": "no_needle",       "uz": "Bu yerdagi farq: ichki mili yo‘q",      "en": "Difference: missing compass needle" }
+      ]
+    },
+    "paintbrushes": {
+      "nameUz": "Bo‘yoq cho‘tkasi",
+      "nameEn": "Paintbrushes",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_bristles", "uz": "Bu yerdagi farq: tuklari yo‘q",         "en": "Difference: missing bristles" },
+        { "id": "no_ferrule",  "uz": "Bu yerdagi farq: metall halqasi yo‘q",  "en": "Difference: missing metal ferrule" }
+      ]
+    },
+    "sharpeners": {
+      "nameUz": "Qalamtarosh",
+      "nameEn": "Pencil Sharpeners",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_hole",  "uz": "Bu yerdagi farq: teshigi yo‘q",          "en": "Difference: missing pencil hole" },
+        { "id": "no_blade", "uz": "Bu yerdagi farq: ustki pichog‘i yo‘q",   "en": "Difference: missing steel blade" }
+      ]
+    },
+    "mugs": {
+      "nameUz": "Krujka",
+      "nameEn": "Coffee Mugs",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_handle", "uz": "Bu yerdagi farq: dastasi (tutqichi) yo‘q", "en": "Difference: missing handle" },
+        { "id": "empty_cup", "uz": "Bu yerdagi farq: ichida kofe yo‘q (bo‘sh)", "en": "Difference: empty cup (no coffee)" }
+      ]
+    },
+    "spoons": {
+      "nameUz": "Qoshiq",
+      "nameEn": "Spoons",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "holed_bowl",   "uz": "Bu yerdagi farq: chuqurchasida teshik bor", "en": "Difference: hole in the bowl" },
+        { "id": "short_handle", "uz": "Bu yerdagi farq: dastasi qisqaroq",        "en": "Difference: shortened handle" }
+      ]
+    },
+    "forks": {
+      "nameUz": "Sanchqi",
+      "nameEn": "Forks",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "three_tines", "uz": "Bu yerdagi farq: bitta tishi yo‘q (3 tishli)", "en": "Difference: 3 tines instead of 4" },
+        { "id": "bent_tine",   "uz": "Bu yerdagi farq: bitta tishi egilgan",         "en": "Difference: one bent tine" }
+      ]
+    },
+    "knives": {
+      "nameUz": "Pichoq",
+      "nameEn": "Knives",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "blunt_tip", "uz": "Bu yerdagi farq: uchi to‘mtoq / singan",     "en": "Difference: broken blunt tip" },
+        { "id": "no_rivets", "uz": "Bu yerdagi farq: dastasida mixchalari yo‘q", "en": "Difference: missing handle rivets" }
+      ]
+    },
+    "plates": {
+      "nameUz": "Tarelka",
+      "nameEn": "Plates",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "chipped_rim", "uz": "Bu yerdagi farq: cheti uchgan (kemtik)", "en": "Difference: chipped plate rim" },
+        { "id": "no_gold_rim", "uz": "Bu yerdagi farq: oltin hoshiyasi yo‘q",  "en": "Difference: missing gold trim" }
+      ]
+    },
+    "glasses": {
+      "nameUz": "Stakan",
+      "nameEn": "Water Glasses",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "half_empty", "uz": "Bu yerdagi farq: yarmi bo‘sh (suvi kam)", "en": "Difference: half empty glass" },
+        { "id": "tilted_rim", "uz": "Bu yerdagi farq: cheti qiyshiq",          "en": "Difference: slanted top rim" }
+      ]
+    },
+    "teapots": {
+      "nameUz": "Choynak",
+      "nameEn": "Teapots",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_lid",   "uz": "Bu yerdagi farq: qopqog‘i yo‘q", "en": "Difference: missing lid" },
+        { "id": "no_spout", "uz": "Bu yerdagi farq: jo‘mragi yo‘q", "en": "Difference: missing spout" }
+      ]
+    },
+    "pots": {
+      "nameUz": "Kastryulka",
+      "nameEn": "Cooking Pots",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "one_handle",  "uz": "Bu yerdagi farq: bitta qulog‘i yo‘q",         "en": "Difference: missing one side handle" },
+        { "id": "no_lid_knob", "uz": "Bu yerdagi farq: qopqoq tutqichi yo‘q",       "en": "Difference: missing lid knob" }
+      ]
+    },
+    "pans": {
+      "nameUz": "Tova",
+      "nameEn": "Frying Pans",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_handle", "uz": "Bu yerdagi farq: dastasi yo‘q",         "en": "Difference: missing handle" },
+        { "id": "no_rim",    "uz": "Bu yerdagi farq: kumush halqasi yo‘q",  "en": "Difference: missing silver rim" }
+      ]
+    },
+    "cutting_boards": {
+      "nameUz": "Taxtakach",
+      "nameEn": "Cutting Boards",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_hole",   "uz": "Bu yerdagi farq: osish teshigi yo‘q",      "en": "Difference: missing hanging hole" },
+        { "id": "no_groove", "uz": "Bu yerdagi farq: chetidagi ariqchasi yo‘q", "en": "Difference: missing perimeter groove" }
+      ]
+    },
+    "bottles": {
+      "nameUz": "Shisha butilka",
+      "nameEn": "Glass Bottles",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_cap",   "uz": "Bu yerdagi farq: qopqog‘isiz ochiq", "en": "Difference: uncapped bottle" },
+        { "id": "no_label", "uz": "Bu yerdagi farq: yorlig‘i yo‘q",     "en": "Difference: missing label" }
+      ]
+    },
+    "cans": {
+      "nameUz": "Konserva bankasi",
+      "nameEn": "Soda Cans",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_tab",      "uz": "Bu yerdagi farq: ochqich halqasi yo‘q", "en": "Difference: missing pull-tab" },
+        { "id": "opened_hole", "uz": "Bu yerdagi farq: ochilgan bankacha",    "en": "Difference: already opened" }
+      ]
+    },
+    "salt_shakers": {
+      "nameUz": "Tuzdon",
+      "nameEn": "Salt Shakers",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_holes",   "uz": "Bu yerdagi farq: ustida teshiklari yo‘q", "en": "Difference: no shaker holes" },
+        { "id": "half_empty", "uz": "Bu yerdagi farq: ichida tuzi kam",       "en": "Difference: half empty" }
+      ]
+    },
+    "funnels": {
+      "nameUz": "Voronka",
+      "nameEn": "Funnels",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_spout", "uz": "Bu yerdagi farq: pastki ingichka uchi yo‘q", "en": "Difference: missing spout stem" },
+        { "id": "no_tab",   "uz": "Bu yerdagi farq: yon ushlagichi yo‘q",      "en": "Difference: missing side tab" }
+      ]
+    },
+    "thermoses": {
+      "nameUz": "Termos",
+      "nameEn": "Thermos Flasks",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_cap", "uz": "Bu yerdagi farq: qopqog‘i ochiq",      "en": "Difference: cap removed" },
+        { "id": "no_band",  "uz": "Bu yerdagi farq: o‘rta halqasi yo‘q",  "en": "Difference: missing grip band" }
+      ]
+    },
+    "straws": {
+      "nameUz": "Ichimlik naychasi",
+      "nameEn": "Drinking Straws",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "straight",   "uz": "Bu yerdagi farq: bukilmagan to‘g‘ri", "en": "Difference: straight (unbent)" },
+        { "id": "no_stripes", "uz": "Bu yerdagi farq: chiziqlari yo‘q",     "en": "Difference: plain (no stripes)" }
+      ]
+    },
+    "smartphones": {
+      "nameUz": "Smartfon",
+      "nameEn": "Smartphones",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_lens", "uz": "Bu yerdagi farq: bitta kamera linzasi yo‘q", "en": "Difference: missing camera lens" },
+        { "id": "screen_on",    "uz": "Bu yerdagi farq: ekrani yonib turibdi",     "en": "Difference: screen turned on" }
+      ]
+    },
+    "earbuds": {
+      "nameUz": "Quloqchin qutisi",
+      "nameEn": "Earbuds Cases",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_lid",       "uz": "Bu yerdagi farq: qopqog‘i ochiq",       "en": "Difference: case lid is open" },
+        { "id": "missing_earbud", "uz": "Bu yerdagi farq: bitta quloqchin yo‘q", "en": "Difference: missing one earbud" }
+      ]
+    },
+    "mice": {
+      "nameUz": "Kompyuter sichqonchasi",
+      "nameEn": "Computer Mice",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_wheel", "uz": "Bu yerdagi farq: g‘ildirakchasi yo‘q",       "en": "Difference: missing scroll wheel" },
+        { "id": "no_seam",  "uz": "Bu yerdagi farq: tugma chizig‘i yo‘q",       "en": "Difference: missing button seam" }
+      ]
+    },
+    "usb_drives": {
+      "nameUz": "Fleshka",
+      "nameEn": "USB Flash Drives",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_cap",  "uz": "Bu yerdagi farq: qopqog‘i yo‘q",       "en": "Difference: missing cap" },
+        { "id": "no_loop", "uz": "Bu yerdagi farq: orqa halqasi yo‘q",  "en": "Difference: missing keyring loop" }
+      ]
+    },
+    "chargers": {
+      "nameUz": "Zaryadka adapteri",
+      "nameEn": "Power Adapters",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_prong", "uz": "Bu yerdagi farq: bitta metall shoxi yo‘q", "en": "Difference: missing one metal prong" },
+        { "id": "no_port",       "uz": "Bu yerdagi farq: USB teshigi yo‘q",        "en": "Difference: missing USB port" }
+      ]
+    },
+    "batteries": {
+      "nameUz": "Batareyka",
+      "nameEn": "Batteries",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_terminal",  "uz": "Bu yerdagi farq: ustki (+) tugmasi yo‘q", "en": "Difference: missing (+) terminal" },
+        { "id": "no_gold_band", "uz": "Bu yerdagi farq: mis halqasi yo‘q",       "en": "Difference: missing copper top band" }
+      ]
+    },
+    "lightbulbs": {
+      "nameUz": "Lampochka",
+      "nameEn": "Lightbulbs",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_filament", "uz": "Bu yerdagi farq: ichki spirali yo‘q",    "en": "Difference: missing inner filament" },
+        { "id": "lit_bulb",    "uz": "Bu yerdagi farq: yonib turibdi",        "en": "Difference: lightbulb is on" }
+      ]
+    },
+    "remotes": {
+      "nameUz": "Pult",
+      "nameEn": "TV Remotes",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_center_btn", "uz": "Bu yerdagi farq: o‘rtadagi katta tugmasi yo‘q", "en": "Difference: missing center button" },
+        { "id": "no_power_btn",  "uz": "Bu yerdagi farq: yoqish tugmasi yo‘q",           "en": "Difference: missing power button" }
+      ]
+    },
+    "cameras": {
+      "nameUz": "Fotoapparat",
+      "nameEn": "Cameras",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_lens",    "uz": "Bu yerdagi farq: obyektivi yo‘q",     "en": "Difference: missing camera lens" },
+        { "id": "no_shutter", "uz": "Bu yerdagi farq: tepa tugmasi yo‘q",  "en": "Difference: missing shutter button" }
+      ]
+    },
+    "calculators": {
+      "nameUz": "Kalkulyator",
+      "nameEn": "Calculators",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_button", "uz": "Bu yerdagi farq: bitta tugmasi yo‘q", "en": "Difference: missing keypad button" },
+        { "id": "blank_screen",   "uz": "Bu yerdagi farq: ekrani bo‘sh",       "en": "Difference: blank display" }
+      ]
+    },
+    "microphones": {
+      "nameUz": "Mikrofon",
+      "nameEn": "Microphones",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "flat_grille", "uz": "Bu yerdagi farq: ustki to‘ri boshqacha", "en": "Difference: different grille head" },
+        { "id": "no_switch",   "uz": "Bu yerdagi farq: yon tugmasi yo‘q",      "en": "Difference: missing power switch" }
+      ]
+    },
+    "speakers": {
+      "nameUz": "Kalonka",
+      "nameEn": "Speakers",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "one_driver", "uz": "Bu yerdagi farq: karnay doirasi bitta",     "en": "Difference: single speaker driver" },
+        { "id": "no_dustcap", "uz": "Bu yerdagi farq: o‘rta gumbazchasi yo‘q",  "en": "Difference: missing center dome" }
+      ]
+    },
+    "sockets": {
+      "nameUz": "Rozetka",
+      "nameEn": "Wall Sockets",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "rotated_holes", "uz": "Bu yerdagi farq: teshiklari boshqacha burilgan", "en": "Difference: rotated socket holes" },
+        { "id": "one_hole",      "uz": "Bu yerdagi farq: faqat bitta teshikli",          "en": "Difference: only one hole" }
+      ]
+    },
+    "cables": {
+      "nameUz": "Kabel uchi",
+      "nameEn": "USB Cables",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "bent_plug", "uz": "Bu yerdagi farq: metall uchi egilgan",     "en": "Difference: bent connector plug" },
+        { "id": "no_boot",   "uz": "Bu yerdagi farq: himoya bo‘g‘ini yo‘q",    "en": "Difference: missing strain sleeve" }
+      ]
+    },
+    "sd_cards": {
+      "nameUz": "SD xotira kartasi",
+      "nameEn": "SD Memory Cards",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "square_corner", "uz": "Bu yerdagi farq: burchagi kesilmagan",   "en": "Difference: uncut square corner" },
+        { "id": "no_lock_tab",   "uz": "Bu yerdagi farq: yon qulf tugmasi yo‘q", "en": "Difference: missing lock switch" }
+      ]
+    },
+    "gamepads": {
+      "nameUz": "Joystik",
+      "nameEn": "Gamepads",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_stick",  "uz": "Bu yerdagi farq: bitta boshqaruv tayoqchasi yo‘q", "en": "Difference: missing thumbstick" },
+        { "id": "missing_button", "uz": "Bu yerdagi farq: bitta tugmasi yo‘q",              "en": "Difference: missing face button" }
+      ]
+    },
+    "buttons": {
+      "nameUz": "Tugma",
+      "nameEn": "Coat Buttons",
+      "surface": "walnut",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "two_holes", "uz": "Bu yerdagi farq: 4 o‘rniga 2 teshikli",  "en": "Difference: 2 holes instead of 4" },
+        { "id": "no_holes",  "uz": "Bu yerdagi farq: teshiklari yo‘q",       "en": "Difference: no buttonholes" }
+      ]
+    },
+    "keys": {
+      "nameUz": "Kalit",
+      "nameEn": "Brass Keys",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_teeth", "uz": "Bu yerdagi farq: tishlari yo‘q (tekis)",   "en": "Difference: smooth blade (no teeth)" },
+        { "id": "no_ring",  "uz": "Bu yerdagi farq: ushlagich teshigi yo‘q",  "en": "Difference: missing keyhole ring" }
+      ]
+    },
+    "padlocks": {
+      "nameUz": "Qulf",
+      "nameEn": "Padlocks",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_shackle", "uz": "Bu yerdagi farq: ilgagi ochiq turibdi", "en": "Difference: shackle is unlocked" },
+        { "id": "no_keyhole",   "uz": "Bu yerdagi farq: kalit teshigi yo‘q",   "en": "Difference: missing keyhole" }
+      ]
+    },
+    "watches": {
+      "nameUz": "Qo‘l soati",
+      "nameEn": "Wristwatches",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "wrong_time",   "uz": "Bu yerdagi farq: millari boshqa vaqtda", "en": "Difference: hands show different time" },
+        { "id": "missing_hand", "uz": "Bu yerdagi farq: bitta mili yo‘q",       "en": "Difference: missing minute hand" }
+      ]
+    },
+    "eyeglasses": {
+      "nameUz": "Ko‘zoynak",
+      "nameEn": "Eyeglasses",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_lens", "uz": "Bu yerdagi farq: bitta oynasi yo‘q",   "en": "Difference: missing one lens" },
+        { "id": "missing_arm",  "uz": "Bu yerdagi farq: bitta dastagi yo‘q",  "en": "Difference: missing temple arm" }
+      ]
+    },
+    "coins": {
+      "nameUz": "Tanga",
+      "nameEn": "Gold Coins",
+      "surface": "slate",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "holed_center", "uz": "Bu yerdagi farq: o‘rtasida teshigi bor", "en": "Difference: hole in the center" },
+        { "id": "no_emblem",    "uz": "Bu yerdagi farq: yulduz naqshi yo‘q",    "en": "Difference: missing center star" }
+      ]
+    },
+    "rings": {
+      "nameUz": "Uzuk",
+      "nameEn": "Rings",
+      "surface": "slate",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "no_gem",     "uz": "Bu yerdagi farq: ustidagi toshi yo‘q",    "en": "Difference: missing gemstone" },
+        { "id": "split_band", "uz": "Bu yerdagi farq: halqasi uzilgan",        "en": "Difference: open split band" }
+      ]
+    },
+    "combs": {
+      "nameUz": "Taroq",
+      "nameEn": "Hair Combs",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "missing_teeth", "uz": "Bu yerdagi farq: o‘rtada 2 ta tishi singan", "en": "Difference: broken teeth in middle" },
+        { "id": "no_handle_gap", "uz": "Bu yerdagi farq: tishlari bir xil zichlikda", "en": "Difference: uniform teeth spacing" }
+      ]
+    },
+    "toothbrushes": {
+      "nameUz": "Tish cho‘tkasi",
+      "nameEn": "Toothbrushes",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_bristles", "uz": "Bu yerdagi farq: tuklari yo‘q",      "en": "Difference: missing bristles" },
+        { "id": "short_head",  "uz": "Bu yerdagi farq: tuklari yarmicha",  "en": "Difference: half-missing bristles" }
+      ]
+    },
+    "umbrellas": {
+      "nameUz": "Soyabon",
+      "nameEn": "Umbrellas",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "closed",          "uz": "Bu yerdagi farq: ochilmagan (yopiq)",     "en": "Difference: closed umbrella" },
+        { "id": "straight_handle", "uz": "Bu yerdagi farq: tutqichi to‘g‘ri",       "en": "Difference: straight handle" }
+      ]
+    },
+    "belts": {
+      "nameUz": "Kamar",
+      "nameEn": "Leather Belts",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_prong",  "uz": "Bu yerdagi farq: to‘qasining tili yo‘q",  "en": "Difference: missing buckle pin" },
+        { "id": "no_keeper", "uz": "Bu yerdagi farq: kamar halqasi yo‘q",     "en": "Difference: missing keeper loop" }
+      ]
+    },
+    "baseball_caps": {
+      "nameUz": "Kepka",
+      "nameEn": "Baseball Caps",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "backwards", "uz": "Bu yerdagi farq: soyaboni orqaga qaragan", "en": "Difference: cap facing backwards" },
+        { "id": "no_button", "uz": "Bu yerdagi farq: tepa tugmasi yo‘q",       "en": "Difference: missing top button" }
+      ]
+    },
+    "socks": {
+      "nameUz": "Paypoq",
+      "nameEn": "Socks",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "holed_toe",  "uz": "Bu yerdagi farq: barmoq qismi teshik", "en": "Difference: hole in the toe" },
+        { "id": "plain_cuff", "uz": "Bu yerdagi farq: chiziqlari yo‘q",     "en": "Difference: missing cuff stripes" }
+      ]
+    },
+    "sneakers": {
+      "nameUz": "Krossovka",
+      "nameEn": "Sneakers",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_laces",  "uz": "Bu yerdagi farq: bog‘ichi (ipi) yo‘q", "en": "Difference: missing shoelaces" },
+        { "id": "no_tongue", "uz": "Bu yerdagi farq: tilchasi yo‘q",       "en": "Difference: missing shoe tongue" }
+      ]
+    },
+    "backpacks": {
+      "nameUz": "Ryukzak",
+      "nameEn": "Backpacks",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_front_pocket", "uz": "Bu yerdagi farq: old cho‘ntagi yo‘q",     "en": "Difference: missing front pocket" },
+        { "id": "no_top_handle",   "uz": "Bu yerdagi farq: ustki ushlagichi yo‘q",  "en": "Difference: missing top handle" }
+      ]
+    },
+    "wallets": {
+      "nameUz": "Hamyon",
+      "nameEn": "Wallets",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_flap", "uz": "Bu yerdagi farq: tugmasi ochiq",          "en": "Difference: clasp is open" },
+        { "id": "no_clasp",  "uz": "Bu yerdagi farq: tugma tasmasi yo‘q",     "en": "Difference: missing clasp strap" }
+      ]
+    },
+    "perfumes": {
+      "nameUz": "Atir shishasi",
+      "nameEn": "Perfume Bottles",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_cap",       "uz": "Bu yerdagi farq: qopqog‘i yo‘q",      "en": "Difference: missing cap" },
+        { "id": "empty_bottle", "uz": "Bu yerdagi farq: ichidagi atiri yo‘q", "en": "Difference: empty bottle" }
+      ]
+    },
+    "hammers": {
+      "nameUz": "Bolg‘a",
+      "nameEn": "Hammers",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_claw",      "uz": "Bu yerdagi farq: tirnoqli orqa uchi yo‘q", "en": "Difference: missing back claw" },
+        { "id": "short_handle", "uz": "Bu yerdagi farq: dastasi qisqaroq",       "en": "Difference: shortened handle" }
+      ]
+    },
+    "screwdrivers": {
+      "nameUz": "Otvyortka",
+      "nameEn": "Screwdrivers",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "flat_handle", "uz": "Bu yerdagi farq: dastasi silliq (qirrasiz)", "en": "Difference: smooth round handle" },
+        { "id": "broken_tip",  "uz": "Bu yerdagi farq: uchi singan",               "en": "Difference: broken tip" }
+      ]
+    },
+    "wrenches": {
+      "nameUz": "Gayka kaliti",
+      "nameEn": "Wrenches",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_both_ends", "uz": "Bu yerdagi farq: yopiq halqasi yo‘q",  "en": "Difference: open jaw on both ends" },
+        { "id": "no_jaw_gap",     "uz": "Bu yerdagi farq: ochiq uchi berk",    "en": "Difference: closed jaw end" }
+      ]
+    },
+    "bolts": {
+      "nameUz": "Bolt",
+      "nameEn": "Hex Bolts",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "smooth_shaft", "uz": "Bu yerdagi farq: buramasi (rezbasi) yo‘q", "en": "Difference: smooth unthreaded shaft" },
+        { "id": "round_head",   "uz": "Bu yerdagi farq: boshchasi dumaloq",       "en": "Difference: round head" }
+      ]
+    },
+    "nuts": {
+      "nameUz": "Gayka",
+      "nameEn": "Hex Nuts",
+      "surface": "walnut",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "no_hole",     "uz": "Bu yerdagi farq: o‘rtasi teshiksiz",   "en": "Difference: solid center (no hole)" },
+        { "id": "round_outer", "uz": "Bu yerdagi farq: tashqi cheti dumaloq", "en": "Difference: round outer shape" }
+      ]
+    },
+    "nails": {
+      "nameUz": "Mix",
+      "nameEn": "Steel Nails",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_head",   "uz": "Bu yerdagi farq: ustki qalpoqchasi yo‘q", "en": "Difference: headless nail" },
+        { "id": "bent_nail", "uz": "Bu yerdagi farq: o‘rtasidan egilgan",      "en": "Difference: bent nail" }
+      ]
+    },
+    "pliers": {
+      "nameUz": "Ombur",
+      "nameEn": "Pliers",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "open_jaws",    "uz": "Bu yerdagi farq: jag‘i ochiq turibdi",     "en": "Difference: jaws are open" },
+        { "id": "missing_grip", "uz": "Bu yerdagi farq: bitta rezina g‘ilofi yo‘q", "en": "Difference: missing handle grip" }
+      ]
+    },
+    "saws": {
+      "nameUz": "Arra",
+      "nameEn": "Hand Saws",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_teeth",       "uz": "Bu yerdagi farq: tishlari yo‘q silliq tig‘", "en": "Difference: smooth blade (no teeth)" },
+        { "id": "no_handle_hole", "uz": "Bu yerdagi farq: dasta teshigi yo‘q",        "en": "Difference: solid handle" }
+      ]
+    },
+    "tape_measures": {
+      "nameUz": "Ruletka",
+      "nameEn": "Tape Measures",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "extended_tape", "uz": "Bu yerdagi farq: lentasi chiqib turibdi",  "en": "Difference: tape extended out" },
+        { "id": "no_hook",       "uz": "Bu yerdagi farq: uchidagi ilgagi yo‘q",     "en": "Difference: missing metal hook" }
+      ]
+    },
+    "flashlights": {
+      "nameUz": "Cho‘ntak fonari",
+      "nameEn": "Flashlights",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "light_on",  "uz": "Bu yerdagi farq: chirog‘i yonib turibdi", "en": "Difference: flashlight is on" },
+        { "id": "no_button", "uz": "Bu yerdagi farq: yoqish tugmasi yo‘q",     "en": "Difference: missing power button" }
+      ]
+    },
+    "chains": {
+      "nameUz": "Zanjir",
+      "nameEn": "Steel Chains",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "broken_link",  "uz": "Bu yerdagi farq: bitta halqasi uzilgan", "en": "Difference: broken open link" },
+        { "id": "missing_link", "uz": "Bu yerdagi farq: halqalari soni kam",    "en": "Difference: missing chain link" }
+      ]
+    },
+    "paint_rollers": {
+      "nameUz": "Bo‘yoq valigi",
+      "nameEn": "Paint Rollers",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "flipped_handle", "uz": "Bu yerdagi farq: dastasi teskari burilgan", "en": "Difference: handle flipped backwards" },
+        { "id": "no_roller",      "uz": "Bu yerdagi farq: g‘altak gubkasi yo‘q",     "en": "Difference: missing roller sleeve" }
+      ]
+    },
+    "door_handles": {
+      "nameUz": "Eshik tutqichi",
+      "nameEn": "Door Handles",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "reversed_lever", "uz": "Bu yerdagi farq: teskari tomonga qaragan", "en": "Difference: handle reversed" },
+        { "id": "no_keyhole",     "uz": "Bu yerdagi farq: qulf teshigi yo‘q",      "en": "Difference: missing keyhole plate" }
+      ]
+    },
+    "dice": {
+      "nameUz": "O‘yin ziri",
+      "nameEn": "Dice",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "blank_top", "uz": "Bu yerdagi farq: ustida nuqtalari yo‘q",      "en": "Difference: blank top face" },
+        { "id": "six_dots",  "uz": "Bu yerdagi farq: 5 ta o‘rniga 6 ta nuqtali",  "en": "Difference: 6 pips instead of 5" }
+      ]
+    },
+    "dominoes": {
+      "nameUz": "Domino toshi",
+      "nameEn": "Dominoes",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "blank_half", "uz": "Bu yerdagi farq: bir tomonida nuqtalar yo‘q", "en": "Difference: blank half" },
+        { "id": "no_divider", "uz": "Bu yerdagi farq: o‘rta chizig‘i yo‘q",        "en": "Difference: missing divider bar" }
+      ]
+    },
+    "lego": {
+      "nameUz": "Lego g‘ishti",
+      "nameEn": "Lego Bricks",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "three_studs", "uz": "Bu yerdagi farq: 4 ta o‘rniga 3 ta tugmali", "en": "Difference: 3 studs instead of 4" },
+        { "id": "two_studs",   "uz": "Bu yerdagi farq: 4 ta o‘rniga 2 ta tugmali", "en": "Difference: only 2 studs on top" }
+      ]
+    },
+    "chess_pawns": {
+      "nameUz": "Shaxmat piyodasi",
+      "nameEn": "Chess Pawns",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_finial", "uz": "Bu yerdagi farq: ustidagi sharchasi yo‘q", "en": "Difference: missing top sphere" },
+        { "id": "no_collar", "uz": "Bu yerdagi farq: bo‘yin halqasi yo‘q",     "en": "Difference: missing neck collar" }
+      ]
+    },
+    "soccer_balls": {
+      "nameUz": "Futbol to‘pi",
+      "nameEn": "Soccer Balls",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_patches",        "uz": "Bu yerdagi farq: qora kataklari yo‘q",    "en": "Difference: plain white (no patches)" },
+        { "id": "missing_top_patch", "uz": "Bu yerdagi farq: ustki qora katagi yo‘q", "en": "Difference: missing top patch" }
+      ]
+    },
+    "basketballs": {
+      "nameUz": "Basketbol to‘pi",
+      "nameEn": "Basketballs",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_lines",        "uz": "Bu yerdagi farq: qora chiziqlari yo‘q",     "en": "Difference: plain orange (no lines)" },
+        { "id": "missing_equator", "uz": "Bu yerdagi farq: o‘rta chizig‘i yo‘q",      "en": "Difference: missing center line" }
+      ]
+    },
+    "tennis_rackets": {
+      "nameUz": "Tennis raketkasi",
+      "nameEn": "Tennis Rackets",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_strings",   "uz": "Bu yerdagi farq: to‘ri yo‘q (bo‘sh halqa)", "en": "Difference: missing strings" },
+        { "id": "no_grip_band", "uz": "Bu yerdagi farq: dasta o‘rami yo‘q",       "en": "Difference: missing handle grip" }
+      ]
+    },
+    "bowling_pins": {
+      "nameUz": "Bouling keglisi",
+      "nameEn": "Bowling Pins",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_stripes", "uz": "Bu yerdagi farq: bo‘ynidagi chiziqlari yo‘q", "en": "Difference: missing neck stripes" },
+        { "id": "one_stripe", "uz": "Bu yerdagi farq: faqat bitta chiziqli",       "en": "Difference: only 1 neck stripe" }
+      ]
+    },
+    "guitars": {
+      "nameUz": "Gitara",
+      "nameEn": "Acoustic Guitars",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_strings", "uz": "Bu yerdagi farq: torlari yo‘q",           "en": "Difference: missing guitar strings" },
+        { "id": "no_bridge",  "uz": "Bu yerdagi farq: tor ushlagichi yo‘q",    "en": "Difference: missing guitar bridge" }
+      ]
+    },
+    "drums": {
+      "nameUz": "Baraban",
+      "nameEn": "Snare Drums",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "one_stick", "uz": "Bu yerdagi farq: tayoqchasi bitta (2 ta o‘rniga)", "en": "Difference: only 1 drumstick" },
+        { "id": "no_lugs",   "uz": "Bu yerdagi farq: yon mahkamlagichlari yo‘q",       "en": "Difference: missing side lugs" }
+      ]
+    },
+    "dumbbells": {
+      "nameUz": "Gantel",
+      "nameEn": "Dumbbells",
+      "surface": "travertine",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "small_end",     "uz": "Bu yerdagi farq: bir tomoni kichikroq",  "en": "Difference: smaller weight end" },
+        { "id": "missing_plate", "uz": "Bu yerdagi farq: bir toshi yo‘q",        "en": "Difference: missing outer plate" }
+      ]
+    },
+    "whistles": {
+      "nameUz": "Hushtak",
+      "nameEn": "Whistles",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_hole", "uz": "Bu yerdagi farq: ustki teshigi yo‘q", "en": "Difference: missing air hole" },
+        { "id": "no_ring", "uz": "Bu yerdagi farq: orqa halqasi yo‘q",  "en": "Difference: missing lanyard ring" }
+      ]
+    },
+    "apples": {
+      "nameUz": "Olma",
+      "nameEn": "Red Apples",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_leaf", "uz": "Bu yerdagi farq: bargi yo‘q",          "en": "Difference: missing leaf" },
+        { "id": "no_stem", "uz": "Bu yerdagi farq: bandi va bargi yo‘q", "en": "Difference: missing stem & leaf" }
+      ]
+    },
+    "bananas": {
+      "nameUz": "Banan",
+      "nameEn": "Bananas",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "reversed_curve", "uz": "Bu yerdagi farq: teskari tomonga egilgan", "en": "Difference: curved backwards" },
+        { "id": "peeled",         "uz": "Bu yerdagi farq: qobig‘i archilgan",       "en": "Difference: peeled banana" }
+      ]
+    },
+    "cherries": {
+      "nameUz": "Gilos",
+      "nameEn": "Cherries",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "single_cherry", "uz": "Bu yerdagi farq: juft o‘rniga yakka dona", "en": "Difference: single cherry" },
+        { "id": "no_leaf",       "uz": "Bu yerdagi farq: bargi yo‘q",             "en": "Difference: missing leaf" }
+      ]
+    },
+    "pineapples": {
+      "nameUz": "Ananas",
+      "nameEn": "Pineapples",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_crown",     "uz": "Bu yerdagi farq: ustki toj barglari yo‘q", "en": "Difference: missing leafy crown" },
+        { "id": "sparse_crown", "uz": "Bu yerdagi farq: toj barglari kam",        "en": "Difference: sparse crown leaves" }
+      ]
+    },
+    "donuts": {
+      "nameUz": "Ponchik",
+      "nameEn": "Glazed Donuts",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_hole",  "uz": "Bu yerdagi farq: o‘rtasi teshiksiz (berk)", "en": "Difference: no center hole" },
+        { "id": "no_icing", "uz": "Bu yerdagi farq: ustida glazuri yo‘q",      "en": "Difference: plain (no frosting)" }
+      ]
+    },
+    "pizza_slices": {
+      "nameUz": "Pitsa bo‘lagi",
+      "nameEn": "Pizza Slices",
+      "surface": "walnut",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_pepperoni",  "uz": "Bu yerdagi farq: ustida kolbasasi yo‘q", "en": "Difference: cheese only (no pepperoni)" },
+        { "id": "one_pepperoni", "uz": "Bu yerdagi farq: faqat bitta kolbasali", "en": "Difference: only 1 pepperoni" }
+      ]
+    },
+    "ice_creams": {
+      "nameUz": "Muzqaymoq",
+      "nameEn": "Ice Cream Cones",
+      "surface": "slate",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "one_scoop", "uz": "Bu yerdagi farq: sharchasi bitta (2 ta o‘rniga)", "en": "Difference: 1 scoop instead of 2" },
+        { "id": "no_cherry", "uz": "Bu yerdagi farq: ustidagi gilosi yo‘q",          "en": "Difference: missing top cherry" }
+      ]
+    },
+    "cupcakes": {
+      "nameUz": "Keks",
+      "nameEn": "Cupcakes",
+      "surface": "limestone",
+      "cols": 4,
+      "rows": 5,
+      "diffs": [
+        { "id": "no_cherry",   "uz": "Bu yerdagi farq: ustidagi gilosi yo‘q", "en": "Difference: missing cherry on top" },
+        { "id": "no_frosting", "uz": "Bu yerdagi farq: ustida kremi yo‘q",    "en": "Difference: plain (no frosting)" }
+      ]
+    },
+    "numbers_3d": {
+      "nameUz": "3D sonlar",
+      "nameEn": "3D Numbers",
+      "surface": "slate",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "three_in_eights", "uz": "Bu yerdagi farq: 8 lar orasida 3 raqami", "en": "Difference: number 3 among 8s" },
+        { "id": "nine_in_sixes",   "uz": "Bu yerdagi farq: 6 lar orasida 9 raqami", "en": "Difference: number 9 among 6s" }
+      ]
+    },
+    "stars_3d": {
+      "nameUz": "3D yulduzcha",
+      "nameEn": "3D Stars",
+      "surface": "slate",
+      "cols": 5,
+      "rows": 6,
+      "diffs": [
+        { "id": "four_points", "uz": "Bu yerdagi farq: 5 qirra o‘rniga 4 qirrali", "en": "Difference: 4-pointed star" },
+        { "id": "six_points",  "uz": "Bu yerdagi farq: 5 qirra o‘rniga 6 qirrali", "en": "Difference: 6-pointed star" }
+      ]
+    }
+  }
+}

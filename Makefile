@@ -4,7 +4,10 @@
 	colors colors-en colors-all \
 	fruits fruits-en fruits-all \
 	counting counting-en voicebank-numbers \
-	map-facts map-facts-audio road-rules road-rules-audio
+	map-facts map-facts-audio road-rules road-rules-audio \
+	odd3d odd3d-en odd3d-auto odd3d-list odd3d-pens odd3d-pens-en \
+	odd3d-next odd3d-next-en odd3d-status odd3d-reset \
+	odd3d-12 odd3d-15 odd3d-30 odd3d-45 odd3d-60 odd3d-90 odd3d-120 odd3d-180
 
 # Default parameters (override on command line, e.g. make animals L=en COUNT=10)
 L ?= uz
@@ -57,6 +60,16 @@ help:
 	@echo "6. Boshqa Loyihalar:"
 	@echo "  make map-facts           Map Facts audio + video eksport"
 	@echo "  make road-rules          Road Rules audio + video eksport"
+	@echo "  make odd3d               Realistik 3D 'Farqlisini Top' (100 ta predmet, ITEM=auto|caps|... ODD_DUR=15)"
+	@echo "  make odd3d-next          Ketma-ket navbatdan keyingi 15s video (L=uz|en, #100 dan keyin #1 ga qaytadi)"
+	@echo "  make odd3d-next-en       Navbatdagi keyingi 15s video (EN)"
+	@echo "  make odd3d-status        3D predmetlar navbati holatini ko'rish (L=uz|en)"
+	@echo "  make odd3d-reset         3D predmetlar navbatini #1 ga qaytarish (L=uz|en)"
+	@echo "  make odd3d-12|15|30|45|60|90|120|180  Belgilangan sekundlik (12..180s) takrorlanuvchi musiqa bilan video"
+	@echo "  make odd3d-auto          Tasodifiy 3D predmet va tasodifiy farq bilan video"
+	@echo "  make odd3d-list          Mavjud 3D predmetlar va farq turlari ro'yxati"
+	@echo "  make odd3d-en            Inglizcha yakuniy izoh bilan (ITEM=auto|caps|...)"
+	@echo "  make odd3d-pens          Realistik 3D Ruchkalar testi (L=uz|en)"
 
 dev:
 	npx vite --port 5173
@@ -169,3 +182,68 @@ road-rules-audio:
 
 road-rules: road-rules-audio
 	node projects/road-rules/scripts/render.mjs
+
+# --- 7. Odd One Out 3D ---
+ITEM ?= caps
+DIFF ?= auto
+SURFACE ?= auto
+ODD_DUR ?= 15
+ODD_SEED_VAL := $(or $(ODD_SEED),$(SEED))
+odd3d:
+	node projects/odd-one-out-3d/scripts/render.mjs --item $(ITEM) --diff $(DIFF) --surface $(SURFACE) --lang $(L) --duration $(ODD_DUR) \
+		$(if $(ODD_SEED_VAL),--seed "$(ODD_SEED_VAL)",) \
+		$(if $(COLS),--cols $(COLS),) \
+		$(if $(ROWS),--rows $(ROWS),) \
+		$(if $(REVEAL_TEXT),--reveal-text "$(REVEAL_TEXT)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+odd3d-auto:
+	@$(MAKE) odd3d ITEM=auto
+
+odd3d-list:
+	node projects/odd-one-out-3d/scripts/render.mjs --list
+
+odd3d-en:
+	@$(MAKE) odd3d L=en
+
+odd3d-pens:
+	@$(MAKE) odd3d ITEM=pens
+
+odd3d-pens-en:
+	@$(MAKE) odd3d ITEM=pens L=en
+
+odd3d-next:
+	node projects/odd-one-out-3d/scripts/render.mjs --queue --lang $(L) --duration 15
+
+odd3d-next-en:
+	@$(MAKE) odd3d-next L=en
+
+odd3d-status:
+	node projects/odd-one-out-3d/scripts/render.mjs --status --lang $(L)
+
+odd3d-reset:
+	node projects/odd-one-out-3d/scripts/render.mjs --reset --lang $(L)
+
+odd3d-12:
+	@$(MAKE) odd3d ODD_DUR=12
+
+odd3d-15:
+	@$(MAKE) odd3d ODD_DUR=15
+
+odd3d-30:
+	@$(MAKE) odd3d ODD_DUR=30
+
+odd3d-45:
+	@$(MAKE) odd3d ODD_DUR=45
+
+odd3d-60:
+	@$(MAKE) odd3d ODD_DUR=60
+
+odd3d-90:
+	@$(MAKE) odd3d ODD_DUR=90
+
+odd3d-120:
+	@$(MAKE) odd3d ODD_DUR=120
+
+odd3d-180:
+	@$(MAKE) odd3d ODD_DUR=180

@@ -14,7 +14,11 @@ import zipfile
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 XLSX_PATH = os.path.join(ROOT_DIR, "dunyo_davlatlari_statistikasi_195.xlsx")
 WORLD_50M_PATH = os.path.join(ROOT_DIR, "node_modules", "world-atlas", "countries-50m.json")
-OUT_JSON_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "countries.json")
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+OUT_JSON_PATH = os.path.join(DATA_DIR, "countries.json")
+EN_META_PATH = os.path.join(DATA_DIR, "countries_en_meta.json")
+STATS_2026_PATH = os.path.join(DATA_DIR, "countries_stats_2026.json")
+ISO_CODES_PATH = "/usr/share/iso-codes/json/iso_3166-1.json"
 
 # Name overrides between Excel English names and world-atlas/countries-50m.json properties.name
 ATLAS_NAME_OVERRIDES = {
@@ -69,6 +73,59 @@ CONTINENT_EN = {
     "Janubiy Amerika": "South America",
     "Avstraliya va Okeaniya": "Oceania",
 }
+
+REGION_EN = {
+    "Avstraliya va Yangi Zelandiya": "Australia and New Zealand",
+    "G'arbiy Afrika": "Western Africa",
+    "G'arbiy Osiyo": "Western Asia",
+    "G'arbiy Yevropa": "Western Europe",
+    "Janubi-Sharqiy Osiyo": "Southeast Asia",
+    "Janubiy Afrika": "Southern Africa",
+    "Janubiy Amerika": "South America",
+    "Janubiy Osiyo": "South Asia",
+    "Janubiy Yevropa": "Southern Europe",
+    "Karib havzasi": "Caribbean",
+    "Markaziy Afrika": "Central Africa",
+    "Markaziy Amerika": "Central America",
+    "Markaziy Osiyo": "Central Asia",
+    "Melaneziya": "Melanesia",
+    "Mikroneziya": "Micronesia",
+    "Polineziya": "Polynesia",
+    "Sharqiy Afrika": "Eastern Africa",
+    "Sharqiy Osiyo": "East Asia",
+    "Sharqiy Yevropa": "Eastern Europe",
+    "Shimoliy Afrika": "Northern Africa",
+    "Shimoliy Amerika": "North America",
+    "Shimoliy Yevropa": "Northern Europe",
+}
+
+
+def iso2_to_flag(iso2):
+    if not iso2 or len(iso2) != 2:
+        return "🌍"
+    return "".join(chr(0x1F1E6 + ord(ch) - ord("A")) for ch in iso2.upper())
+
+
+def load_iso3_to_iso2():
+    if os.path.exists(ISO_CODES_PATH):
+        with open(ISO_CODES_PATH, "r", encoding="utf-8") as f:
+            entries = json.load(f).get("3166-1", [])
+            return {e["alpha_3"].upper(): e["alpha_2"].upper() for e in entries if "alpha_3" in e and "alpha_2" in e}
+    return {}
+
+
+def load_en_meta():
+    if os.path.exists(EN_META_PATH):
+        with open(EN_META_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def load_stats_2026():
+    if os.path.exists(STATS_2026_PATH):
+        with open(STATS_2026_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
 
 
 def compute_atlas_centroids():
@@ -159,6 +216,30 @@ def parse_xlsx_countries():
 def main():
     atlas = compute_atlas_centroids()
     countries = parse_xlsx_countries()
+    iso_map = load_iso3_to_iso2()
+    en_meta = load_en_meta()
+    stats_2026_doc = load_stats_2026()
+    stats_2026 = stats_2026_doc.get("countries", {})
+
+    for c in countries:
+        st = stats_2026.get(c["iso3"])
+        if st:
+            pop = int(st["pop"])
+            land = float(st.get("land") or c["land"])
+            area = max(float(c["area"]), land)
+            water = max(0.0, round(area - land, 2))
+            density = round(pop / land, 2) if land > 0 else 0.0
+            c["pop"] = pop
+            c["land"] = int(land) if land.is_integer() else round(land, 2)
+            c["area"] = int(area) if area.is_integer() else round(area, 2)
+            c["water"] = int(water) if water.is_integer() else round(water, 2)
+            c["density"] = density
+
+    # Sort sequentially by updated 2026 population and renumber 1..195
+    countries.sort(key=lambda x: (-x["pop"], x["num"]))
+    for rank, c in enumerate(countries, 1):
+        c["num"] = rank
+
     total_pop = sum(c["pop"] for c in countries)
 
     # Rankings
@@ -169,6 +250,24 @@ def main():
 
     missing_geo = []
     for c in countries:
+        iso2 = iso_map.get(c["iso3"], "")
+        meta = en_meta.get(c["iso3"], {})
+        reg_key = c["regionUz"].replace("ʻ", "'").replace("’", "'")
+        c["iso2"] = iso2
+        c["flag"] = iso2_to_flag(iso2)
+        c["regionEn"] = REGION_EN.get(reg_key, c["continentEn"])
+        c["capitalEn"] = meta.get("capitalEn") or c["capitalUz"]
+        c["articleEn"] = meta.get("articleEn", "")
+        c["titleHookEn"] = meta.get("titleHookEn") or f"{c['en']} Map & Facts!"
+        fact_lead = meta.get("factLeadEn") or f"Did you know {c['en']} ranks #{c['num']} in the world by population?"
+        c["factLeadEn"] = fact_lead
+        if meta.get("factEn"):
+            c["factEn"] = meta["factEn"]
+        elif fact_lead.startswith("Did you know ") and fact_lead.endswith("?"):
+            body = fact_lead[len("Did you know ") : -1].strip()
+            c["factEn"] = (body[0].upper() + body[1:] + ".") if body else ""
+        else:
+            c["factEn"] = fact_lead
         atlas_key = ATLAS_NAME_OVERRIDES.get(c["en"], c["en"]).lower()
         hit = atlas.get(atlas_key)
         c["worldId"] = hit["id"] if hit else None
@@ -184,6 +283,8 @@ def main():
     payload = {
         "totalCount": len(countries),
         "totalPop": total_pop,
+        "dataSource": stats_2026_doc.get("source", "UN World Population Prospects (2026)"),
+        "updatedAt": stats_2026_doc.get("updated", "2026-12-17"),
         "countries": countries,
     }
     with open(OUT_JSON_PATH, "w", encoding="utf-8") as f:

@@ -381,20 +381,23 @@ export function renderCountryFrame(ctx, t, timeline) {
     iso3: "UZB",
     worldId: "860",
     capitalUz: "Toshkent",
+    capitalEn: "Tashkent",
     continentUz: "Osiyo",
     continentEn: "Asia",
     regionUz: "Markaziy Osiyo",
-    pop: 37053428,
+    regionEn: "Central Asia",
+    pop: 37724223,
     area: 448978,
     land: 425400,
     water: 23578,
-    density: 87.1,
-    worldPopSharePct: 0.452,
+    density: 88.68,
+    worldPopSharePct: 0.457,
     popRank: 43,
     areaRank: 56,
     densityRank: 102,
     center: [63.3, 41.78],
     factUz: "Dunyodagi ikki karra dengizga chiqish imkoni yo'q ikki davlatdan biri.",
+    factEn: "Uzbekistan is one of only two double-landlocked countries in the entire world.",
   };
 
   const lang = timeline?.lang === "en" ? "en" : "uz";
@@ -448,24 +451,31 @@ export function renderCountryFrame(ctx, t, timeline) {
     ctx.restore();
 
     const card1Pop = easeOutBack(clamp01((localT - 0.10) / 0.30));
+    const regionEn = country.regionEn || country.continentEn;
     ctx.save();
     ctx.translate(W / 2, H * 0.615);
     ctx.scale(card1Pop, card1Pop);
     drawGlassCard(ctx, -430, -68, 860, 136, "#38bdf8");
-    const locTitle = lang === "en" ? "CONTINENT" : "QIT’A VA MINTAQA";
-    const locVal = lang === "en" ? country.continentEn.toUpperCase() : `${country.continentUz} • ${country.regionUz}`;
+    const locTitle = lang === "en" ? "CONTINENT & REGION" : "QIT’A VA MINTAQA";
+    const locVal =
+      lang === "en"
+        ? (regionEn.toLowerCase() === country.continentEn.toLowerCase()
+            ? country.continentEn
+            : `${country.continentEn} • ${regionEn}`)
+        : `${country.continentUz} • ${country.regionUz}`;
     drawOutlinedText(ctx, locTitle, 0, -32, Math.round(21 * sc), "#38bdf8", "#0f172a");
     drawWrappedTextBox(ctx, locVal, 0, 18, 790, 64, Math.round(32 * sc), "#ffffff");
     ctx.restore();
 
     const card2Pop = easeOutBack(clamp01((localT - 0.25) / 0.30));
+    const capDisplay = lang === "en" ? (country.capitalEn || country.capitalUz) : country.capitalUz;
     ctx.save();
     ctx.translate(W / 2, H * 0.725);
     ctx.scale(card2Pop, card2Pop);
     drawGlassCard(ctx, -430, -68, 860, 136, palette.accent);
     const capTitle = lang === "en" ? "CAPITAL CITY" : "POYTAXTI";
     drawOutlinedText(ctx, capTitle, 0, -32, Math.round(21 * sc), palette.accent, "#0f172a");
-    drawWrappedTextBox(ctx, country.capitalUz, 0, 18, 790, 64, Math.round(36 * sc), "#ffffff");
+    drawWrappedTextBox(ctx, capDisplay, 0, 18, 790, 64, Math.round(36 * sc), "#ffffff");
     ctx.restore();
     return;
   }
@@ -547,7 +557,7 @@ export function renderCountryFrame(ctx, t, timeline) {
 
   if (kind === "fact") {
     const pop = easeOutBack(clamp01(localT / 0.35));
-    const badgeLbl = lang === "en" ? "WORLD RANKINGS" : "QIZIQARLI FAKT!";
+    const badgeLbl = lang === "en" ? "FUN FACT!" : "QIZIQARLI FAKT!";
     drawWrappedPill(ctx, W / 2, H * 0.21, badgeLbl, palette.accent, "#0f172a", "#ffffff", Math.round(34 * sc), W * 0.72, "star", t * 1.4);
 
     // Circular highlighted map emblem in center-top
@@ -562,7 +572,7 @@ export function renderCountryFrame(ctx, t, timeline) {
     // Fact card
     const factText =
       lang === "en"
-        ? `${country.en} ranks #${country.popRank} in population (${formatInt(country.pop)}) and #${country.areaRank} in area (${formatArea(country.area)} km²).`
+        ? (country.factEn || `${country.en} ranks #${country.popRank} in population (${formatInt(country.pop)}) and #${country.areaRank} in area (${formatArea(country.area)} km²).`)
         : country.factUz;
     drawGlassCard(ctx, 85, H * 0.590, W - 170, 330, palette.accent, "rgba(15, 23, 42, 0.86)");
     drawWrappedTextBox(ctx, factText, W / 2, H * 0.590 + 165, W - 250, 260, Math.round(38 * sc), "#ffffff");
@@ -580,10 +590,11 @@ export function renderCountryFrame(ctx, t, timeline) {
 
   fitOutlinedTitle(ctx, displayName, W / 2, H * 0.55, W * 0.86, Math.round(58 * sc), palette.accent, "#0f172a");
 
+  const capOutro = lang === "en" ? (country.capitalEn || country.capitalUz) : country.capitalUz;
   const summary =
     lang === "en"
-      ? `${country.capitalUz}  •  ${formatInt(country.pop)}  •  ${formatArea(country.area)} km²`
-      : `${country.capitalUz}  •  ${formatInt(country.pop)} kishi  •  ${formatArea(country.area)} km²`;
+      ? `${capOutro}  •  ${formatInt(country.pop)}  •  ${formatArea(country.area)} km²`
+      : `${capOutro}  •  ${formatInt(country.pop)} kishi  •  ${formatArea(country.area)} km²`;
   drawWrappedPill(ctx, W / 2, H * 0.635, summary, "#0f172a", "#ffffff", "#38bdf8", Math.round(24 * sc), W * 0.86);
 
   const cta = lang === "en" ? "NEXT COUNTRY COMING UP!" : "KEYINGI DAVLATNI KUTING!";

@@ -245,6 +245,29 @@ def clean_capital_uz_tts(cap):
     return c
 
 
+def clean_capital_en_tts(cap):
+    c = re.sub(r"\s*\(de facto\)", "", str(cap or "")).strip()
+    if "/" in c:
+        parts = [p.strip() for p in c.split("/") if p.strip()]
+        if len(parts) >= 2:
+            return ", ".join(parts[:-1]) + " and " + parts[-1]
+    return c
+
+
+def en_tts_clean(text):
+    t = str(text or "").strip()
+    t = re.sub(r"#(\d+)", r"number \1", t)
+    t = re.sub(r"(\d[\d,]*)\+%", r"more than \1 percent", t)
+    t = re.sub(r"(\d[\d,]*)\+", r"over \1", t)
+    t = t.replace("/sq mi", " per square mile")
+    t = re.sub(r"\bsq mi\b", "square miles", t)
+    t = t.replace("~", "about ")
+    t = re.sub(r"(\d)–(\d)", r"\1 to \2", t)
+    t = t.replace("—", ", ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
 def make_slug(text):
     s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
     return s or "country"
@@ -254,57 +277,138 @@ def utf16_len(text):
     return len(text.encode("utf-16-le")) // 2
 
 
+def fit_title_utf16(primary, fallback, limit=100):
+    if utf16_len(primary) <= limit:
+        return primary
+    if utf16_len(fallback) <= limit:
+        return fallback
+    cur = fallback
+    while utf16_len(cur) > limit and len(cur) > 1:
+        cur = cur[:-1]
+    return cur.rstrip()
+
+
+def format_tags_list(items, max_chars=495):
+    seen = set()
+    kept = []
+    cur_len = 0
+    for raw in items:
+        item = re.sub(r"\s+", " ", str(raw or "")).strip()
+        if not item or item in seen:
+            continue
+        seen.add(item)
+        add_len = len(item) + (2 if kept else 0)
+        if cur_len + add_len > max_chars:
+            break
+        kept.append(item)
+        cur_len += add_len
+    return ", ".join(kept)
+
+
+def format_us_population(pop):
+    if pop >= 1_000_000_000:
+        return f"~{pop / 1_000_000_000:.2f} Billion"
+    if pop >= 1_000_000:
+        return f"~{pop / 1_000_000:.1f} Million"
+    return f"~{pop:,}"
+
+
 def build_youtube_metadata(country, lang):
-    num = country["num"]
     uz_name = country["uz"]
     en_name = country["en"]
     iso3 = country["iso3"]
+    flag = country.get("flag") or "🌍"
     pop_str = f"{country['pop']:,}"
-    area_str = f"{country['area']:,}"
+    area_val = country["area"]
+    area_str = f"{area_val:,}"
     dens_str = f"{country['density']:g}"
 
     if lang == "en":
-        base_title = f"{en_name} 🌍 | Population, Map & Fun Fact! #countries #kids #love"
-        if utf16_len(base_title) > 100:
-            base_title = f"{en_name} 🌍 | Kids Geography #countries #kids #love"
-        title = base_title[:99]
+        article = country.get("articleEn", "")
+        art_name = f"{article}{en_name}"
+        region_en = country.get("regionEn") or country["continentEn"]
+        capital_en = country.get("capitalEn") or country["capitalUz"]
+        hook = country.get("titleHookEn") or f"{en_name} Map & Facts!"
+        fact_lead = country.get("factLeadEn") or f"Did you know {art_name} ranks #{country['popRank']} in the world by population?"
+
+        v1 = fit_title_utf16(f"{hook} {flag} #geography #facts", f"{hook} {flag} #shorts")
+        v2 = fit_title_utf16(f"How Big is {art_name}? {flag}🗺️ #worldmap #shorts", f"How Big is {en_name}? {flag} #shorts")
+        v3 = fit_title_utf16(f"{en_name} in 30 Seconds! {flag} | Map & Facts #countries", f"{en_name} in 30s! {flag} #countries")
+        variants = [v1, v2, v3]
+        title = variants[(country["num"] - 1) % 3]
+
+        pop_disp = format_us_population(country["pop"])
+        sq_mi = float(area_val) * 0.3861021585
+        sq_mi_str = f"{round(sq_mi):,}" if sq_mi >= 10 else f"{sq_mi:.2f}"
+        dens_sq_mi = float(country["density"]) * 2.5899881103
+        dens_sq_mi_str = f"~{round(dens_sq_mi):,}" if dens_sq_mi >= 10 else f"~{dens_sq_mi:.1f}"
+        country_tag = re.sub(r"[^a-z0-9]", "", en_name.lower()) or iso3.lower()
+
         desc = (
-            f"Explore {en_name} ({iso3}) in this quick kids geography Short! 🌍\n\n"
-            f"📍 Continent: {country['continentEn']}\n"
-            f"🏛️ Capital: {country['capitalUz']}\n"
-            f"👥 Population: {pop_str} (Rank #{country['popRank']})\n"
-            f"🗺️ Total Area: {area_str} km² (Rank #{country['areaRank']})\n"
-            f"📊 Density: {dens_str} people/km²\n\n"
-            "👍 Like and subscribe for the next country in our world tour!\n\n"
-            "#WorldCountries #GeographyForKids #LearnCountries #countries #kids #love"
-        )
-        tags = (
-            f"{en_name.lower()}, {en_name.lower()} facts, learn countries, world geography for kids, "
-            f"countries of the world, {country['continentEn'].lower()}, kids, country, love, {iso3.lower()}"
-        )
-    else:
-        base_title = f"{uz_name} 🌍 | Aholisi, Xarita va Qiziqarli Fakt! #davlatlar #kids #love"
-        if utf16_len(base_title) > 100:
-            base_title = f"{uz_name} 🌍 | Dunyo Davlatlari #davlatlar #kids #love"
-        title = base_title[:99]
-        desc = (
-            f"{uz_name} ({en_name}) haqida qisqa va qiziqarli ma’lumotlar! 🌍\n\n"
-            f"📍 Qit’a / Mintaqa: {country['continentUz']} • {country['regionUz']}\n"
-            f"🏛️ Poytaxti: {country['capitalUz']}\n"
-            f"👥 Aholisi: {pop_str} kishi (Dunyoda #{country['popRank']}-o‘rin)\n"
-            f"🗺️ Maydoni: {area_str} km² (Dunyoda #{country['areaRank']}-o‘rin)\n"
-            f"📊 Zichlik: {dens_str} kishi/km²\n"
-            f"💡 Qiziqarli fakt: {country['factUz']}\n\n"
-            "👍 Keyingi davlatni o‘tkazib yubormaslik uchun layk bosing va obuna bo‘ling!\n\n"
-            "#DunyoDavlatlari #Geografiya #BolalarUchun #davlatlar #kids #love"
-        )
-        tags = (
-            f"{uz_name.lower()}, {en_name.lower()}, dunyo davlatlari, {uz_name.lower()} haqida, "
-            f"{uz_name.lower()} aholisi, geografiya bolalar uchun, {country['continentUz'].lower()}, "
-            f"davlatlar, kids, love, {iso3.lower()}"
+            f"{fact_lead} {flag} Discover quick, fun geography facts about {art_name} in this Short!\n\n"
+            f"📍 Region: {region_en}\n"
+            f"🏛️ Capital: {capital_en}\n"
+            f"👥 Population: {pop_disp} (#{country['popRank']} in the world)\n"
+            f"🗺️ Total Area: {sq_mi_str} sq mi ({area_str} km²)\n"
+            f"📊 Density: {dens_sq_mi_str} people/sq mi\n\n"
+            "👇 Which country should we explore next? Drop a flag in the comments!\n\n"
+            f"#geography #worldfacts #{country_tag} #learngeography #shorts"
         )
 
-    return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags[:495]}\n"
+        cap_tag = capital_en.split("/")[0].replace("(de facto)", "").replace(",", "").strip().lower()
+        tags = format_tags_list([
+            en_name.lower(),
+            f"{en_name.lower()} facts",
+            "geography facts",
+            "world geography",
+            "countries of the world",
+            "learn geography",
+            "map facts",
+            region_en.lower(),
+            cap_tag,
+            "educational shorts",
+            "fun facts for kids",
+            "country profile",
+        ])
+        return (
+            f"=== TITLE ===\n{title}\n\n"
+            f"=== TITLE VARIANTS ===\n"
+            f"1-variant (Fakt bilan): {v1}\n"
+            f"2-variant (Savol bilan): {v2}\n"
+            f"3-variant (Qisqa va aniq): {v3}\n\n"
+            f"=== DESCRIPTION ===\n{desc}\n\n"
+            f"=== TAGS ===\n{tags}\n"
+        )
+
+    title = fit_title_utf16(
+        f"{uz_name} {flag} | Aholisi, Xarita va Qiziqarli Fakt! #davlatlar #kids #love",
+        f"{uz_name} {flag} | Dunyo Davlatlari #davlatlar #kids #love",
+    )
+    desc = (
+        f"{uz_name} ({en_name}) haqida qisqa va qiziqarli ma’lumotlar! {flag}\n\n"
+        f"📍 Qit’a / Mintaqa: {country['continentUz']} • {country['regionUz']}\n"
+        f"🏛️ Poytaxti: {country['capitalUz']}\n"
+        f"👥 Aholisi: {pop_str} kishi (Dunyoda #{country['popRank']}-o‘rin)\n"
+        f"🗺️ Maydoni: {area_str} km² (Dunyoda #{country['areaRank']}-o‘rin)\n"
+        f"📊 Zichlik: {dens_str} kishi/km²\n"
+        f"💡 Qiziqarli fakt: {country['factUz']}\n\n"
+        "👍 Keyingi davlatni o‘tkazib yubormaslik uchun layk bosing va obuna bo‘ling!\n\n"
+        "#DunyoDavlatlari #Geografiya #BolalarUchun #davlatlar #kids #love"
+    )
+    tags = format_tags_list([
+        uz_name.lower(),
+        en_name.lower(),
+        "dunyo davlatlari",
+        f"{uz_name.lower()} haqida",
+        f"{uz_name.lower()} aholisi",
+        "geografiya bolalar uchun",
+        country["continentUz"].lower(),
+        "davlatlar",
+        "kids",
+        "love",
+        iso3.lower(),
+    ])
+    return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
 
 
 def synthesize_segments(segments, speed=1.0):
@@ -422,7 +526,22 @@ def pick_country_voice(country, lang):
 def build_country_stages(country, lang):
     """Return ordered narration stages for one country in the requested language."""
     if lang == "en":
-        cap_clean = country["capitalUz"]
+        cap_clean = clean_capital_en_tts(country.get("capitalEn") or country["capitalUz"])
+        cont_en = country["continentEn"]
+        reg_en = country.get("regionEn") or cont_en
+        art = "" if country["en"] == "DR Congo" else country.get("articleEn", "")
+        art_name = f"{art}{country['en']}"
+        art_cap = art_name[0].upper() + art_name[1:]
+        if cont_en.lower() in reg_en.lower():
+            loc_phrase = f"{art_cap} is in {reg_en}."
+        elif reg_en.lower() == "caribbean":
+            loc_phrase = f"{art_cap} is in the Caribbean, {cont_en}."
+        else:
+            loc_phrase = f"{art_cap} is in {reg_en}, {cont_en}."
+        fact_en = en_tts_clean(
+            country.get("factEn")
+            or f"{art_cap} ranks number {country['popRank']} in population and number {country['areaRank']} in total area worldwide."
+        )
         return [
             {
                 "kind": "hook",
@@ -431,7 +550,7 @@ def build_country_stages(country, lang):
             },
             {
                 "kind": "location",
-                "text": f"{country['en']} is in {country['continentEn']}. Its capital city is {cap_clean}!",
+                "text": f"{loc_phrase} Its capital city is {cap_clean}!",
                 "gap": 0.25,
             },
             {
@@ -441,8 +560,8 @@ def build_country_stages(country, lang):
             },
             {
                 "kind": "fact",
-                "text": f"It ranks number {country['popRank']} in population and number {country['areaRank']} in total area worldwide!",
-                "gap": 0.28,
+                "text": f"Fun fact! {fact_en}",
+                "gap": 0.30,
             },
             {
                 "kind": "outro",

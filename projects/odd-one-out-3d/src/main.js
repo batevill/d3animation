@@ -1,0 +1,129 @@
+import { createOddOneOut3DScene } from "./scene.js";
+import catalog from "../data/catalog.json";
+import timelineData from "../assets/timeline.json";
+import audioUrl from "../assets/audio.mp3?url";
+import { mountProtectedLoopHud } from "../../../shared/browserGuard.js";
+
+const params = new URLSearchParams(window.location.search);
+const isExport = params.get("export") === "1";
+const isKeyframes = params.get("keyframes") === "1";
+
+if (isExport) {
+  document.body.classList.add("export-mode");
+}
+
+const stage = document.getElementById("stage");
+const canvas = document.getElementById("scene-canvas");
+
+function fitPreviewStage() {
+  if (isExport) {
+    stage.style.transform = "none";
+    return;
+  }
+  const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+  stage.style.transform = `scale(${scale})`;
+}
+fitPreviewStage();
+window.addEventListener("resize", fitPreviewStage);
+
+const runtimeTimeline = { ...timelineData };
+const queryItem = params.get("item");
+const queryDiff = params.get("diff");
+const queryLang = params.get("lang");
+const queryText = params.get("text");
+
+if (!isExport) {
+  const lang = queryLang === "en" ? "en" : queryLang === "uz" ? "uz" : runtimeTimeline.lang || "uz";
+  runtimeTimeline.lang = lang;
+
+  const targetItem = queryItem && catalog.items[queryItem] ? queryItem : runtimeTimeline.item;
+  const itemSpec = catalog.items[targetItem] || catalog.items.caps;
+
+  if (queryItem && catalog.items[queryItem]) {
+    runtimeTimeline.item = targetItem;
+    runtimeTimeline.surface = itemSpec.surface;
+    runtimeTimeline.cols = itemSpec.cols;
+    runtimeTimeline.rows = itemSpec.rows;
+    runtimeTimeline.oddIndex = Math.floor((itemSpec.cols * itemSpec.rows) / 2);
+    runtimeTimeline.diffType =
+      queryDiff && itemSpec.diffs.some((d) => d.id === queryDiff) ? queryDiff : itemSpec.diffs[0].id;
+  } else if (queryDiff && itemSpec.diffs.some((d) => d.id === queryDiff)) {
+    runtimeTimeline.diffType = queryDiff;
+  }
+
+  if (queryText !== null) {
+    runtimeTimeline.revealLabel = queryText;
+  } else if (queryItem || queryDiff || queryLang) {
+    const matched = itemSpec.diffs.find((d) => d.id === runtimeTimeline.diffType) || itemSpec.diffs[0];
+    runtimeTimeline.revealLabel = matched[lang] || matched.en;
+  }
+}
+
+const sceneCtrl = createOddOneOut3DScene({
+  canvas,
+  timeline: runtimeTimeline,
+  width: 1080,
+  height: 1920,
+  hideProgressBar: isKeyframes,
+});
+
+window.__DURATION = runtimeTimeline.duration;
+window.__renderAt = (t) => sceneCtrl.renderAt(t);
+
+if (isExport) {
+  sceneCtrl.renderAt(0);
+  window.__READY = true;
+} else {
+  const itemSelect = document.getElementById("item-select");
+  const diffSelect = document.getElementById("diff-select");
+  const langSelect = document.getElementById("lang-select");
+
+  if (itemSelect && diffSelect && langSelect) {
+    Object.entries(catalog.items).forEach(([id, spec], idx) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = `${idx + 1}. ${spec.nameUz || id} (${id})`;
+      if (id === runtimeTimeline.item) opt.selected = true;
+      itemSelect.appendChild(opt);
+    });
+
+    const activeSpec = catalog.items[runtimeTimeline.item] || catalog.items.caps;
+    activeSpec.diffs.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = d.id;
+      if (d.id === runtimeTimeline.diffType) opt.selected = true;
+      diffSelect.appendChild(opt);
+    });
+
+    langSelect.value = runtimeTimeline.lang === "en" ? "en" : "uz";
+
+    const navigateSelection = (nextItem, nextDiff, nextLang) => {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("item", nextItem);
+      if (nextDiff) nextUrl.searchParams.set("diff", nextDiff);
+      else nextUrl.searchParams.delete("diff");
+      nextUrl.searchParams.set("lang", nextLang);
+      window.location.assign(nextUrl.toString());
+    };
+
+    itemSelect.addEventListener("change", () => {
+      const newSpec = catalog.items[itemSelect.value];
+      const firstDiff = newSpec?.diffs?.[0]?.id || "";
+      navigateSelection(itemSelect.value, firstDiff, langSelect.value);
+    });
+    diffSelect.addEventListener("change", () => {
+      navigateSelection(itemSelect.value, diffSelect.value, langSelect.value);
+    });
+    langSelect.addEventListener("change", () => {
+      navigateSelection(itemSelect.value, diffSelect.value, langSelect.value);
+    });
+  }
+
+  mountProtectedLoopHud({
+    audioUrl,
+    sessionLabel: "ODD3D",
+    duration: runtimeTimeline.duration,
+    updateAt: (t) => sceneCtrl.renderAt(t),
+  });
+}
