@@ -17,7 +17,9 @@
     "render:fruits": "node projects/kids-quiz/scripts/render.mjs --topic fruits",
     "render:country": "node projects/world-countries/scripts/render.mjs",
     "render:odd3d": "node projects/odd-one-out-3d/scripts/render.mjs",
-    "voicebank:quiz": "python3 projects/kids-quiz/scripts/build_voicebank.py --topic animals"
+    "render:math": "node projects/math-quiz/scripts/render.mjs",
+    "voicebank:quiz": "python3 projects/kids-quiz/scripts/build_voicebank.py --topic animals",
+    "voicebank:math": "python3 projects/math-quiz/scripts/build_voicebank.py --lang all"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

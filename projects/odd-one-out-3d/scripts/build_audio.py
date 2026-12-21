@@ -361,9 +361,9 @@ def write_youtube_metadata(txt_path, item, diff_type, cols, rows, duration, item
     singular = singularize_en(plural)
     count = cols * rows
 
-    title = f"Spot the Different {singular}! 👀 (3D Visual Test) #shorts #oddOneOut"
+    title = f"Spot the Different {singular}! 👀 (3D Visual Test) #shorts #love #kids"
     if len(title.encode("utf-16-le")) // 2 > 100:
-        title = f"Spot the Different {singular}! 👀 #shorts #oddOneOut"
+        title = f"Spot the Different {singular}! 👀 #shorts #love #kids"
 
     plural_after_3d = plural[3:] if plural.startswith("3D ") else plural
     obj_tag = singular.lower()
@@ -374,13 +374,13 @@ def write_youtube_metadata(txt_path, item, diff_type, cols, rows, duration, item
         f"Out of {count} realistic 3D {plural_after_3d}, only ONE is slightly different!\n\n"
         "⏱️ How many seconds did it take you? Drop your time (or row & column) in the comments! 👇\n\n"
         "🔔 Subscribe for daily 3D eye tests and calming visual puzzles!\n\n"
-        "#oddOneOut #eyeTest #spotTheDifference #visualPuzzle #shorts"
+        "#love #eyeTest #spotTheDifference #visualPuzzle #shorts #kids"
     )
 
     tags = (
-        f"odd {obj_tag} out, 3d {obj_tag_no3d} puzzle, spot the odd one out, eye test, "
+        f"{obj_tag}, 3d {obj_tag_no3d} puzzle, spot the odd one out, eye test, "
         "spot the difference, visual puzzle, brain teaser, observation test, 3d animation, "
-        "satisfying puzzle, find the difference, shorts puzzle, iq test"
+        "satisfying puzzle, find the difference, shorts puzzle, iq test, love, kids"
     )
 
     pinned_comment = "Be honest: Did you find it BEFORE the reveal, or did you have to watch twice? 👀👇"

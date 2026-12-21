@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 6,
+    "nextIndex": 20,
     "cycle": 1,
-    "totalRendered": 6,
+    "totalRendered": 20,
     "completedInCycle": [
       {
         "num": 1,
@@ -52,14 +52,112 @@
         "diffType": "missing_loop",
         "cycle": 1,
         "fileStem": "006_scissors_c01_missing_loop"
+      },
+      {
+        "num": 7,
+        "item": "rulers",
+        "diffType": "broken_end",
+        "cycle": 1,
+        "fileStem": "007_rulers_c01_broken_end"
+      },
+      {
+        "num": 8,
+        "item": "paperclips",
+        "diffType": "unbent_end",
+        "cycle": 1,
+        "fileStem": "008_paperclips_c01_unbent_end"
+      },
+      {
+        "num": 9,
+        "item": "staplers",
+        "diffType": "open_top",
+        "cycle": 1,
+        "fileStem": "009_staplers_c01_open_top"
+      },
+      {
+        "num": 10,
+        "item": "notebooks",
+        "diffType": "no_spiral",
+        "cycle": 1,
+        "fileStem": "010_notebooks_c01_no_spiral"
+      },
+      {
+        "num": 11,
+        "item": "tapes",
+        "diffType": "pulled_end",
+        "cycle": 1,
+        "fileStem": "011_tapes_c01_pulled_end"
+      },
+      {
+        "num": 12,
+        "item": "pushpins",
+        "diffType": "no_needle",
+        "cycle": 1,
+        "fileStem": "012_pushpins_c01_no_needle"
+      },
+      {
+        "num": 13,
+        "item": "magnifiers",
+        "diffType": "no_lens",
+        "cycle": 1,
+        "fileStem": "013_magnifiers_c01_no_lens"
+      },
+      {
+        "num": 14,
+        "item": "compasses",
+        "diffType": "reversed_needle",
+        "cycle": 1,
+        "fileStem": "014_compasses_c01_reversed_needle"
+      },
+      {
+        "num": 15,
+        "item": "paintbrushes",
+        "diffType": "no_bristles",
+        "cycle": 1,
+        "fileStem": "015_paintbrushes_c01_no_bristles"
+      },
+      {
+        "num": 16,
+        "item": "sharpeners",
+        "diffType": "no_hole",
+        "cycle": 1,
+        "fileStem": "016_sharpeners_c01_no_hole"
+      },
+      {
+        "num": 17,
+        "item": "mugs",
+        "diffType": "no_handle",
+        "cycle": 1,
+        "fileStem": "017_mugs_c01_no_handle"
+      },
+      {
+        "num": 18,
+        "item": "spoons",
+        "diffType": "holed_bowl",
+        "cycle": 1,
+        "fileStem": "018_spoons_c01_holed_bowl"
+      },
+      {
+        "num": 19,
+        "item": "forks",
+        "diffType": "three_tines",
+        "cycle": 1,
+        "fileStem": "019_forks_c01_three_tines"
+      },
+      {
+        "num": 20,
+        "item": "knives",
+        "diffType": "blunt_tip",
+        "cycle": 1,
+        "fileStem": "020_knives_c01_blunt_tip"
       }
     ],
     "lastCompleted": {
-      "num": 6,
-      "item": "scissors",
-      "diffType": "missing_loop",
+      "num": 20,
+      "item": "knives",
+      "diffType": "blunt_tip",
       "cycle": 1,
-      "fileStem": "006_scissors_c01_missing_loop"
+      "fileStem": "020_knives_c01_blunt_tip"
     }
   }
 }

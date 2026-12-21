@@ -368,6 +368,69 @@ function attachWorldCountriesMiddleware(middlewares) {
   });
 }
 
+function attachMathMiddleware(middlewares) {
+  const store = createWebAudioSessionStore(path.resolve("projects/math-quiz/out/web_sessions"));
+
+  middlewares.use("/api/math-audio", (req, res) => store.handleAudioRequest(req, res));
+
+  middlewares.use("/api/math-build", (req, res) => {
+    const url = new URL(req.url || "", "http://localhost");
+    const mode = url.searchParams.get("mode") === "long" ? "long" : "short";
+    const aspectRaw = (url.searchParams.get("aspect") || "9:16").trim();
+    const aspect = ["16:9", "16x9", "horizontal", "h"].includes(aspectRaw.toLowerCase()) ? "16:9" : "9:16";
+    const ops = (url.searchParams.get("ops") || "mixed").replace(/[^a-zA-Z,+]/g, "");
+    const levelRaw = url.searchParams.get("level") || "medium";
+    const level = ["easy", "medium", "hard"].includes(levelRaw) ? levelRaw : "medium";
+    const choicesCount = url.searchParams.get("choicesCount") === "4" ? "4" : "3";
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
+    const minDurRaw = parseFloat(url.searchParams.get("minDuration") || "180");
+    const minDur = Number.isFinite(minDurRaw) ? Math.max(20, Math.min(600, minDurRaw)) : 180;
+    const readOptions = url.searchParams.get("readOptions") === "1";
+    const seedParam = url.searchParams.get("seed");
+
+    const session = store.allocate();
+    const scriptPath = path.resolve("projects/math-quiz/scripts/build_audio.py");
+    const args = [
+      scriptPath,
+      "--mode", mode,
+      "--aspect", aspect,
+      "--ops", ops || "mixed",
+      "--level", level,
+      "--choices-count", choicesCount,
+      "--min-duration", String(minDur),
+      "--lang", lang,
+      "--web-only",
+      "--timeline-out", session.timelinePath,
+      "--mp3-out", session.mp3Path,
+    ];
+    if (readOptions) args.push("--read-options");
+    if (seedParam && /^\d+$/.test(seedParam)) args.push("--seed", seedParam);
+
+    const proc = spawn("python3", args);
+    let stderr = "";
+    proc.stderr.on("data", (d) => (stderr += d.toString()));
+    proc.on("close", (code) => {
+      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+        fs.rmSync(session.dir, { recursive: true, force: true });
+        res.statusCode = 500;
+        res.end(stderr || "Math audio generation failed");
+        return;
+      }
+      store.register(session);
+      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(
+        JSON.stringify({
+          sessionId: session.sid,
+          timeline,
+          audioUrl: `/api/math-audio?sid=${session.sid}&token=${session.token}`,
+        })
+      );
+    });
+  });
+}
+
 function attachStaticMp3DownloadGuard(middlewares) {
   middlewares.use((req, res, next) => {
     const reqPath = (req.url || "").split("?")[0].toLowerCase();
@@ -387,12 +450,14 @@ function countingGeneratorPlugin() {
       attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
+      attachMathMiddleware(server.middlewares);
       attachWorldCountriesMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
       attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
+      attachMathMiddleware(server.middlewares);
       attachWorldCountriesMiddleware(server.middlewares);
     },
   };

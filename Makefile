@@ -7,7 +7,8 @@
 	map-facts map-facts-audio road-rules road-rules-audio \
 	odd3d odd3d-en odd3d-auto odd3d-list odd3d-pens odd3d-pens-en \
 	odd3d-next odd3d-next-en odd3d-status odd3d-reset \
-	odd3d-12 odd3d-15 odd3d-30 odd3d-45 odd3d-60 odd3d-90 odd3d-120 odd3d-180
+	odd3d-12 odd3d-15 odd3d-30 odd3d-45 odd3d-60 odd3d-90 odd3d-120 odd3d-180 \
+	math-short math-short-v math-short-h math-long math-long-v math-long-h math-voicebank
 
 # Default parameters (override on command line, e.g. make animals L=en COUNT=10)
 L ?= uz
@@ -70,6 +71,15 @@ help:
 	@echo "  make odd3d-list          Mavjud 3D predmetlar va farq turlari ro'yxati"
 	@echo "  make odd3d-en            Inglizcha yakuniy izoh bilan (ITEM=auto|caps|...)"
 	@echo "  make odd3d-pens          Realistik 3D Ruchkalar testi (L=uz|en)"
+	@echo ""
+	@echo "7. Matematika Viktorinasi (0..1000, Variantli A/B/C/D, 9:16 va 16:9):"
+	@echo "  make math-voicebank      Matematika iboralari oflayn voicebankini yaratish (L=all|uz|en)"
+	@echo "  make math-short          15s bitta amalli video (ASPECT=9:16|16:9 OPS=mixed|add|sub|mul|div LEVEL=medium CHOICES=3 L=uz|en|all)"
+	@echo "  make math-short-v        15s vertikal (9:16, 1080x1920) video"
+	@echo "  make math-short-h        15s gorizontal (16:9, 1920x1080) video"
+	@echo "  make math-long           3+ min ko'p amalli video (MIN_DUR=180 ASPECT=16:9|9:16 OPS=mixed LEVEL=medium CHOICES=3 READ_OPT=0|1)"
+	@echo "  make math-long-v         3+ min vertikal (9:16) video"
+	@echo "  make math-long-h         3+ min gorizontal (16:9) video"
 
 dev:
 	npx vite --port 5173
@@ -247,3 +257,48 @@ odd3d-120:
 
 odd3d-180:
 	@$(MAKE) odd3d ODD_DUR=180
+
+# --- 8. Math Quiz (Multiple Choice, 0..1000, 9:16 & 16:9) ---
+ASPECT ?= 9:16
+OPS ?= mixed
+LEVEL ?= medium
+CHOICES ?= 3
+MATH_DUR ?= 15
+MIN_DUR ?= 180
+VISUAL ?= auto
+READ_OPT ?= 0
+
+MATH_VB_LANG := $(if $(filter command line,$(origin L)),$(L),all)
+math-voicebank:
+	python3 projects/math-quiz/scripts/build_voicebank.py --lang $(MATH_VB_LANG)
+
+math-short:
+	node projects/math-quiz/scripts/render.mjs --mode short --aspect $(ASPECT) --ops $(OPS) --level $(LEVEL) --choices-count $(CHOICES) --duration $(MATH_DUR) --visual-aid $(VISUAL) --lang $(L) \
+		$(if $(filter 1 true,$(READ_OPT)),--read-options,) \
+		$(if $(MIN_VAL),--min-val $(MIN_VAL),) \
+		$(if $(MAX_VAL),--max-val $(MAX_VAL),) \
+		$(if $(VOICE),--voice "$(VOICE)",) \
+		$(if $(SEED),--seed "$(SEED)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+math-short-v:
+	@$(MAKE) math-short ASPECT=9:16
+
+math-short-h:
+	@$(MAKE) math-short ASPECT=16:9
+
+math-long:
+	node projects/math-quiz/scripts/render.mjs --mode long --aspect $(if $(filter command line,$(origin ASPECT)),$(ASPECT),16:9) --ops $(OPS) --level $(LEVEL) --choices-count $(CHOICES) --min-duration $(MIN_DUR) --visual-aid $(VISUAL) --lang $(L) \
+		$(if $(filter 1 true,$(READ_OPT)),--read-options,) \
+		$(if $(COUNT),--count $(COUNT),) \
+		$(if $(MIN_VAL),--min-val $(MIN_VAL),) \
+		$(if $(MAX_VAL),--max-val $(MAX_VAL),) \
+		$(if $(VOICE),--voice "$(VOICE)",) \
+		$(if $(SEED),--seed "$(SEED)",) \
+		$(if $(OUT_NAME),--out-name "$(OUT_NAME)",)
+
+math-long-v:
+	@$(MAKE) math-long ASPECT=9:16
+
+math-long-h:
+	@$(MAKE) math-long ASPECT=16:9
