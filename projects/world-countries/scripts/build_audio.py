@@ -328,14 +328,12 @@ def build_youtube_metadata(country, lang):
         art_name = f"{article}{en_name}"
         region_en = country.get("regionEn") or country["continentEn"]
         capital_en = country.get("capitalEn") or country["capitalUz"]
-        hook = country.get("titleHookEn") or f"{en_name} Map & Facts!"
         fact_lead = country.get("factLeadEn") or f"Did you know {art_name} ranks #{country['popRank']} in the world by population?"
 
-        v1 = fit_title_utf16(f"{hook} {flag} #geography #facts", f"{hook} {flag} #shorts")
-        v2 = fit_title_utf16(f"How Big is {art_name}? {flag}🗺️ #worldmap #shorts", f"How Big is {en_name}? {flag} #shorts")
-        v3 = fit_title_utf16(f"{en_name} in 30 Seconds! {flag} | Map & Facts #countries", f"{en_name} in 30s! {flag} #countries")
-        variants = [v1, v2, v3]
-        title = variants[(country["num"] - 1) % 3]
+        title = fit_title_utf16(
+            f"{en_name} in 30 Seconds! {flag} | Map & Facts #countries #shorts #facts",
+            f"{en_name} in 30 Seconds! {flag} #countries #shorts",
+        )
 
         pop_disp = format_us_population(country["pop"])
         sq_mi = float(area_val) * 0.3861021585
@@ -370,15 +368,7 @@ def build_youtube_metadata(country, lang):
             "fun facts for kids",
             "country profile",
         ])
-        return (
-            f"=== TITLE ===\n{title}\n\n"
-            f"=== TITLE VARIANTS ===\n"
-            f"1-variant (Fakt bilan): {v1}\n"
-            f"2-variant (Savol bilan): {v2}\n"
-            f"3-variant (Qisqa va aniq): {v3}\n\n"
-            f"=== DESCRIPTION ===\n{desc}\n\n"
-            f"=== TAGS ===\n{tags}\n"
-        )
+        return f"=== TITLE ===\n{title}\n\n=== DESCRIPTION ===\n{desc}\n\n=== TAGS ===\n{tags}\n"
 
     title = fit_title_utf16(
         f"{uz_name} {flag} | Aholisi, Xarita va Qiziqarli Fakt! #davlatlar #kids #love",

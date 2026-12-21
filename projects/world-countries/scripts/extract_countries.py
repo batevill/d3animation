@@ -226,7 +226,7 @@ def main():
         if st:
             pop = int(st["pop"])
             land = float(st.get("land") or c["land"])
-            area = max(float(c["area"]), land)
+            area = float(st["area"]) if st.get("area") is not None else max(float(c["area"]), land)
             water = max(0.0, round(area - land, 2))
             density = round(pop / land, 2) if land > 0 else 0.0
             c["pop"] = pop
@@ -256,6 +256,10 @@ def main():
         c["iso2"] = iso2
         c["flag"] = iso2_to_flag(iso2)
         c["regionEn"] = REGION_EN.get(reg_key, c["continentEn"])
+        if meta.get("capitalUz"):
+            c["capitalUz"] = meta["capitalUz"]
+        if meta.get("factUz"):
+            c["factUz"] = meta["factUz"]
         c["capitalEn"] = meta.get("capitalEn") or c["capitalUz"]
         c["articleEn"] = meta.get("articleEn", "")
         c["titleHookEn"] = meta.get("titleHookEn") or f"{c['en']} Map & Facts!"

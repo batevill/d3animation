@@ -1,197 +1,1006 @@
 {
-  "IND": { "capitalEn": "New Delhi", "titleHookEn": "India Has Over 1.46 Billion People?!", "factLeadEn": "Did you know India is the world's most populous nation and the birthplace of chess and zero?" },
-  "CHN": { "capitalEn": "Beijing", "titleHookEn": "China Borders 14 Different Countries?!", "factLeadEn": "Did you know China borders 14 countries and the Great Wall stretches over 13,000 miles?" },
-  "USA": { "capitalEn": "Washington, D.C.", "articleEn": "the ", "titleHookEn": "The U.S. Has No Official Federal Language?!", "factLeadEn": "Did you know the United States is the world's largest economy and has no official federal language?" },
-  "IDN": { "capitalEn": "Jakarta", "titleHookEn": "Indonesia Has Over 17,000 Islands?!", "factLeadEn": "Did you know Indonesia is the world's largest island nation, made up of more than 17,000 islands?" },
-  "PAK": { "capitalEn": "Islamabad", "titleHookEn": "The World's Highest Paved Highway Is Here?!", "factLeadEn": "Did you know Pakistan is home to the Karakoram Highway, the highest paved international road on Earth?" },
-  "NGA": { "capitalEn": "Abuja", "titleHookEn": "Nigeria's Movie Industry Beats Hollywood in Volume?!", "factLeadEn": "Did you know Nigeria is Africa's most populous country and home to Nollywood, one of the largest film industries on Earth?" },
-  "BRA": { "capitalEn": "Brasília", "titleHookEn": "60% of the Amazon Rainforest Is in Brazil?!", "factLeadEn": "Did you know 60% of the Amazon rainforest lies in Brazil and it's the world's top coffee exporter?" },
-  "BGD": { "capitalEn": "Dhaka", "titleHookEn": "Bangladesh Has Over 700 Rivers?!", "factLeadEn": "Did you know Bangladesh has over 700 rivers and one of the highest population densities among major nations?" },
-  "RUS": { "capitalEn": "Moscow", "titleHookEn": "Russia Spans 11 Time Zones?!", "factLeadEn": "Did you know Russia covers about 11% of Earth's landmass and spans 11 different time zones?" },
-  "ETH": { "capitalEn": "Addis Ababa", "titleHookEn": "Ethiopia Has 13 Months in Its Calendar?!", "factLeadEn": "Did you know Ethiopia uses its own 13-month calendar and was never fully colonized?" },
-  "MEX": { "capitalEn": "Mexico City", "titleHookEn": "Mexico Gave the World Chocolate?!", "factLeadEn": "Did you know Mexico is the birthplace of chocolate, corn, and chili peppers, with 68 official Indigenous languages?" },
-  "JPN": { "capitalEn": "Tokyo", "titleHookEn": "Japan Has Over 6,800 Islands?!", "factLeadEn": "Did you know Japan is made up of over 6,800 islands and has the world's oldest continuous monarchy?" },
-  "EGY": { "capitalEn": "Cairo", "titleHookEn": "The Only Surviving Ancient Wonder Is Here?!", "factLeadEn": "Did you know Egypt holds the Great Pyramids of Giza, the only surviving Wonder of the Ancient World?" },
-  "PHL": { "capitalEn": "Manila", "articleEn": "the ", "titleHookEn": "The Philippines Has 7,641 Islands?!", "factLeadEn": "Did you know the Philippines is made up of over 7,600 islands?" },
-  "COD": { "capitalEn": "Kinshasa", "articleEn": "the ", "titleHookEn": "The World's Deepest River Flows Here?!", "factLeadEn": "Did you know the Democratic Republic of the Congo is Africa's second-largest nation and home to the world's deepest river?" },
-  "VNM": { "capitalEn": "Hanoi", "titleHookEn": "The World's Largest Cave Is in Vietnam?!", "factLeadEn": "Did you know Vietnam is home to Son Doong, the largest cave on Earth, and is the #2 coffee exporter?" },
-  "IRN": { "capitalEn": "Tehran", "titleHookEn": "Iran Grows 90% of the World's Saffron?!", "factLeadEn": "Did you know Iran is one of the world's oldest civilizations and produces 90% of the planet's saffron?" },
-  "TUR": { "capitalEn": "Ankara", "titleHookEn": "One City Here Sits on Two Continents?!", "factLeadEn": "Did you know Turkey's largest city, Istanbul, is the only major metropolis spanning both Europe and Asia?" },
-  "DEU": { "capitalEn": "Berlin", "titleHookEn": "Germany Has Over 20,000 Castles?!", "factLeadEn": "Did you know Germany is Europe's largest economy and has over 20,000 castles and 1,500+ beer varieties?" },
-  "THA": { "capitalEn": "Bangkok", "titleHookEn": "Thailand Was Never Colonized by Europe?!", "factLeadEn": "Did you know Thailand is the only country in Southeast Asia never colonized by a European power?" },
-  "TZA": { "capitalEn": "Dodoma", "titleHookEn": "Africa's Tallest Mountain Is in Tanzania?!", "factLeadEn": "Did you know Tanzania is home to Mount Kilimanjaro, Africa's highest peak, and the famous Serengeti?" },
-  "GBR": { "capitalEn": "London", "articleEn": "the ", "titleHookEn": "The First Subway Opened Here in 1863?!", "factLeadEn": "Did you know the United Kingdom created the world's first underground railway in 1863 and the first postage stamp?" },
-  "FRA": { "capitalEn": "Paris", "titleHookEn": "France Spans 12 Time Zones Worldwide?!", "factLeadEn": "Did you know France is the world's most visited country and covers 12 time zones across its territories?" },
-  "ZAF": { "capitalEn": "Pretoria", "titleHookEn": "South Africa Has 3 Capital Cities?!", "factLeadEn": "Did you know South Africa is the only country in the world with three official capital cities?" },
-  "ITA": { "capitalEn": "Rome", "titleHookEn": "Italy Leads the World in UNESCO Sites?!", "factLeadEn": "Did you know Italy ranks #1 in the world for UNESCO World Heritage Sites with 60 landmarks?" },
-  "KEN": { "capitalEn": "Nairobi", "titleHookEn": "Kenya Produces the Fastest Marathoners?!", "factLeadEn": "Did you know Kenya is the homeland of many of the fastest long-distance marathon runners in history?" },
-  "MMR": { "capitalEn": "Naypyidaw", "titleHookEn": "2,200 Ancient Temples Stand in One Valley?!", "factLeadEn": "Did you know Myanmar's Bagan valley holds more than 2,200 ancient Buddhist temples and pagodas?" },
-  "COL": { "capitalEn": "Bogotá", "titleHookEn": "Colombia Mines Up to 90% of All Emeralds?!", "factLeadEn": "Did you know Colombia produces between 70% and 90% of the world's finest emeralds?" },
-  "KOR": { "capitalEn": "Seoul", "titleHookEn": "South Korea Has Ultra-Fast Internet?!", "factLeadEn": "Did you know South Korea has one of the fastest internet networks in the world and a rich tech culture?" },
-  "SDN": { "capitalEn": "Khartoum", "titleHookEn": "Sudan Has More Pyramids Than Egypt?!", "factLeadEn": "Did you know Sudan actually has over 200 ancient Nubian pyramids—more than any other country?" },
-  "UGA": { "capitalEn": "Kampala", "titleHookEn": "Uganda Has One of the Youngest Populations?!", "factLeadEn": "Did you know the median age in Uganda is around 16, making it one of the youngest countries on Earth?" },
-  "ESP": { "capitalEn": "Madrid", "titleHookEn": "Spain's National Anthem Has Zero Words?!", "factLeadEn": "Did you know Spain produces nearly half of the world's olive oil and has a wordless national anthem?" },
-  "DZA": { "capitalEn": "Algiers", "titleHookEn": "Africa's Largest Country Is 80% Desert?!", "factLeadEn": "Did you know Algeria is Africa's largest country by area, with over 80% covered by the Sahara Desert?" },
-  "IRQ": { "capitalEn": "Baghdad", "titleHookEn": "Writing and the Wheel Started Here?!", "factLeadEn": "Did you know Iraq sits on ancient Mesopotamia, where writing, the wheel, and early laws were born?" },
-  "ARG": { "capitalEn": "Buenos Aires", "titleHookEn": "Both the Highest and Lowest Americas Points?!", "factLeadEn": "Did you know Argentina contains both the highest peak and the lowest point in the Americas?" },
-  "AFG": { "capitalEn": "Kabul", "titleHookEn": "The Finest Lapis Lazuli Comes From Here?!", "factLeadEn": "Did you know Afghanistan has mined the world's finest lapis lazuli gemstones for thousands of years?" },
-  "YEM": { "capitalEn": "Sanaa", "titleHookEn": "500-Year-Old Mud Skyscrapers in Yemen?!", "factLeadEn": "Did you know Yemen's city of Shibam is famous for 16th-century mud-brick 'skyscrapers of the desert'?" },
-  "CAN": { "capitalEn": "Ottawa", "titleHookEn": "Canada Has Over 2 Million Lakes?!", "factLeadEn": "Did you know Canada has the world's longest coastline and more than 2 million lakes?" },
-  "AGO": { "capitalEn": "Luanda", "titleHookEn": "Angola Is Rich in Diamonds and Oil?!", "factLeadEn": "Did you know Angola is a major oil and diamond producer along the southwestern coast of Africa?" },
-  "UKR": { "capitalEn": "Kyiv", "titleHookEn": "The Largest Country Fully in Europe?!", "factLeadEn": "Did you know Ukraine is the largest country entirely inside Europe and holds 25% of Earth's black soil?" },
-  "MAR": { "capitalEn": "Rabat", "titleHookEn": "The World's Oldest University Is Here?!", "factLeadEn": "Did you know Morocco is home to the University of al-Qarawiyyin, founded in 859 AD—the oldest still operating?" },
-  "POL": { "capitalEn": "Warsaw", "titleHookEn": "Europe's Oldest Restaurant Is in Poland?!", "factLeadEn": "Did you know Poland is home to Europe's oldest continuously operating restaurant, opened in 1275?" },
-  "UZB": { "capitalEn": "Tashkent", "titleHookEn": "One of Two Double-Landlocked Countries?!", "factLeadEn": "Did you know Uzbekistan is one of only two double-landlocked countries in the entire world?" },
-  "MYS": { "capitalEn": "Kuala Lumpur", "titleHookEn": "Home to the World's Tallest Twin Towers?!", "factLeadEn": "Did you know Malaysia features the Petronas Twin Towers and the world's largest flower, the Rafflesia?" },
-  "MOZ": { "capitalEn": "Maputo", "titleHookEn": "Only Flag Featuring a Modern Rifle?!", "factLeadEn": "Did you know Mozambique is the only nation in the world with a modern AK-47 rifle on its flag?" },
-  "GHA": { "capitalEn": "Accra", "titleHookEn": "The World's Largest Man-Made Lake Is Here?!", "factLeadEn": "Did you know Ghana holds Lake Volta, the largest artificial reservoir by surface area on Earth?" },
-  "PER": { "capitalEn": "Lima", "titleHookEn": "Peru Grows Over 3,000 Potato Varieties?!", "factLeadEn": "Did you know Peru is the birthplace of the potato—with 3,000+ varieties—and home to Machu Picchu?" },
-  "SAU": { "capitalEn": "Riyadh", "titleHookEn": "The Largest Country With Zero Rivers?!", "factLeadEn": "Did you know Saudi Arabia is the largest country in the world without a single permanent river?" },
-  "MDG": { "capitalEn": "Antananarivo", "titleHookEn": "90% of Wildlife Here Exists Nowhere Else?!", "factLeadEn": "Did you know over 90% of Madagascar's wildlife and plants are found nowhere else on Earth?" },
-  "CIV": { "capitalEn": "Yamoussoukro", "titleHookEn": "Over 40% of World Cocoa Comes From Here?!", "factLeadEn": "Did you know Côte d'Ivoire grows more than 40% of the world's cocoa beans?" },
-  "CMR": { "capitalEn": "Yaoundé", "titleHookEn": "Cameroon Has Over 250 Languages?!", "factLeadEn": "Did you know Cameroon is called 'Africa in Miniature' and has more than 250 spoken languages?" },
-  "NPL": { "capitalEn": "Kathmandu", "titleHookEn": "The Only Non-Rectangular National Flag?!", "factLeadEn": "Did you know Nepal is home to Mount Everest and has the world's only non-rectangular national flag?" },
-  "VEN": { "capitalEn": "Caracas", "titleHookEn": "The World's Tallest Waterfall Is Here?!", "factLeadEn": "Did you know Venezuela holds Angel Falls, the tallest waterfall on Earth at 3,212 feet?" },
-  "NER": { "capitalEn": "Niamey", "titleHookEn": "80% of Niger Lies Inside the Sahara?!", "factLeadEn": "Did you know 80% of Niger is covered by the Sahara Desert and it has one of the highest birth rates globally?" },
-  "AUS": { "capitalEn": "Canberra", "titleHookEn": "More Kangaroos Than People in Australia?!", "factLeadEn": "Did you know Australia is the only nation governing an entire continent and has more kangaroos than people?" },
-  "PRK": { "capitalEn": "Pyongyang", "titleHookEn": "The World's Largest Stadium Is Here?!", "factLeadEn": "Did you know North Korea's Rungrado May Day Stadium seats 114,000—the largest stadium on Earth?" },
-  "SYR": { "capitalEn": "Damascus", "titleHookEn": "The Oldest Continuously Inhabited Capital?!", "factLeadEn": "Did you know Syria's capital, Damascus, is one of the oldest continuously inhabited cities in history?" },
-  "MLI": { "capitalEn": "Bamako", "titleHookEn": "History's Richest Ruler Reigned Here?!", "factLeadEn": "Did you know Mali was the heart of the ancient Mali Empire ruled by Mansa Musa, the richest person in history?" },
-  "BFA": { "capitalEn": "Ouagadougou", "titleHookEn": "Land of Honest People: 60+ Ethnic Groups?!", "factLeadEn": "Did you know Burkina Faso means 'Land of Honest People' and is home to over 60 ethnic groups?" },
-  "LKA": { "capitalEn": "Sri Jayawardenepura Kotte", "titleHookEn": "World's First Female Prime Minister?!", "factLeadEn": "Did you know Sri Lanka is famous for Ceylon tea and elected the world's first female prime minister?" },
-  "MWI": { "capitalEn": "Lilongwe", "titleHookEn": "A Lake With the Most Fish Species?!", "factLeadEn": "Did you know Lake Malawi covers a fifth of the country and holds more fish species than any other lake?" },
-  "ZMB": { "capitalEn": "Lusaka", "titleHookEn": "Home to Mighty Victoria Falls?!", "factLeadEn": "Did you know Zambia shares Victoria Falls, one of the largest and most iconic waterfalls in the world?" },
-  "TCD": { "capitalEn": "N'Djamena", "titleHookEn": "Chad Has Over 120 Spoken Languages?!", "factLeadEn": "Did you know Chad is named after Lake Chad and has more than 120 different languages spoken?" },
-  "KAZ": { "capitalEn": "Astana", "titleHookEn": "The World's Largest Landlocked Country?!", "factLeadEn": "Did you know Kazakhstan is the largest landlocked country on Earth and hosts the Baikonur Cosmodrome?" },
-  "CHL": { "capitalEn": "Santiago", "titleHookEn": "Chile Stretches 2,670 Miles North-South?!", "factLeadEn": "Did you know Chile is the longest and narrowest country on Earth and contains the dry Atacama Desert?" },
-  "SOM": { "capitalEn": "Mogadishu", "titleHookEn": "Mainland Africa's Longest Coastline?!", "factLeadEn": "Did you know Somalia has the longest coastline in mainland Africa at over 2,070 miles?" },
-  "SEN": { "capitalEn": "Dakar", "titleHookEn": "Senegal Has a Bright Pink Lake?!", "factLeadEn": "Did you know Senegal holds mainland Africa's westernmost point and the famous pink Lake Retba?" },
-  "ROU": { "capitalEn": "Bucharest", "titleHookEn": "Home to Transylvania and Heavy Palace?!", "factLeadEn": "Did you know Romania is famous for Transylvania and the Palace of Parliament, the heaviest building on Earth?" },
-  "GTM": { "capitalEn": "Guatemala City", "titleHookEn": "Instant Coffee Was Invented Here?!", "factLeadEn": "Did you know Guatemala was the center of Maya civilization and the birthplace of instant coffee?" },
-  "NLD": { "capitalEn": "Amsterdam", "articleEn": "the ", "titleHookEn": "More Bicycles Than People Here?!", "factLeadEn": "Did you know 26% of the Netherlands sits below sea level and there are more bicycles than people?" },
-  "ECU": { "capitalEn": "Quito", "titleHookEn": "Named After the Equator + Galápagos?!", "factLeadEn": "Did you know Ecuador is named for the Equator and includes the Galápagos Islands?" },
-  "KHM": { "capitalEn": "Phnom Penh", "titleHookEn": "The Largest Religious Monument on Earth?!", "factLeadEn": "Did you know Cambodia's Angkor Wat is the world's largest religious monument and appears on its flag?" },
-  "ZWE": { "capitalEn": "Harare", "titleHookEn": "Zimbabwe Has 16 Official Languages?!", "factLeadEn": "Did you know Zimbabwe holds a Guinness World Record with 16 official national languages?" },
-  "GIN": { "capitalEn": "Conakry", "titleHookEn": "A Third of World Bauxite Is in Guinea?!", "factLeadEn": "Did you know Guinea holds roughly one-third of the world's bauxite reserves for aluminum?" },
-  "BEN": { "capitalEn": "Porto-Novo", "titleHookEn": "The Birthplace of Traditional Vodun?!", "factLeadEn": "Did you know Benin is the birthplace of traditional Vodun (Voodoo) and a vibrant West African nation?" },
-  "RWA": { "capitalEn": "Kigali", "titleHookEn": "Over 60% Women in Parliament + Plastic Ban?!", "factLeadEn": "Did you know Rwanda ranks #1 globally in women in parliament (60%+) and banned plastic bags?" },
-  "BDI": { "capitalEn": "Gitega", "titleHookEn": "UNESCO-Listed Sacred Royal Drummers?!", "factLeadEn": "Did you know Burundi's royal drumming tradition is recognized by UNESCO as world cultural heritage?" },
-  "BOL": { "capitalEn": "Sucre", "titleHookEn": "The World's Largest Salt Flat Is Here?!", "factLeadEn": "Did you know Bolivia is home to Salar de Uyuni, the world's largest salt flat, and La Paz, the highest seat of government?" },
-  "TUN": { "capitalEn": "Tunis", "titleHookEn": "Star Wars Was Filmed in Tunisia?!", "factLeadEn": "Did you know Tunisia holds the ruins of ancient Carthage and many famous Star Wars filming sites?" },
-  "SSD": { "capitalEn": "Juba", "titleHookEn": "The World's Youngest Sovereign Nation?!", "factLeadEn": "Did you know South Sudan became the world's newest internationally recognized country in 2011?" },
-  "HTI": { "capitalEn": "Port-au-Prince", "titleHookEn": "Latin America's First Independent Nation?!", "factLeadEn": "Did you know Haiti became Latin America's first independent country in 1804 and the first Black republic?" },
-  "BEL": { "capitalEn": "Brussels", "titleHookEn": "Capital of the EU & World-Famous Chocolate?!", "factLeadEn": "Did you know Belgium hosts the EU and NATO headquarters and is renowned worldwide for chocolate and waffles?" },
-  "JOR": { "capitalEn": "Amman", "titleHookEn": "Ancient Petra & Earth's Lowest Land Point?!", "factLeadEn": "Did you know Jordan is home to rose-red Petra and the Dead Sea, the lowest land elevation on Earth?" },
-  "DOM": { "capitalEn": "Santo Domingo", "articleEn": "the ", "titleHookEn": "The Oldest European City in the Americas?!", "factLeadEn": "Did you know the Dominican Republic holds Santo Domingo, the oldest European-founded city in the Americas?" },
-  "ARE": { "capitalEn": "Abu Dhabi", "articleEn": "the ", "titleHookEn": "Home to the 2,717-Foot Burj Khalifa?!", "factLeadEn": "Did you know the United Arab Emirates holds the world's tallest skyscraper, Burj Khalifa, and 88%+ expat residents?" },
-  "HND": { "capitalEn": "Tegucigalpa", "titleHookEn": "It Literally Rains Fish in Honduras?!", "factLeadEn": "Did you know Honduras's town of Yoro experiences an annual phenomenon where tiny fish fall after storms?" },
-  "CUB": { "capitalEn": "Havana", "titleHookEn": "The Largest Island in the Caribbean?!", "factLeadEn": "Did you know Cuba is the Caribbean's largest island, famous for vintage classic cars and cigars?" },
-  "TJK": { "capitalEn": "Dushanbe", "titleHookEn": "93% of Tajikistan Is Mountains?!", "factLeadEn": "Did you know mountains cover 93% of Tajikistan, home to some of the highest dams and peaks on Earth?" },
-  "PNG": { "capitalEn": "Port Moresby", "titleHookEn": "Over 840 Languages in One Country?!", "factLeadEn": "Did you know Papua New Guinea is the most linguistically diverse country on Earth with 840+ languages?" },
-  "SWE": { "capitalEn": "Stockholm", "titleHookEn": "Sweden Recycles Over 99% of Its Trash?!", "factLeadEn": "Did you know Sweden is the home of the Nobel Prize and recycles or recovers over 99% of its waste?" },
-  "CZE": { "capitalEn": "Prague", "articleEn": "the ", "titleHookEn": "The Word 'Robot' Was Invented Here?!", "factLeadEn": "Did you know Czechia ranks #1 globally in beer consumption per capita and gave the world the word 'robot'?" },
-  "PRT": { "capitalEn": "Lisbon", "titleHookEn": "Portugal Supplies Half the World's Cork?!", "factLeadEn": "Did you know Portugal has Europe's oldest unchanged borders and produces half of the world's cork?" },
-  "AZE": { "capitalEn": "Baku", "titleHookEn": "Nearly Half of Earth's Mud Volcanoes?!", "factLeadEn": "Did you know Azerbaijan—known as the 'Land of Fire'—holds nearly half of all mud volcanoes on Earth?" },
-  "GRC": { "capitalEn": "Athens", "titleHookEn": "Greece Has Nearly 6,000 Islands?!", "factLeadEn": "Did you know Greece is the birthplace of democracy and the Olympics, spanning around 6,000 islands?" },
-  "TGO": { "capitalEn": "Lomé", "titleHookEn": "Only 31 to 62 Miles Wide Across?!", "factLeadEn": "Did you know Togo is a remarkably narrow West African nation stretching north-south at just 31–62 miles wide?" },
-  "HUN": { "capitalEn": "Budapest", "titleHookEn": "The Rubik's Cube Was Invented Here?!", "factLeadEn": "Did you know Hungary is the birthplace of the Rubik's Cube and ballpoint pen, with Europe's most thermal springs?" },
-  "ISR": { "capitalEn": "Jerusalem", "titleHookEn": "A Dead Language Brought Back to Life?!", "factLeadEn": "Did you know Israel is the only country to revive an ancient language—Hebrew—into an everyday modern tongue?" },
-  "AUT": { "capitalEn": "Vienna", "titleHookEn": "The World's Oldest Zoo Opened in 1752?!", "factLeadEn": "Did you know Austria was the center for Mozart and Beethoven and holds the world's oldest zoo in Vienna?" },
-  "BLR": { "capitalEn": "Minsk", "titleHookEn": "Over 10,000 Lakes and 40% Forest?!", "factLeadEn": "Did you know Belarus is over 40% forested and dotted with more than 10,000 lakes?" },
-  "CHE": { "capitalEn": "Bern", "titleHookEn": "4 Official Languages & Neutral Since 1815?!", "factLeadEn": "Did you know Switzerland has four official languages and has stayed militarily neutral since 1815?" },
-  "SLE": { "capitalEn": "Freetown", "titleHookEn": "One of the Largest Natural Harbors?!", "factLeadEn": "Did you know Sierra Leone features one of the world's largest natural harbors and rich diamond deposits?" },
-  "LAO": { "capitalEn": "Vientiane", "titleHookEn": "Only Landlocked Country in Southeast Asia?!", "factLeadEn": "Did you know Laos is the only completely landlocked nation in Southeast Asia?" },
-  "TKM": { "capitalEn": "Ashgabat", "titleHookEn": "A Gas Crater Burning for Over 50 Years?!", "factLeadEn": "Did you know Turkmenistan is famous for the Darvaza 'Door to Hell' crater burning for 50+ years?" },
-  "LBY": { "capitalEn": "Tripoli", "titleHookEn": "Over 90% of Libya Is Desert?!", "factLeadEn": "Did you know over 90% of Libya is desert and it has recorded some of the hottest temperatures on Earth?" },
-  "KGZ": { "capitalEn": "Bishkek", "titleHookEn": "Second-Largest Alpine Lake on Earth?!", "factLeadEn": "Did you know Kyrgyzstan is home to Issyk-Kul, the second-largest high-altitude mountain lake in the world?" },
-  "PRY": { "capitalEn": "Asunción", "titleHookEn": "A National Flag With Two Different Sides?!", "factLeadEn": "Did you know Paraguay gets 100% of its electricity from hydropower and has a flag with different front and back?" },
-  "NIC": { "capitalEn": "Managua", "titleHookEn": "Bull Sharks Live in a Freshwater Lake Here?!", "factLeadEn": "Did you know Nicaragua is Central America's largest country and has freshwater Lake Nicaragua with sharks?" },
-  "BGR": { "capitalEn": "Sofia", "titleHookEn": "Where the Cyrillic Alphabet Was Born?!", "factLeadEn": "Did you know Bulgaria is the birthplace of the Cyrillic script and produces up to 85% of the world's rose oil?" },
-  "SRB": { "capitalEn": "Belgrade", "titleHookEn": "18 Roman Emperors Were Born Here?!", "factLeadEn": "Did you know Serbia is a top raspberry exporter and 18 Roman emperors were born within its modern borders?" },
-  "COG": { "capitalEn": "Brazzaville", "articleEn": "the ", "titleHookEn": "Two Capitals Facing Across One River?!", "factLeadEn": "Did you know Brazzaville and Kinshasa across the Congo River are the world's two closest capital cities?" },
-  "SLV": { "capitalEn": "San Salvador", "titleHookEn": "Smallest Nation in Central America?!", "factLeadEn": "Did you know El Salvador is Central America's smallest country and the first to adopt Bitcoin as legal tender?" },
-  "DNK": { "capitalEn": "Copenhagen", "titleHookEn": "World's Oldest Flag + Home of LEGO?!", "factLeadEn": "Did you know Denmark holds the world's oldest continuously used national flag (1219) and invented LEGO?" },
-  "SGP": { "capitalEn": "Singapore", "titleHookEn": "Chewing Gum Is Banned on Streets Here?!", "factLeadEn": "Did you know Singapore is a powerhouse city-state where selling or littering chewing gum is banned?" },
-  "LBN": { "capitalEn": "Beirut", "titleHookEn": "Home of the World's First Alphabet?!", "factLeadEn": "Did you know Lebanon was home to the Phoenicians who created the world's first alphabet?" },
-  "LBR": { "capitalEn": "Monrovia", "titleHookEn": "Africa's Oldest Independent Republic?!", "factLeadEn": "Did you know Liberia is Africa's oldest republic, founded in 1847 by freed American slaves?" },
-  "FIN": { "capitalEn": "Helsinki", "titleHookEn": "188,000 Lakes & Happiest Country?!", "factLeadEn": "Did you know Finland has 188,000 lakes and has repeatedly been ranked the happiest country in the world?" },
-  "NOR": { "capitalEn": "Oslo", "titleHookEn": "The World's Longest Road Tunnel (15 Mi)?!", "factLeadEn": "Did you know Norway features dramatic fjords and the Lærdal Tunnel, the longest road tunnel on Earth?" },
-  "PSE": { "capitalEn": "Ramallah / East Jerusalem", "titleHookEn": "Jericho: One of Earth's Oldest Cities?!", "factLeadEn": "Did you know Palestine is home to Jericho, one of the oldest continuously inhabited cities in human history?" },
-  "CAF": { "capitalEn": "Bangui", "articleEn": "the ", "titleHookEn": "Right in the Geographic Heart of Africa?!", "factLeadEn": "Did you know the Central African Republic sits near Africa's geographic center and shelters forest elephants?" },
-  "OMN": { "capitalEn": "Muscat", "titleHookEn": "The Oldest Independent Arab State?!", "factLeadEn": "Did you know Oman is the oldest independent state in the Arab world and famous for ancient frankincense?" },
-  "SVK": { "capitalEn": "Bratislava", "titleHookEn": "#1 in Cars Produced Per Capita?!", "factLeadEn": "Did you know Slovakia ranks #1 globally in car production per capita and has over 6,000 caves?" },
-  "MRT": { "capitalEn": "Nouakchott", "titleHookEn": "The Giant 'Eye of the Sahara' Is Here?!", "factLeadEn": "Did you know Mauritania is home to the Richat Structure—the 'Eye of the Sahara' visible from space?" },
-  "IRL": { "capitalEn": "Dublin", "titleHookEn": "Birthplace of Halloween & Zero Snakes?!", "factLeadEn": "Did you know Ireland is the birthplace of Halloween and has zero native snakes in the wild?" },
-  "NZL": { "capitalEn": "Wellington", "titleHookEn": "Sheep Outnumber People 5 to 1 Here?!", "factLeadEn": "Did you know New Zealand filmed Lord of the Rings and has five times more sheep than people?" },
-  "CRI": { "capitalEn": "San José", "titleHookEn": "Costa Rica Abolished Its Army in 1948?!", "factLeadEn": "Did you know Costa Rica abolished its standing army in 1948 and invested heavily in schools and nature?" },
-  "KWT": { "capitalEn": "Kuwait City", "titleHookEn": "World's Strongest Currency, Zero Rivers?!", "factLeadEn": "Did you know Kuwait has the highest-valued currency in the world and no natural rivers or lakes?" },
-  "PAN": { "capitalEn": "Panama City", "titleHookEn": "Where Ships Cross Between Two Oceans?!", "factLeadEn": "Did you know Panama links the Atlantic and Pacific Oceans through the engineering marvel of the Panama Canal?" },
-  "HRV": { "capitalEn": "Zagreb", "titleHookEn": "Croatia Invented the Necktie + 1,200 Islands?!", "factLeadEn": "Did you know Croatia is the birthplace of the necktie, has 1,200+ islands, and filmed Game of Thrones in Dubrovnik?" },
-  "GEO": { "capitalEn": "Tbilisi", "titleHookEn": "An 8,000-Year-Old Winemaking Tradition?!", "factLeadEn": "Did you know Georgia is considered the birthplace of wine with an 8,000-year-old winemaking history?" },
-  "ERI": { "capitalEn": "Asmara", "titleHookEn": "UNESCO-Listed Art Deco Capital on Red Sea?!", "factLeadEn": "Did you know Eritrea sits along the Red Sea and its capital Asmara is a UNESCO modernist gem?" },
-  "MNG": { "capitalEn": "Ulaanbaatar", "titleHookEn": "Least Densely Populated Nation on Earth?!", "factLeadEn": "Did you know Mongolia is the most sparsely populated sovereign country on Earth—about 5 people per sq mi?" },
-  "URY": { "capitalEn": "Montevideo", "titleHookEn": "Hosted & Won the First World Cup (1930)?!", "factLeadEn": "Did you know Uruguay hosted and won the very first FIFA World Cup in 1930?" },
-  "BIH": { "capitalEn": "Sarajevo", "titleHookEn": "One of Europe's Last Primeval Forests?!", "factLeadEn": "Did you know Bosnia and Herzegovina preserves Perućica, one of the last remaining primeval forests in Europe?" },
-  "QAT": { "capitalEn": "Doha", "titleHookEn": "Over 99% Urban & Top Per-Capita Wealth?!", "factLeadEn": "Did you know Qatar is over 99% urbanized and ranks among the wealthiest nations per capita?" },
-  "NAM": { "capitalEn": "Windhoek", "titleHookEn": "Home to the World's Oldest Desert?!", "factLeadEn": "Did you know Namibia holds the 55-million-year-old Namib Desert and some of the tallest sand dunes on Earth?" },
-  "MDA": { "capitalEn": "Chișinău", "titleHookEn": "124 Miles of Underground Wine Tunnels?!", "factLeadEn": "Did you know Moldova holds Mileștii Mici, the world's largest underground wine cellar stretching 124 miles?" },
-  "ARM": { "capitalEn": "Yerevan", "titleHookEn": "First Nation to Adopt Christianity (301 AD)?!", "factLeadEn": "Did you know Armenia became the first country in history to adopt Christianity as its state religion in 301 AD?" },
-  "JAM": { "capitalEn": "Kingston", "titleHookEn": "Home of Reggae and the Fastest Sprinters?!", "factLeadEn": "Did you know Jamaica is the birthplace of reggae music and record-breaking sprinter Usain Bolt?" },
-  "LTU": { "capitalEn": "Vilnius", "titleHookEn": "One of Europe's Oldest Surviving Languages?!", "factLeadEn": "Did you know Lithuanian is one of the oldest surviving Indo-European languages in Europe?" },
-  "GMB": { "capitalEn": "Banjul", "articleEn": "the ", "titleHookEn": "Mainland Africa's Smallest Country?!", "factLeadEn": "Did you know The Gambia is the smallest country on mainland Africa, shaped around the Gambia River?" },
-  "ALB": { "capitalEn": "Tirana", "titleHookEn": "Over 170,000 Concrete Bunkers Across Land?!", "factLeadEn": "Did you know Albania still has over 170,000 Cold War concrete bunkers scattered across the country?" },
-  "GAB": { "capitalEn": "Libreville", "titleHookEn": "88% of Gabon Is Tropical Rainforest?!", "factLeadEn": "Did you know lush tropical rainforests cover 88% of Gabon, protecting vast wildlife reserves?" },
-  "BWA": { "capitalEn": "Gaborone", "titleHookEn": "World's Largest Wild Elephant Population?!", "factLeadEn": "Did you know Botswana is home to the world's largest wild elephant population and the Okavango Delta?" },
-  "LSO": { "capitalEn": "Maseru", "titleHookEn": "Entire Country Over 3,280 Feet High?!", "factLeadEn": "Did you know Lesotho is the only country on Earth located entirely above 3,280 feet—the 'Kingdom in the Sky'?" },
-  "GNB": { "capitalEn": "Bissau", "titleHookEn": "80+ Islands & Major Cashew Producer?!", "factLeadEn": "Did you know Guinea-Bissau includes an 80-island archipelago and relies heavily on cashew exports?" },
-  "SVN": { "capitalEn": "Ljubljana", "titleHookEn": "Europe's Green Gem With Lake Bled?!", "factLeadEn": "Did you know Slovenia is famed for emerald Lake Bled, Postojna Cave, and Europe's green capital?" },
-  "GNQ": { "capitalEn": "Malabo", "titleHookEn": "Only African Nation With Spanish Official?!", "factLeadEn": "Did you know Equatorial Guinea is the only country in Africa where Spanish is an official language?" },
-  "LVA": { "capitalEn": "Riga", "titleHookEn": "World Capital of Art Nouveau Architecture?!", "factLeadEn": "Did you know Latvia's capital, Riga, has the highest concentration of Art Nouveau buildings in the world?" },
-  "MKD": { "capitalEn": "Skopje", "titleHookEn": "One of Europe's Oldest & Deepest Lakes?!", "factLeadEn": "Did you know North Macedonia is home to Lake Ohrid, one of the oldest and deepest lakes in Europe?" },
-  "BHR": { "capitalEn": "Manama", "titleHookEn": "A 400-Year-Old Tree Alone in the Desert?!", "factLeadEn": "Did you know Bahrain spans 33 natural islands and is famous for the 400-year-old 'Tree of Life' in the desert?" },
-  "TTO": { "capitalEn": "Port of Spain", "titleHookEn": "Birthplace of the Steelpan & Pitch Lake?!", "factLeadEn": "Did you know Trinidad and Tobago invented the steelpan drum and holds the world's largest natural asphalt lake?" },
-  "TLS": { "capitalEn": "Dili", "titleHookEn": "First New Nation of the 21st Century?!", "factLeadEn": "Did you know Timor-Leste became the first new sovereign nation of the 21st century in May 2002?" },
-  "CYP": { "capitalEn": "Nicosia", "titleHookEn": "The World's Only Divided Capital City?!", "factLeadEn": "Did you know Cyprus's capital, Nicosia, is the only divided capital city left in the world?" },
-  "EST": { "capitalEn": "Tallinn", "titleHookEn": "First Country to Vote Online Nationally?!", "factLeadEn": "Did you know Estonia is a digital pioneer—the first nation to introduce nationwide online voting?" },
-  "MUS": { "capitalEn": "Port Louis", "titleHookEn": "The Only Former Home of the Dodo Bird?!", "factLeadEn": "Did you know Mauritius was the only natural home of the extinct dodo bird?" },
-  "SWZ": { "capitalEn": "Mbabane", "titleHookEn": "Africa's Last Absolute Monarchy?!", "factLeadEn": "Did you know Eswatini—known as Swaziland until 2018—is Africa's last absolute monarchy?" },
-  "DJI": { "capitalEn": "Djibouti", "titleHookEn": "Africa's Lowest Point (-509 Feet)?!", "factLeadEn": "Did you know Djibouti holds Lake Assal, the lowest land point in Africa at 509 feet below sea level?" },
-  "FJI": { "capitalEn": "Suva", "titleHookEn": "330+ Islands on the Date Line?!", "factLeadEn": "Did you know Fiji spans over 330 tropical islands and sits right along the 180th meridian date line?" },
-  "COM": { "capitalEn": "Moroni", "articleEn": "the ", "titleHookEn": "The Perfume & Vanilla Islands of Africa?!", "factLeadEn": "Did you know the Comoros is one of the world's top producers of ylang-ylang perfume oil and vanilla?" },
-  "SLB": { "capitalEn": "Honiara", "articleEn": "the ", "titleHookEn": "An Archipelago of Over 900 Islands?!", "factLeadEn": "Did you know the Solomon Islands consist of more than 900 lush islands in the South Pacific?" },
-  "GUY": { "capitalEn": "Georgetown", "titleHookEn": "Only English-Speaking Country in S. America?!", "factLeadEn": "Did you know Guyana is the only country in South America with English as its official language?" },
-  "BTN": { "capitalEn": "Thimphu", "titleHookEn": "Measures Gross National Happiness + Carbon Negative?!", "factLeadEn": "Did you know Bhutan measures 'Gross National Happiness' instead of just GDP and is carbon-negative?" },
-  "LUX": { "capitalEn": "Luxembourg City", "titleHookEn": "First Country With 100% Free Public Transit?!", "factLeadEn": "Did you know Luxembourg became the first country in the world to make all public transit completely free?" },
-  "SUR": { "capitalEn": "Paramaribo", "titleHookEn": "93% Forest & Smallest in South America?!", "factLeadEn": "Did you know Suriname is South America's smallest independent country and 93% covered by dense forest?" },
-  "MNE": { "capitalEn": "Podgorica", "titleHookEn": "Europe's Deepest Canyon (4,265 Feet)?!", "factLeadEn": "Did you know Montenegro is home to the Tara River Canyon, the deepest canyon in Europe?" },
-  "MLT": { "capitalEn": "Valletta", "titleHookEn": "Temples Older Than Egypt's Pyramids?!", "factLeadEn": "Did you know Malta holds prehistoric megalithic temples that are even older than the Egyptian pyramids?" },
-  "MDV": { "capitalEn": "Malé", "articleEn": "the ", "titleHookEn": "The Lowest-Lying Country on Earth (5 Ft)?!", "factLeadEn": "Did you know the Maldives is the flattest and lowest-lying country in the world, averaging just 5 feet above sea level?" },
-  "CPV": { "capitalEn": "Praia", "titleHookEn": "10 Volcanic Islands & Sea Turtle Haven?!", "factLeadEn": "Did you know Cabo Verde consists of 10 Atlantic volcanic islands and is a key sea turtle nesting site?" },
-  "BRN": { "capitalEn": "Bandar Seri Begawan", "titleHookEn": "The World's Largest Residential Palace?!", "factLeadEn": "Did you know Brunei holds Istana Nurul Iman, the largest residential palace in the world?" },
-  "BLZ": { "capitalEn": "Belmopan", "titleHookEn": "Home of the Famous Great Blue Hole?!", "factLeadEn": "Did you know Belize features the iconic Great Blue Hole and the world's second-largest barrier reef?" },
-  "BHS": { "capitalEn": "Nassau", "articleEn": "the ", "titleHookEn": "700 Islands With Water Visible From Space?!", "factLeadEn": "Did you know the Bahamas has 700 islands and waters so clear they stand out clearly from space?" },
-  "ISL": { "capitalEn": "Reykjavík", "titleHookEn": "Zero Mosquitoes & 100% Green Electricity?!", "factLeadEn": "Did you know Iceland has zero mosquitoes and generates nearly 100% of its electricity from geothermal and hydro power?" },
-  "VUT": { "capitalEn": "Port Vila", "titleHookEn": "The World's Only Underwater Post Office?!", "factLeadEn": "Did you know Vanuatu operates the world's only underwater post office off Hideaway Island?" },
-  "BRB": { "capitalEn": "Bridgetown", "titleHookEn": "Where the Grapefruit Was Naturally Born?!", "factLeadEn": "Did you know the grapefruit originated right on the Caribbean island of Barbados?" },
-  "STP": { "capitalEn": "São Tomé", "titleHookEn": "Once Called the 'Chocolate Island'?!", "factLeadEn": "Did you know São Tomé and Príncipe is Africa's second-smallest nation and was once known as 'Chocolate Island'?" },
-  "WSM": { "capitalEn": "Apia", "titleHookEn": "Heart of Polynesian Culture in the Pacific?!", "factLeadEn": "Did you know Samoa is a center of Polynesian heritage and sits just east of the International Date Line?" },
-  "LCA": { "capitalEn": "Castries", "titleHookEn": "2 Nobel Laureates From One Tiny Island?!", "factLeadEn": "Did you know Saint Lucia ranks #2 globally in Nobel laureates per capita with two winners?" },
-  "KIR": { "capitalEn": "South Tarawa", "titleHookEn": "The Only Nation in All 4 Hemispheres?!", "factLeadEn": "Did you know Kiribati is the only country in the world located in all four hemispheres at once?" },
-  "SYC": { "capitalEn": "Victoria", "articleEn": "the ", "titleHookEn": "Home to the Giant 44-Pound Coco de Mer Nut?!", "factLeadEn": "Did you know the Seychelles is Africa's smallest nation and grows the Coco de Mer—the heaviest seed on Earth?" },
-  "GRD": { "capitalEn": "St. George's", "titleHookEn": "The 'Spice Island' Supplying World Nutmeg?!", "factLeadEn": "Did you know Grenada is called the 'Spice Island' and grows a huge share of the world's nutmeg?" },
-  "FSM": { "capitalEn": "Palikir", "titleHookEn": "Ancient Giant Stone Coins Used as Money?!", "factLeadEn": "Did you know Micronesia spans 607 islands, and Yap Island famously used giant carved Rai stones as currency?" },
-  "TON": { "capitalEn": "Nuku'alofa", "titleHookEn": "Never Colonized by Any European Power?!", "factLeadEn": "Did you know Tonga is the only Pacific island kingdom never formally colonized by a European power?" },
-  "VCT": { "capitalEn": "Kingstown", "titleHookEn": "Where Pirates of the Caribbean Was Filmed?!", "factLeadEn": "Did you know major scenes from 'Pirates of the Caribbean' were filmed in Saint Vincent and the Grenadines?" },
-  "ATG": { "capitalEn": "St. John's", "titleHookEn": "365 Beaches—One for Every Day of the Year?!", "factLeadEn": "Did you know Antigua and Barbuda boasts 365 white-sand beaches—one for every single day of the year?" },
-  "AND": { "capitalEn": "Andorra la Vella", "titleHookEn": "Only Nation With Catalan Official & No Army?!", "factLeadEn": "Did you know Andorra is the only country where Catalan is the sole official language, and it has no standing army?" },
-  "DMA": { "capitalEn": "Roseau", "titleHookEn": "Home to the World's 2nd Largest Boiling Lake?!", "factLeadEn": "Did you know Dominica is nicknamed the 'Nature Island' and holds the world's second-largest boiling lake?" },
-  "KNA": { "capitalEn": "Basseterre", "titleHookEn": "Smallest Sovereign Nation in the Americas?!", "factLeadEn": "Did you know Saint Kitts and Nevis is the smallest independent country in the entire Western Hemisphere?" },
-  "LIE": { "capitalEn": "Vaduz", "titleHookEn": "Double-Landlocked + Top False Teeth Maker?!", "factLeadEn": "Did you know Liechtenstein is one of only two double-landlocked nations and a world leader in false teeth production?" },
-  "MCO": { "capitalEn": "Monaco", "titleHookEn": "Over 30% of Residents Are Millionaires?!", "factLeadEn": "Did you know Monaco is the world's most densely populated nation (~49,000/sq mi) and over 30% of residents are millionaires?" },
-  "MHL": { "capitalEn": "Majuro", "articleEn": "the ", "titleHookEn": "The World's Largest Shark Sanctuary?!", "factLeadEn": "Did you know the Marshall Islands protect the world's largest shark sanctuary across nearly 770,000 sq mi of ocean?" },
-  "SMR": { "capitalEn": "San Marino", "titleHookEn": "Oldest Surviving Republic Since 301 AD?!", "factLeadEn": "Did you know San Marino was founded in 301 AD, making it the oldest surviving republic in the world?" },
-  "PLW": { "capitalEn": "Ngerulmud", "titleHookEn": "A Lake Filled With Millions of Stingless Jellyfish?!", "factLeadEn": "Did you know Palau is home to Jellyfish Lake, filled with millions of harmless golden jellyfish?" },
-  "NRU": { "capitalEn": "Yaren (de facto)", "titleHookEn": "Smallest Island Nation & No Official Capital?!", "factLeadEn": "Did you know Nauru is the world's smallest island nation and the only country with no official capital city?" },
-  "TUV": { "capitalEn": "Funafuti", "titleHookEn": "Tuvalu Earns Big Income From '.tv' Domains?!", "factLeadEn": "Did you know Tuvalu earns a major portion of its national revenue by licensing the '.tv' internet domain?" },
-  "VAT": { "capitalEn": "Vatican City", "titleHookEn": "World's Smallest Country at Just 0.19 Sq Mi?!", "factLeadEn": "Did you know Vatican City is the smallest independent country on Earth at just 0.19 square miles?" }
+  "IND": {
+    "capitalEn": "New Delhi",
+    "titleHookEn": "India Has Over 1.47 Billion People?!",
+    "factLeadEn": "Did you know India is the world's most populous nation and the birthplace of chess and zero?"
+  },
+  "CHN": {
+    "capitalEn": "Beijing",
+    "titleHookEn": "China Borders 14 Different Countries?!",
+    "factLeadEn": "Did you know China borders 14 countries and the Great Wall stretches over 13,000 miles?"
+  },
+  "USA": {
+    "capitalEn": "Washington, D.C.",
+    "articleEn": "the ",
+    "titleHookEn": "The World's First National Park Is Here?!",
+    "factLeadEn": "Did you know the United States is the world's largest economy and created the world's first national park, Yellowstone, in 1872?",
+    "factUz": "Dunyodagi eng yirik iqtisodiyot; sayyoramizdagi birinchi milliy bog' — Yelloustoun 1872-yilda shu yerda ochilgan."
+  },
+  "IDN": {
+    "capitalEn": "Jakarta",
+    "titleHookEn": "Indonesia Has Over 17,000 Islands?!",
+    "factLeadEn": "Did you know Indonesia is the world's largest island nation, made up of more than 17,000 islands?"
+  },
+  "PAK": {
+    "capitalEn": "Islamabad",
+    "titleHookEn": "The World's Highest Paved Highway Is Here?!",
+    "factLeadEn": "Did you know Pakistan is home to the Karakoram Highway, the highest paved international road on Earth?"
+  },
+  "NGA": {
+    "capitalEn": "Abuja",
+    "titleHookEn": "Nigeria's Movie Industry Beats Hollywood in Volume?!",
+    "factLeadEn": "Did you know Nigeria is Africa's most populous country and home to Nollywood, one of the largest film industries on Earth?"
+  },
+  "BRA": {
+    "capitalEn": "Brasília",
+    "titleHookEn": "60% of the Amazon Rainforest Is in Brazil?!",
+    "factLeadEn": "Did you know 60% of the Amazon rainforest lies in Brazil and it's the world's top coffee exporter?"
+  },
+  "BGD": {
+    "capitalEn": "Dhaka",
+    "titleHookEn": "Bangladesh Has Over 700 Rivers?!",
+    "factLeadEn": "Did you know Bangladesh has over 700 rivers and one of the highest population densities among major nations?"
+  },
+  "RUS": {
+    "capitalEn": "Moscow",
+    "titleHookEn": "Russia Spans 11 Time Zones?!",
+    "factLeadEn": "Did you know Russia covers about 11% of Earth's landmass and spans 11 different time zones?"
+  },
+  "ETH": {
+    "capitalEn": "Addis Ababa",
+    "titleHookEn": "Ethiopia Has 13 Months in Its Calendar?!",
+    "factLeadEn": "Did you know Ethiopia uses its own 13-month calendar and was never fully colonized?"
+  },
+  "MEX": {
+    "capitalEn": "Mexico City",
+    "titleHookEn": "Mexico Gave the World Chocolate?!",
+    "factLeadEn": "Did you know Mexico is the birthplace of chocolate, corn, and chili peppers, with 68 official Indigenous languages?"
+  },
+  "JPN": {
+    "capitalEn": "Tokyo",
+    "titleHookEn": "Japan Actually Has 14,125 Islands?!",
+    "factLeadEn": "Did you know Japan officially counts 14,125 islands and has the world's oldest continuous monarchy?",
+    "factUz": "Rasmiy qayta hisobga ko'ra 14 125 ta oroldan iborat; dunyodagi eng qadimgi uzluksiz monarxiyaga ega."
+  },
+  "EGY": {
+    "capitalEn": "Cairo",
+    "titleHookEn": "The Only Surviving Ancient Wonder Is Here?!",
+    "factLeadEn": "Did you know Egypt holds the Great Pyramids of Giza, the only surviving Wonder of the Ancient World?"
+  },
+  "PHL": {
+    "capitalEn": "Manila",
+    "articleEn": "the ",
+    "titleHookEn": "The Philippines Has 7,641 Islands?!",
+    "factLeadEn": "Did you know the Philippines is made up of over 7,600 islands?"
+  },
+  "COD": {
+    "capitalEn": "Kinshasa",
+    "articleEn": "the ",
+    "titleHookEn": "The World's Deepest River Flows Here?!",
+    "factLeadEn": "Did you know the Democratic Republic of the Congo is Africa's second-largest nation and home to the world's deepest river?"
+  },
+  "VNM": {
+    "capitalEn": "Hanoi",
+    "titleHookEn": "The World's Largest Cave Is in Vietnam?!",
+    "factLeadEn": "Did you know Vietnam is home to Son Doong, the largest cave on Earth, and is the #2 coffee exporter?"
+  },
+  "IRN": {
+    "capitalEn": "Tehran",
+    "titleHookEn": "Iran Grows 90% of the World's Saffron?!",
+    "factLeadEn": "Did you know Iran is one of the world's oldest civilizations and produces 90% of the planet's saffron?"
+  },
+  "TUR": {
+    "capitalEn": "Ankara",
+    "titleHookEn": "One City Here Sits on Two Continents?!",
+    "factLeadEn": "Did you know Turkey's largest city, Istanbul, is the only major metropolis spanning both Europe and Asia?"
+  },
+  "DEU": {
+    "capitalEn": "Berlin",
+    "titleHookEn": "Germany Has Over 20,000 Castles?!",
+    "factLeadEn": "Did you know Germany is Europe's largest economy and has over 20,000 castles and 1,500+ beer varieties?"
+  },
+  "THA": {
+    "capitalEn": "Bangkok",
+    "titleHookEn": "Thailand Was Never Colonized by Europe?!",
+    "factLeadEn": "Did you know Thailand is the only country in Southeast Asia never colonized by a European power?"
+  },
+  "TZA": {
+    "capitalEn": "Dodoma",
+    "titleHookEn": "Africa's Tallest Mountain Is in Tanzania?!",
+    "factLeadEn": "Did you know Tanzania is home to Mount Kilimanjaro, Africa's highest peak, and the famous Serengeti?"
+  },
+  "GBR": {
+    "capitalEn": "London",
+    "articleEn": "the ",
+    "titleHookEn": "The First Subway Opened Here in 1863?!",
+    "factLeadEn": "Did you know the United Kingdom created the world's first underground railway in 1863 and the first postage stamp?"
+  },
+  "FRA": {
+    "capitalEn": "Paris",
+    "titleHookEn": "France Spans 12 Time Zones Worldwide?!",
+    "factLeadEn": "Did you know France is the world's most visited country and covers 12 time zones across its territories?"
+  },
+  "ZAF": {
+    "capitalEn": "Pretoria",
+    "titleHookEn": "South Africa Has 3 Capital Cities?!",
+    "factLeadEn": "Did you know South Africa is the only country in the world with three official capital cities?"
+  },
+  "ITA": {
+    "capitalEn": "Rome",
+    "titleHookEn": "Italy Leads the World in UNESCO Sites?!",
+    "factLeadEn": "Did you know Italy ranks #1 in the world for UNESCO World Heritage Sites with 62 landmarks?",
+    "factUz": "YuNESKO merosi ro'yxatiga kiritilgan obidalar soni bo'yicha dunyoda 1-o'rinda (62 ta)."
+  },
+  "KEN": {
+    "capitalEn": "Nairobi",
+    "titleHookEn": "Kenya Produces the Fastest Marathoners?!",
+    "factLeadEn": "Did you know Kenya is the homeland of many of the fastest long-distance marathon runners in history?"
+  },
+  "MMR": {
+    "capitalEn": "Naypyidaw",
+    "titleHookEn": "2,200 Ancient Temples Stand in One Valley?!",
+    "factLeadEn": "Did you know Myanmar's Bagan valley holds more than 2,200 ancient Buddhist temples and pagodas?"
+  },
+  "COL": {
+    "capitalEn": "Bogotá",
+    "titleHookEn": "Colombia Mines Up to 90% of All Emeralds?!",
+    "factLeadEn": "Did you know Colombia produces between 70% and 90% of the world's finest emeralds?"
+  },
+  "KOR": {
+    "capitalEn": "Seoul",
+    "titleHookEn": "South Korea Has Ultra-Fast Internet?!",
+    "factLeadEn": "Did you know South Korea has one of the fastest internet networks in the world and a rich tech culture?"
+  },
+  "SDN": {
+    "capitalEn": "Khartoum",
+    "titleHookEn": "Sudan Has More Pyramids Than Egypt?!",
+    "factLeadEn": "Did you know Sudan actually has over 200 ancient Nubian pyramids—more than any other country?"
+  },
+  "UGA": {
+    "capitalEn": "Kampala",
+    "titleHookEn": "Uganda Has One of the Youngest Populations?!",
+    "factLeadEn": "Did you know the median age in Uganda is around 16, making it one of the youngest countries on Earth?"
+  },
+  "ESP": {
+    "capitalEn": "Madrid",
+    "titleHookEn": "Spain's National Anthem Has Zero Words?!",
+    "factLeadEn": "Did you know Spain produces nearly half of the world's olive oil and has a wordless national anthem?"
+  },
+  "DZA": {
+    "capitalEn": "Algiers",
+    "titleHookEn": "Africa's Largest Country Is 80% Desert?!",
+    "factLeadEn": "Did you know Algeria is Africa's largest country by area, with over 80% covered by the Sahara Desert?"
+  },
+  "IRQ": {
+    "capitalEn": "Baghdad",
+    "titleHookEn": "Writing and the Wheel Started Here?!",
+    "factLeadEn": "Did you know Iraq sits on ancient Mesopotamia, where writing, the wheel, and early laws were born?"
+  },
+  "ARG": {
+    "capitalEn": "Buenos Aires",
+    "titleHookEn": "Both the Highest and Lowest Americas Points?!",
+    "factLeadEn": "Did you know Argentina contains both the highest peak and the lowest point in the Americas?"
+  },
+  "AFG": {
+    "capitalEn": "Kabul",
+    "titleHookEn": "The Finest Lapis Lazuli Comes From Here?!",
+    "factLeadEn": "Did you know Afghanistan has mined the world's finest lapis lazuli gemstones for thousands of years?"
+  },
+  "YEM": {
+    "capitalEn": "Sanaa",
+    "titleHookEn": "500-Year-Old Mud Skyscrapers in Yemen?!",
+    "factLeadEn": "Did you know Yemen's city of Shibam is famous for 16th-century mud-brick 'skyscrapers of the desert'?"
+  },
+  "CAN": {
+    "capitalEn": "Ottawa",
+    "titleHookEn": "Canada Has Over 2 Million Lakes?!",
+    "factLeadEn": "Did you know Canada has the world's longest coastline and more than 2 million lakes?"
+  },
+  "AGO": {
+    "capitalEn": "Luanda",
+    "titleHookEn": "Angola Is Rich in Diamonds and Oil?!",
+    "factLeadEn": "Did you know Angola is a major oil and diamond producer along the southwestern coast of Africa?"
+  },
+  "UKR": {
+    "capitalEn": "Kyiv",
+    "titleHookEn": "The Largest Country Fully in Europe?!",
+    "factLeadEn": "Did you know Ukraine is the largest country entirely inside Europe and holds 25% of Earth's black soil?"
+  },
+  "MAR": {
+    "capitalEn": "Rabat",
+    "titleHookEn": "The World's Oldest University Is Here?!",
+    "factLeadEn": "Did you know Morocco is home to the University of al-Qarawiyyin, founded in 859 AD—the oldest still operating?"
+  },
+  "POL": {
+    "capitalEn": "Warsaw",
+    "titleHookEn": "World's Oldest Salt Mine & 1273 Beer Cellar?!",
+    "factLeadEn": "Did you know Poland holds the historic Wieliczka Salt Mine (13th century) and one of Europe's oldest beer cellars from 1273?",
+    "factUz": "XIII asrga oid mashhur Velichka tuz koni va 1273-yilda ochilgan tarixiy pivo yerto'lasi (Piwnica Świdnicka) Polshada joylashgan."
+  },
+  "UZB": {
+    "capitalEn": "Tashkent",
+    "titleHookEn": "One of Two Double-Landlocked Countries?!",
+    "factLeadEn": "Did you know Uzbekistan is one of only two double-landlocked countries in the entire world?"
+  },
+  "MYS": {
+    "capitalEn": "Kuala Lumpur",
+    "titleHookEn": "Home to the World's Tallest Twin Towers?!",
+    "factLeadEn": "Did you know Malaysia features the Petronas Twin Towers and the world's largest flower, the Rafflesia?"
+  },
+  "MOZ": {
+    "capitalEn": "Maputo",
+    "titleHookEn": "Only Flag Featuring a Modern Rifle?!",
+    "factLeadEn": "Did you know Mozambique is the only nation in the world with a modern AK-47 rifle on its flag?"
+  },
+  "GHA": {
+    "capitalEn": "Accra",
+    "titleHookEn": "The World's Largest Man-Made Lake Is Here?!",
+    "factLeadEn": "Did you know Ghana holds Lake Volta, the largest artificial reservoir by surface area on Earth?"
+  },
+  "PER": {
+    "capitalEn": "Lima",
+    "titleHookEn": "Peru Grows Over 3,000 Potato Varieties?!",
+    "factLeadEn": "Did you know Peru is the birthplace of the potato—with 3,000+ varieties—and home to Machu Picchu?"
+  },
+  "SAU": {
+    "capitalEn": "Riyadh",
+    "titleHookEn": "The Largest Country With Zero Rivers?!",
+    "factLeadEn": "Did you know Saudi Arabia is the largest country in the world without a single permanent river?"
+  },
+  "MDG": {
+    "capitalEn": "Antananarivo",
+    "titleHookEn": "90% of Wildlife Here Exists Nowhere Else?!",
+    "factLeadEn": "Did you know over 90% of Madagascar's wildlife and plants are found nowhere else on Earth?"
+  },
+  "CIV": {
+    "capitalEn": "Yamoussoukro",
+    "titleHookEn": "Over 40% of World Cocoa Comes From Here?!",
+    "factLeadEn": "Did you know Côte d'Ivoire grows more than 40% of the world's cocoa beans?"
+  },
+  "CMR": {
+    "capitalEn": "Yaoundé",
+    "titleHookEn": "Cameroon Has Over 250 Languages?!",
+    "factLeadEn": "Did you know Cameroon is called 'Africa in Miniature' and has more than 250 spoken languages?"
+  },
+  "NPL": {
+    "capitalEn": "Kathmandu",
+    "titleHookEn": "The Only Non-Rectangular National Flag?!",
+    "factLeadEn": "Did you know Nepal is home to Mount Everest and has the world's only non-rectangular national flag?"
+  },
+  "VEN": {
+    "capitalEn": "Caracas",
+    "titleHookEn": "The World's Tallest Waterfall Is Here?!",
+    "factLeadEn": "Did you know Venezuela holds Angel Falls, the tallest waterfall on Earth at 3,212 feet?"
+  },
+  "NER": {
+    "capitalEn": "Niamey",
+    "titleHookEn": "80% of Niger Lies Inside the Sahara?!",
+    "factLeadEn": "Did you know 80% of Niger is covered by the Sahara Desert and it has one of the highest birth rates globally?"
+  },
+  "AUS": {
+    "capitalEn": "Canberra",
+    "titleHookEn": "More Kangaroos Than People in Australia?!",
+    "factLeadEn": "Did you know Australia is the only nation governing an entire continent and has more kangaroos than people?"
+  },
+  "PRK": {
+    "capitalEn": "Pyongyang",
+    "titleHookEn": "Home to the World's Largest Football Stadium?!",
+    "factLeadEn": "Did you know North Korea's Rungrado May Day Stadium holds 114,000 people—the largest football stadium on Earth?",
+    "factUz": "Dunyodagi eng katta futbol stadioni (1-May stadioni — 114 000 o'rinli) Pxenyanda joylashgan."
+  },
+  "SYR": {
+    "capitalEn": "Damascus",
+    "titleHookEn": "The Oldest Continuously Inhabited Capital?!",
+    "factLeadEn": "Did you know Syria's capital, Damascus, is one of the oldest continuously inhabited cities in history?"
+  },
+  "MLI": {
+    "capitalEn": "Bamako",
+    "titleHookEn": "History's Richest Ruler Reigned Here?!",
+    "factLeadEn": "Did you know Mali was the heart of the ancient Mali Empire ruled by Mansa Musa, the richest person in history?"
+  },
+  "BFA": {
+    "capitalEn": "Ouagadougou",
+    "titleHookEn": "Land of Honest People: 60+ Ethnic Groups?!",
+    "factLeadEn": "Did you know Burkina Faso means 'Land of Honest People' and is home to over 60 ethnic groups?"
+  },
+  "LKA": {
+    "capitalEn": "Sri Jayawardenepura Kotte",
+    "titleHookEn": "World's First Female Prime Minister?!",
+    "factLeadEn": "Did you know Sri Lanka is famous for Ceylon tea and elected the world's first female prime minister?"
+  },
+  "MWI": {
+    "capitalEn": "Lilongwe",
+    "titleHookEn": "A Lake With the Most Fish Species?!",
+    "factLeadEn": "Did you know Lake Malawi covers a fifth of the country and holds more fish species than any other lake?"
+  },
+  "ZMB": {
+    "capitalEn": "Lusaka",
+    "titleHookEn": "Home to Mighty Victoria Falls?!",
+    "factLeadEn": "Did you know Zambia shares Victoria Falls, one of the largest and most iconic waterfalls in the world?"
+  },
+  "TCD": {
+    "capitalEn": "N'Djamena",
+    "titleHookEn": "Chad Has Over 120 Spoken Languages?!",
+    "factLeadEn": "Did you know Chad is named after Lake Chad and has more than 120 different languages spoken?"
+  },
+  "KAZ": {
+    "capitalEn": "Astana",
+    "titleHookEn": "The World's Largest Landlocked Country?!",
+    "factLeadEn": "Did you know Kazakhstan is the largest landlocked country on Earth and hosts the Baikonur Cosmodrome?"
+  },
+  "CHL": {
+    "capitalEn": "Santiago",
+    "titleHookEn": "Chile Stretches 2,670 Miles North-South?!",
+    "factLeadEn": "Did you know Chile is the longest and narrowest country on Earth and contains the dry Atacama Desert?"
+  },
+  "SOM": {
+    "capitalEn": "Mogadishu",
+    "titleHookEn": "Mainland Africa's Longest Coastline?!",
+    "factLeadEn": "Did you know Somalia has the longest coastline in mainland Africa at over 2,070 miles?"
+  },
+  "SEN": {
+    "capitalEn": "Dakar",
+    "titleHookEn": "Senegal Has a Bright Pink Lake?!",
+    "factLeadEn": "Did you know Senegal holds mainland Africa's westernmost point and the famous pink Lake Retba?"
+  },
+  "ROU": {
+    "capitalEn": "Bucharest",
+    "titleHookEn": "Home to Transylvania and Heavy Palace?!",
+    "factLeadEn": "Did you know Romania is famous for Transylvania and the Palace of Parliament, the heaviest building on Earth?"
+  },
+  "GTM": {
+    "capitalEn": "Guatemala City",
+    "titleHookEn": "Instant Coffee Was Invented Here?!",
+    "factLeadEn": "Did you know Guatemala was the center of Maya civilization and the birthplace of instant coffee?"
+  },
+  "NLD": {
+    "capitalEn": "Amsterdam",
+    "articleEn": "the ",
+    "titleHookEn": "More Bicycles Than People Here?!",
+    "factLeadEn": "Did you know 26% of the Netherlands sits below sea level and there are more bicycles than people?"
+  },
+  "ECU": {
+    "capitalEn": "Quito",
+    "titleHookEn": "Named After the Equator + Galápagos?!",
+    "factLeadEn": "Did you know Ecuador is named for the Equator and includes the Galápagos Islands?"
+  },
+  "KHM": {
+    "capitalEn": "Phnom Penh",
+    "titleHookEn": "The Largest Religious Monument on Earth?!",
+    "factLeadEn": "Did you know Cambodia's Angkor Wat is the world's largest religious monument and appears on its flag?"
+  },
+  "ZWE": {
+    "capitalEn": "Harare",
+    "titleHookEn": "Zimbabwe Has 16 Official Languages?!",
+    "factLeadEn": "Did you know Zimbabwe holds a Guinness World Record with 16 official national languages?"
+  },
+  "GIN": {
+    "capitalEn": "Conakry",
+    "titleHookEn": "A Third of World Bauxite Is in Guinea?!",
+    "factLeadEn": "Did you know Guinea holds roughly one-third of the world's bauxite reserves for aluminum?"
+  },
+  "BEN": {
+    "capitalEn": "Porto-Novo",
+    "titleHookEn": "The Birthplace of Traditional Vodun?!",
+    "factLeadEn": "Did you know Benin is the birthplace of traditional Vodun (Voodoo) and a vibrant West African nation?"
+  },
+  "RWA": {
+    "capitalEn": "Kigali",
+    "titleHookEn": "Over 60% Women in Parliament + Plastic Ban?!",
+    "factLeadEn": "Did you know Rwanda ranks #1 globally in women in parliament (60%+) and banned plastic bags?"
+  },
+  "BDI": {
+    "capitalEn": "Gitega",
+    "titleHookEn": "UNESCO-Listed Sacred Royal Drummers?!",
+    "factLeadEn": "Did you know Burundi's royal drumming tradition is recognized by UNESCO as world cultural heritage?"
+  },
+  "BOL": {
+    "capitalEn": "Sucre",
+    "titleHookEn": "The World's Largest Salt Flat Is Here?!",
+    "factLeadEn": "Did you know Bolivia is home to Salar de Uyuni, the world's largest salt flat, and La Paz, the highest seat of government?"
+  },
+  "TUN": {
+    "capitalEn": "Tunis",
+    "titleHookEn": "Star Wars Was Filmed in Tunisia?!",
+    "factLeadEn": "Did you know Tunisia holds the ruins of ancient Carthage and many famous Star Wars filming sites?"
+  },
+  "SSD": {
+    "capitalEn": "Juba",
+    "titleHookEn": "The World's Youngest Sovereign Nation?!",
+    "factLeadEn": "Did you know South Sudan became the world's newest internationally recognized country in 2011?"
+  },
+  "HTI": {
+    "capitalEn": "Port-au-Prince",
+    "titleHookEn": "Latin America's First Independent Nation?!",
+    "factLeadEn": "Did you know Haiti became Latin America's first independent country in 1804 and the first Black republic?"
+  },
+  "BEL": {
+    "capitalEn": "Brussels",
+    "titleHookEn": "Capital of the EU & World-Famous Chocolate?!",
+    "factLeadEn": "Did you know Belgium hosts the EU and NATO headquarters and is renowned worldwide for chocolate and waffles?"
+  },
+  "JOR": {
+    "capitalEn": "Amman",
+    "titleHookEn": "Ancient Petra & Earth's Lowest Land Point?!",
+    "factLeadEn": "Did you know Jordan is home to rose-red Petra and the Dead Sea, the lowest land elevation on Earth?"
+  },
+  "DOM": {
+    "capitalEn": "Santo Domingo",
+    "articleEn": "the ",
+    "titleHookEn": "The Oldest European City in the Americas?!",
+    "factLeadEn": "Did you know the Dominican Republic holds Santo Domingo, the oldest European-founded city in the Americas?"
+  },
+  "ARE": {
+    "capitalEn": "Abu Dhabi",
+    "articleEn": "the ",
+    "titleHookEn": "Home to the 2,717-Foot Burj Khalifa?!",
+    "factLeadEn": "Did you know the United Arab Emirates holds the world's tallest skyscraper, Burj Khalifa, and 88%+ expat residents?"
+  },
+  "HND": {
+    "capitalEn": "Tegucigalpa",
+    "titleHookEn": "It Literally Rains Fish in Honduras?!",
+    "factLeadEn": "Did you know Honduras's town of Yoro experiences an annual phenomenon where tiny fish fall after storms?"
+  },
+  "CUB": {
+    "capitalEn": "Havana",
+    "titleHookEn": "The Largest Island in the Caribbean?!",
+    "factLeadEn": "Did you know Cuba is the Caribbean's largest island, famous for vintage classic cars and cigars?"
+  },
+  "TJK": {
+    "capitalEn": "Dushanbe",
+    "titleHookEn": "93% of Tajikistan Is Mountains?!",
+    "factLeadEn": "Did you know mountains cover 93% of Tajikistan, home to some of the highest dams and peaks on Earth?"
+  },
+  "PNG": {
+    "capitalEn": "Port Moresby",
+    "titleHookEn": "Over 840 Languages in One Country?!",
+    "factLeadEn": "Did you know Papua New Guinea is the most linguistically diverse country on Earth with 840+ languages?"
+  },
+  "SWE": {
+    "capitalEn": "Stockholm",
+    "titleHookEn": "Less Than 1% of Sweden's Trash Hits Landfills?!",
+    "factLeadEn": "Did you know Sweden is the home of the Nobel Prize and keeps over 99% of its household waste out of landfills?",
+    "factUz": "Nobel mukofoti vatani; maishiy chiqindilarining 99% dan ortig'ini qayta ishlash va energiya olishga yo'naltiradi."
+  },
+  "CZE": {
+    "capitalEn": "Prague",
+    "articleEn": "the ",
+    "titleHookEn": "The Word 'Robot' Was Invented Here?!",
+    "factLeadEn": "Did you know Czechia ranks #1 globally in beer consumption per capita and gave the world the word 'robot'?"
+  },
+  "PRT": {
+    "capitalEn": "Lisbon",
+    "titleHookEn": "Portugal Supplies Half the World's Cork?!",
+    "factLeadEn": "Did you know Portugal has Europe's oldest unchanged borders and produces half of the world's cork?"
+  },
+  "AZE": {
+    "capitalEn": "Baku",
+    "titleHookEn": "Nearly Half of Earth's Mud Volcanoes?!",
+    "factLeadEn": "Did you know Azerbaijan—known as the 'Land of Fire'—holds nearly half of all mud volcanoes on Earth?"
+  },
+  "GRC": {
+    "capitalEn": "Athens",
+    "titleHookEn": "Greece Has Nearly 6,000 Islands?!",
+    "factLeadEn": "Did you know Greece is the birthplace of democracy and the Olympics, spanning around 6,000 islands?"
+  },
+  "TGO": {
+    "capitalEn": "Lomé",
+    "titleHookEn": "Only 31 to 62 Miles Wide Across?!",
+    "factLeadEn": "Did you know Togo is a remarkably narrow West African nation stretching north-south at just 31–62 miles wide?"
+  },
+  "HUN": {
+    "capitalEn": "Budapest",
+    "titleHookEn": "The Rubik's Cube Was Invented Here?!",
+    "factLeadEn": "Did you know Hungary is the birthplace of the Rubik's Cube and ballpoint pen, with Europe's most thermal springs?"
+  },
+  "ISR": {
+    "capitalEn": "Jerusalem",
+    "titleHookEn": "A Dead Language Brought Back to Life?!",
+    "factLeadEn": "Did you know Israel is the only country to revive an ancient language—Hebrew—into an everyday modern tongue?"
+  },
+  "AUT": {
+    "capitalEn": "Vienna",
+    "titleHookEn": "The World's Oldest Zoo Opened in 1752?!",
+    "factLeadEn": "Did you know Austria was the center for Mozart and Beethoven and holds the world's oldest zoo in Vienna?"
+  },
+  "BLR": {
+    "capitalEn": "Minsk",
+    "titleHookEn": "Over 10,000 Lakes and 40% Forest?!",
+    "factLeadEn": "Did you know Belarus is over 40% forested and dotted with more than 10,000 lakes?"
+  },
+  "CHE": {
+    "capitalEn": "Bern",
+    "titleHookEn": "4 Official Languages & Neutral Since 1815?!",
+    "factLeadEn": "Did you know Switzerland has four official languages and has stayed militarily neutral since 1815?"
+  },
+  "SLE": {
+    "capitalEn": "Freetown",
+    "titleHookEn": "One of the Largest Natural Harbors?!",
+    "factLeadEn": "Did you know Sierra Leone features one of the world's largest natural harbors and rich diamond deposits?"
+  },
+  "LAO": {
+    "capitalEn": "Vientiane",
+    "titleHookEn": "Only Landlocked Country in Southeast Asia?!",
+    "factLeadEn": "Did you know Laos is the only completely landlocked nation in Southeast Asia?"
+  },
+  "TKM": {
+    "capitalEn": "Ashgabat",
+    "titleHookEn": "A Gas Crater Burning for Over 50 Years?!",
+    "factLeadEn": "Did you know Turkmenistan is famous for the Darvaza 'Door to Hell' crater burning for 50+ years?"
+  },
+  "LBY": {
+    "capitalEn": "Tripoli",
+    "titleHookEn": "Over 90% of Libya Is Desert?!",
+    "factLeadEn": "Did you know over 90% of Libya is desert and it has recorded some of the hottest temperatures on Earth?"
+  },
+  "KGZ": {
+    "capitalEn": "Bishkek",
+    "titleHookEn": "Second-Largest Alpine Lake on Earth?!",
+    "factLeadEn": "Did you know Kyrgyzstan is home to Issyk-Kul, the second-largest high-altitude mountain lake in the world?"
+  },
+  "PRY": {
+    "capitalEn": "Asunción",
+    "titleHookEn": "A National Flag With Two Different Sides?!",
+    "factLeadEn": "Did you know Paraguay gets 100% of its electricity from hydropower and has a flag with different front and back?"
+  },
+  "NIC": {
+    "capitalEn": "Managua",
+    "titleHookEn": "Bull Sharks Live in a Freshwater Lake Here?!",
+    "factLeadEn": "Did you know Nicaragua is Central America's largest country and has freshwater Lake Nicaragua with sharks?"
+  },
+  "BGR": {
+    "capitalEn": "Sofia",
+    "titleHookEn": "Where the Cyrillic Alphabet Was Born?!",
+    "factLeadEn": "Did you know Bulgaria is the birthplace of the Cyrillic script and produces up to 85% of the world's rose oil?"
+  },
+  "SRB": {
+    "capitalEn": "Belgrade",
+    "titleHookEn": "18 Roman Emperors Were Born Here?!",
+    "factLeadEn": "Did you know Serbia is a top raspberry exporter and 18 Roman emperors were born within its modern borders?"
+  },
+  "COG": {
+    "capitalEn": "Brazzaville",
+    "articleEn": "the ",
+    "titleHookEn": "Two Capitals Facing Across One River?!",
+    "factLeadEn": "Did you know Brazzaville and Kinshasa across the Congo River are the closest capital cities separated by a river?"
+  },
+  "SLV": {
+    "capitalEn": "San Salvador",
+    "titleHookEn": "Smallest Nation in Central America?!",
+    "factLeadEn": "Did you know El Salvador is Central America's smallest country and in 2021 became the first nation to adopt Bitcoin as legal tender?",
+    "factUz": "Markaziy Amerikadagi eng kichik davlat; 2021-yilda Bitkoinni rasmiy to'lov vositasi qilgan dunyodagi birinchi mamlakat."
+  },
+  "DNK": {
+    "capitalEn": "Copenhagen",
+    "titleHookEn": "World's Oldest Flag + Home of LEGO?!",
+    "factLeadEn": "Did you know Denmark holds the world's oldest continuously used national flag (1219) and invented LEGO?"
+  },
+  "SGP": {
+    "capitalEn": "Singapore",
+    "titleHookEn": "Chewing Gum Is Banned on Streets Here?!",
+    "factLeadEn": "Did you know Singapore is a powerhouse city-state where selling or littering chewing gum is banned?"
+  },
+  "LBN": {
+    "capitalEn": "Beirut",
+    "titleHookEn": "Home of the World's First Alphabet?!",
+    "factLeadEn": "Did you know Lebanon was home to the Phoenicians who created the world's first alphabet?"
+  },
+  "LBR": {
+    "capitalEn": "Monrovia",
+    "titleHookEn": "Africa's Oldest Independent Republic?!",
+    "factLeadEn": "Did you know Liberia is Africa's oldest republic, founded in 1847 by freed American slaves?"
+  },
+  "FIN": {
+    "capitalEn": "Helsinki",
+    "titleHookEn": "188,000 Lakes & Happiest Country?!",
+    "factLeadEn": "Did you know Finland has 188,000 lakes and has repeatedly been ranked the happiest country in the world?"
+  },
+  "NOR": {
+    "capitalEn": "Oslo",
+    "titleHookEn": "The World's Longest Road Tunnel (15 Mi)?!",
+    "factLeadEn": "Did you know Norway features dramatic fjords and the Lærdal Tunnel, the longest road tunnel on Earth?"
+  },
+  "PSE": {
+    "capitalEn": "Ramallah / East Jerusalem",
+    "titleHookEn": "Jericho: One of Earth's Oldest Cities?!",
+    "factLeadEn": "Did you know Palestine is home to Jericho, one of the oldest continuously inhabited cities in human history?"
+  },
+  "CAF": {
+    "capitalEn": "Bangui",
+    "articleEn": "the ",
+    "titleHookEn": "Right in the Geographic Heart of Africa?!",
+    "factLeadEn": "Did you know the Central African Republic sits near Africa's geographic center and shelters forest elephants?"
+  },
+  "OMN": {
+    "capitalEn": "Muscat",
+    "titleHookEn": "The Oldest Independent Arab State?!",
+    "factLeadEn": "Did you know Oman is the oldest independent state in the Arab world and famous for ancient frankincense?"
+  },
+  "SVK": {
+    "capitalEn": "Bratislava",
+    "titleHookEn": "#1 in Cars Produced Per Capita?!",
+    "factLeadEn": "Did you know Slovakia ranks #1 globally in car production per capita and has over 6,000 caves?"
+  },
+  "MRT": {
+    "capitalEn": "Nouakchott",
+    "titleHookEn": "The Giant 'Eye of the Sahara' Is Here?!",
+    "factLeadEn": "Did you know Mauritania is home to the Richat Structure—the 'Eye of the Sahara' visible from space?"
+  },
+  "IRL": {
+    "capitalEn": "Dublin",
+    "titleHookEn": "Birthplace of Halloween & Zero Snakes?!",
+    "factLeadEn": "Did you know Ireland is the birthplace of Halloween and has zero native snakes in the wild?"
+  },
+  "NZL": {
+    "capitalEn": "Wellington",
+    "titleHookEn": "Sheep Outnumber People Over 4 to 1 Here?!",
+    "factLeadEn": "Did you know New Zealand filmed Lord of the Rings and has over four times more sheep than people?",
+    "factUz": "'Uzuklar hukmdori' filmi suratga olingan yurt; aholi sonidan ko'ra qo'ylar soni 4 barobardan ko'proq."
+  },
+  "CRI": {
+    "capitalEn": "San José",
+    "titleHookEn": "Costa Rica Abolished Its Army in 1948?!",
+    "factLeadEn": "Did you know Costa Rica abolished its standing army in 1948 and invested heavily in schools and nature?"
+  },
+  "KWT": {
+    "capitalEn": "Kuwait City",
+    "titleHookEn": "World's Strongest Currency, Zero Rivers?!",
+    "factLeadEn": "Did you know Kuwait has the highest-valued currency in the world and no natural rivers or lakes?"
+  },
+  "PAN": {
+    "capitalEn": "Panama City",
+    "titleHookEn": "Where Ships Cross Between Two Oceans?!",
+    "factLeadEn": "Did you know Panama links the Atlantic and Pacific Oceans through the engineering marvel of the Panama Canal?"
+  },
+  "HRV": {
+    "capitalEn": "Zagreb",
+    "titleHookEn": "Croatia Invented the Necktie + 1,200 Islands?!",
+    "factLeadEn": "Did you know Croatia is the birthplace of the necktie, has 1,200+ islands, and filmed Game of Thrones in Dubrovnik?"
+  },
+  "GEO": {
+    "capitalEn": "Tbilisi",
+    "titleHookEn": "An 8,000-Year-Old Winemaking Tradition?!",
+    "factLeadEn": "Did you know Georgia is considered the birthplace of wine with an 8,000-year-old winemaking history?"
+  },
+  "ERI": {
+    "capitalEn": "Asmara",
+    "titleHookEn": "UNESCO-Listed Art Deco Capital on Red Sea?!",
+    "factLeadEn": "Did you know Eritrea sits along the Red Sea and its capital Asmara is a UNESCO modernist gem?"
+  },
+  "MNG": {
+    "capitalEn": "Ulaanbaatar",
+    "titleHookEn": "Least Densely Populated Nation on Earth?!",
+    "factLeadEn": "Did you know Mongolia is the most sparsely populated sovereign country on Earth—about 5 people per sq mi?"
+  },
+  "URY": {
+    "capitalEn": "Montevideo",
+    "titleHookEn": "Hosted & Won the First World Cup (1930)?!",
+    "factLeadEn": "Did you know Uruguay hosted and won the very first FIFA World Cup in 1930?"
+  },
+  "BIH": {
+    "capitalEn": "Sarajevo",
+    "titleHookEn": "One of Europe's Last Primeval Forests?!",
+    "factLeadEn": "Did you know Bosnia and Herzegovina preserves Perućica, one of the last remaining primeval forests in Europe?"
+  },
+  "QAT": {
+    "capitalEn": "Doha",
+    "titleHookEn": "Over 99% Urban & Top Per-Capita Wealth?!",
+    "factLeadEn": "Did you know Qatar is over 99% urbanized and ranks among the wealthiest nations per capita?"
+  },
+  "NAM": {
+    "capitalEn": "Windhoek",
+    "titleHookEn": "Home to the World's Oldest Desert?!",
+    "factLeadEn": "Did you know Namibia holds the 55-million-year-old Namib Desert and some of the tallest sand dunes on Earth?"
+  },
+  "MDA": {
+    "capitalEn": "Chișinău",
+    "titleHookEn": "124 Miles of Underground Wine Tunnels?!",
+    "factLeadEn": "Did you know Moldova holds Mileștii Mici, the world's largest underground wine cellar stretching 124 miles?"
+  },
+  "ARM": {
+    "capitalEn": "Yerevan",
+    "titleHookEn": "First Nation to Adopt Christianity (301 AD)?!",
+    "factLeadEn": "Did you know Armenia became the first country in history to adopt Christianity as its state religion in 301 AD?"
+  },
+  "JAM": {
+    "capitalEn": "Kingston",
+    "titleHookEn": "Home of Reggae and the Fastest Sprinters?!",
+    "factLeadEn": "Did you know Jamaica is the birthplace of reggae music and record-breaking sprinter Usain Bolt?"
+  },
+  "LTU": {
+    "capitalEn": "Vilnius",
+    "titleHookEn": "One of Europe's Oldest Surviving Languages?!",
+    "factLeadEn": "Did you know Lithuanian is one of the oldest surviving Indo-European languages in Europe?"
+  },
+  "GMB": {
+    "capitalEn": "Banjul",
+    "articleEn": "the ",
+    "titleHookEn": "Mainland Africa's Smallest Country?!",
+    "factLeadEn": "Did you know The Gambia is the smallest country on mainland Africa, shaped around the Gambia River?"
+  },
+  "ALB": {
+    "capitalEn": "Tirana",
+    "titleHookEn": "Over 170,000 Concrete Bunkers Across Land?!",
+    "factLeadEn": "Did you know Albania still has over 170,000 Cold War concrete bunkers scattered across the country?"
+  },
+  "GAB": {
+    "capitalEn": "Libreville",
+    "titleHookEn": "88% of Gabon Is Tropical Rainforest?!",
+    "factLeadEn": "Did you know lush tropical rainforests cover 88% of Gabon, protecting vast wildlife reserves?"
+  },
+  "BWA": {
+    "capitalEn": "Gaborone",
+    "titleHookEn": "World's Largest Wild Elephant Population?!",
+    "factLeadEn": "Did you know Botswana is home to the world's largest wild elephant population and the Okavango Delta?"
+  },
+  "LSO": {
+    "capitalEn": "Maseru",
+    "titleHookEn": "Entire Country Over 3,280 Feet High?!",
+    "factLeadEn": "Did you know Lesotho is the only country on Earth located entirely above 3,280 feet—the 'Kingdom in the Sky'?"
+  },
+  "GNB": {
+    "capitalEn": "Bissau",
+    "titleHookEn": "80+ Islands & Major Cashew Producer?!",
+    "factLeadEn": "Did you know Guinea-Bissau includes an 80-island archipelago and relies heavily on cashew exports?"
+  },
+  "SVN": {
+    "capitalEn": "Ljubljana",
+    "titleHookEn": "Europe's Green Gem With Lake Bled?!",
+    "factLeadEn": "Did you know Slovenia is famed for emerald Lake Bled, Postojna Cave, and Ljubljana—2016's European Green Capital?",
+    "factUz": "Poytaxti Lyublyana 2016-yilda 'Yevropaning yashil poytaxti' bo'lgan; Postoyna g'ori va Bled ko'li bilan mashhur."
+  },
+  "GNQ": {
+    "capitalEn": "Ciudad de la Paz",
+    "capitalUz": "Syudad-de-la-Pas",
+    "titleHookEn": "Only African Nation With Spanish Official?!",
+    "factLeadEn": "Did you know Equatorial Guinea is the only country in Africa where Spanish is an official language?"
+  },
+  "LVA": {
+    "capitalEn": "Riga",
+    "titleHookEn": "World Capital of Art Nouveau Architecture?!",
+    "factLeadEn": "Did you know Latvia's capital, Riga, has the highest concentration of Art Nouveau buildings in the world?"
+  },
+  "MKD": {
+    "capitalEn": "Skopje",
+    "titleHookEn": "One of Europe's Oldest & Deepest Lakes?!",
+    "factLeadEn": "Did you know North Macedonia is home to Lake Ohrid, one of the oldest and deepest lakes in Europe?"
+  },
+  "BHR": {
+    "capitalEn": "Manama",
+    "titleHookEn": "A 400-Year-Old Tree Alone in the Desert?!",
+    "factLeadEn": "Did you know Bahrain spans 33 natural islands and is famous for the 400-year-old 'Tree of Life' in the desert?"
+  },
+  "TTO": {
+    "capitalEn": "Port of Spain",
+    "titleHookEn": "Birthplace of the Steelpan & Pitch Lake?!",
+    "factLeadEn": "Did you know Trinidad and Tobago invented the steelpan drum and holds the world's largest natural asphalt lake?"
+  },
+  "TLS": {
+    "capitalEn": "Dili",
+    "titleHookEn": "First New Nation of the 21st Century?!",
+    "factLeadEn": "Did you know Timor-Leste became the first new sovereign nation of the 21st century in May 2002?"
+  },
+  "CYP": {
+    "capitalEn": "Nicosia",
+    "titleHookEn": "The World's Only Divided Capital City?!",
+    "factLeadEn": "Did you know Cyprus's capital, Nicosia, is the only divided capital city left in the world?"
+  },
+  "EST": {
+    "capitalEn": "Tallinn",
+    "titleHookEn": "First Country to Vote Online Nationally?!",
+    "factLeadEn": "Did you know Estonia is a digital pioneer—the first nation to introduce nationwide online voting?"
+  },
+  "MUS": {
+    "capitalEn": "Port Louis",
+    "titleHookEn": "The Only Former Home of the Dodo Bird?!",
+    "factLeadEn": "Did you know Mauritius was the only natural home of the extinct dodo bird?"
+  },
+  "SWZ": {
+    "capitalEn": "Mbabane",
+    "titleHookEn": "Africa's Last Absolute Monarchy?!",
+    "factLeadEn": "Did you know Eswatini—known as Swaziland until 2018—is Africa's last absolute monarchy?"
+  },
+  "DJI": {
+    "capitalEn": "Djibouti",
+    "titleHookEn": "Africa's Lowest Point (-509 Feet)?!",
+    "factLeadEn": "Did you know Djibouti holds Lake Assal, the lowest land point in Africa at 509 feet below sea level?"
+  },
+  "FJI": {
+    "capitalEn": "Suva",
+    "titleHookEn": "330+ Islands on the Date Line?!",
+    "factLeadEn": "Did you know Fiji spans over 330 tropical islands and sits right along the 180th meridian date line?"
+  },
+  "COM": {
+    "capitalEn": "Moroni",
+    "articleEn": "the ",
+    "titleHookEn": "The Perfume & Vanilla Islands of Africa?!",
+    "factLeadEn": "Did you know the Comoros is one of the world's top producers of ylang-ylang perfume oil and vanilla?"
+  },
+  "SLB": {
+    "capitalEn": "Honiara",
+    "articleEn": "the ",
+    "titleHookEn": "An Archipelago of Over 900 Islands?!",
+    "factLeadEn": "Did you know the Solomon Islands consist of more than 900 lush islands in the South Pacific?"
+  },
+  "GUY": {
+    "capitalEn": "Georgetown",
+    "titleHookEn": "Only English-Speaking Country in S. America?!",
+    "factLeadEn": "Did you know Guyana is the only country in South America with English as its official language?"
+  },
+  "BTN": {
+    "capitalEn": "Thimphu",
+    "titleHookEn": "Measures Gross National Happiness + Carbon Negative?!",
+    "factLeadEn": "Did you know Bhutan measures 'Gross National Happiness' instead of just GDP and is carbon-negative?"
+  },
+  "LUX": {
+    "capitalEn": "Luxembourg City",
+    "titleHookEn": "First Country With 100% Free Public Transit?!",
+    "factLeadEn": "Did you know Luxembourg became the first country in the world to make all public transit completely free?"
+  },
+  "SUR": {
+    "capitalEn": "Paramaribo",
+    "titleHookEn": "93% Forest & Smallest in South America?!",
+    "factLeadEn": "Did you know Suriname is South America's smallest independent country and 93% covered by dense forest?"
+  },
+  "MNE": {
+    "capitalEn": "Podgorica",
+    "titleHookEn": "Europe's Deepest Canyon (4,265 Feet)?!",
+    "factLeadEn": "Did you know Montenegro is home to the Tara River Canyon, the deepest canyon in Europe?"
+  },
+  "MLT": {
+    "capitalEn": "Valletta",
+    "titleHookEn": "Temples Older Than Egypt's Pyramids?!",
+    "factLeadEn": "Did you know Malta holds prehistoric megalithic temples that are even older than the Egyptian pyramids?"
+  },
+  "MDV": {
+    "capitalEn": "Malé",
+    "articleEn": "the ",
+    "titleHookEn": "The Lowest-Lying Country on Earth (5 Ft)?!",
+    "factLeadEn": "Did you know the Maldives is the flattest and lowest-lying country in the world, averaging just 5 feet above sea level?"
+  },
+  "CPV": {
+    "capitalEn": "Praia",
+    "titleHookEn": "10 Volcanic Islands & Sea Turtle Haven?!",
+    "factLeadEn": "Did you know Cabo Verde consists of 10 Atlantic volcanic islands and is a key sea turtle nesting site?"
+  },
+  "BRN": {
+    "capitalEn": "Bandar Seri Begawan",
+    "titleHookEn": "The World's Largest Residential Palace?!",
+    "factLeadEn": "Did you know Brunei holds Istana Nurul Iman, the largest residential palace in the world?"
+  },
+  "BLZ": {
+    "capitalEn": "Belmopan",
+    "titleHookEn": "Home of the Famous Great Blue Hole?!",
+    "factLeadEn": "Did you know Belize features the iconic Great Blue Hole and the world's second-largest barrier reef?"
+  },
+  "BHS": {
+    "capitalEn": "Nassau",
+    "articleEn": "the ",
+    "titleHookEn": "700 Islands With Water Visible From Space?!",
+    "factLeadEn": "Did you know the Bahamas has 700 islands and waters so clear they stand out clearly from space?"
+  },
+  "ISL": {
+    "capitalEn": "Reykjavík",
+    "titleHookEn": "100% Renewable Power & Europe's Largest Glacier?!",
+    "factLeadEn": "Did you know Iceland generates nearly 100% of its electricity from geothermal and hydro power and holds Europe's largest glacier?",
+    "factUz": "Elektr energiyasining qariyb 100% ini geotermal va gidro manbalardan oladi; Yevropadagi eng katta muzlik (Vatnajökull) shu yerda."
+  },
+  "VUT": {
+    "capitalEn": "Port Vila",
+    "titleHookEn": "The World's Only Underwater Post Office?!",
+    "factLeadEn": "Did you know Vanuatu operates the world's only underwater post office off Hideaway Island?"
+  },
+  "BRB": {
+    "capitalEn": "Bridgetown",
+    "titleHookEn": "Where the Grapefruit Was Naturally Born?!",
+    "factLeadEn": "Did you know the grapefruit originated right on the Caribbean island of Barbados?"
+  },
+  "STP": {
+    "capitalEn": "São Tomé",
+    "titleHookEn": "Once Called the 'Chocolate Island'?!",
+    "factLeadEn": "Did you know São Tomé and Príncipe is Africa's second-smallest nation and was once known as 'Chocolate Island'?"
+  },
+  "WSM": {
+    "capitalEn": "Apia",
+    "titleHookEn": "One of the First Nations to See Each New Day?!",
+    "factLeadEn": "Did you know Samoa is a center of Polynesian heritage and sits just west of the International Date Line—among the first to welcome each new day?",
+    "factUz": "Tinch okeanidagi Polineziya madaniyatining markazi; 2011-yilda vaqt mintaqasini o'zgartirib, Yangi yilni eng birinchi kutib oladigan davlatlardan biriga aylangan."
+  },
+  "LCA": {
+    "capitalEn": "Castries",
+    "titleHookEn": "2 Nobel Laureates From One Tiny Island?!",
+    "factLeadEn": "Did you know Saint Lucia ranks #2 globally in Nobel laureates per capita with two winners?"
+  },
+  "KIR": {
+    "capitalEn": "South Tarawa",
+    "titleHookEn": "The Only Nation in All 4 Hemispheres?!",
+    "factLeadEn": "Did you know Kiribati is the only country in the world located in all four hemispheres at once?"
+  },
+  "SYC": {
+    "capitalEn": "Victoria",
+    "articleEn": "the ",
+    "titleHookEn": "Home to the Giant 44-Pound Coco de Mer Nut?!",
+    "factLeadEn": "Did you know the Seychelles is Africa's smallest nation and grows the Coco de Mer—the heaviest seed on Earth?"
+  },
+  "GRD": {
+    "capitalEn": "St. George's",
+    "titleHookEn": "The 'Spice Island' Supplying World Nutmeg?!",
+    "factLeadEn": "Did you know Grenada is called the 'Spice Island' and grows a huge share of the world's nutmeg?"
+  },
+  "FSM": {
+    "capitalEn": "Palikir",
+    "titleHookEn": "Ancient Giant Stone Coins Used as Money?!",
+    "factLeadEn": "Did you know Micronesia spans 607 islands, and Yap Island famously used giant carved Rai stones as currency?"
+  },
+  "TON": {
+    "capitalEn": "Nuku'alofa",
+    "titleHookEn": "Never Colonized by Any European Power?!",
+    "factLeadEn": "Did you know Tonga is the only Pacific island kingdom never formally colonized by a European power?"
+  },
+  "VCT": {
+    "capitalEn": "Kingstown",
+    "titleHookEn": "Where Pirates of the Caribbean Was Filmed?!",
+    "factLeadEn": "Did you know major scenes from 'Pirates of the Caribbean' were filmed in Saint Vincent and the Grenadines?"
+  },
+  "ATG": {
+    "capitalEn": "St. John's",
+    "titleHookEn": "365 Beaches—One for Every Day of the Year?!",
+    "factLeadEn": "Did you know Antigua and Barbuda boasts 365 white-sand beaches—one for every single day of the year?"
+  },
+  "AND": {
+    "capitalEn": "Andorra la Vella",
+    "titleHookEn": "Only Nation With Catalan Official & No Army?!",
+    "factLeadEn": "Did you know Andorra is the only country where Catalan is the sole official language, and it has no standing army?"
+  },
+  "DMA": {
+    "capitalEn": "Roseau",
+    "titleHookEn": "Home to the World's 2nd Largest Boiling Lake?!",
+    "factLeadEn": "Did you know Dominica is nicknamed the 'Nature Island' and holds the world's second-largest boiling lake?"
+  },
+  "KNA": {
+    "capitalEn": "Basseterre",
+    "titleHookEn": "Smallest Sovereign Nation in the Americas?!",
+    "factLeadEn": "Did you know Saint Kitts and Nevis is the smallest independent country in the entire Western Hemisphere?"
+  },
+  "LIE": {
+    "capitalEn": "Vaduz",
+    "titleHookEn": "Double-Landlocked + Top False Teeth Maker?!",
+    "factLeadEn": "Did you know Liechtenstein is one of only two double-landlocked nations and a world leader in false teeth production?"
+  },
+  "MCO": {
+    "capitalEn": "Monaco",
+    "titleHookEn": "Over 30% of Residents Are Millionaires?!",
+    "factLeadEn": "Did you know Monaco is the world's most densely populated nation (~49,000/sq mi) and over 30% of residents are millionaires?"
+  },
+  "MHL": {
+    "capitalEn": "Majuro",
+    "articleEn": "the ",
+    "titleHookEn": "The World's Largest Shark Sanctuary?!",
+    "factLeadEn": "Did you know the Marshall Islands protect the world's largest shark sanctuary across nearly 770,000 sq mi of ocean?"
+  },
+  "SMR": {
+    "capitalEn": "San Marino",
+    "titleHookEn": "Oldest Surviving Republic Since 301 AD?!",
+    "factLeadEn": "Did you know San Marino was founded in 301 AD, making it the oldest surviving republic in the world?"
+  },
+  "PLW": {
+    "capitalEn": "Ngerulmud",
+    "titleHookEn": "A Lake Filled With Millions of Stingless Jellyfish?!",
+    "factLeadEn": "Did you know Palau is home to Jellyfish Lake, filled with millions of harmless golden jellyfish?"
+  },
+  "NRU": {
+    "capitalEn": "Yaren (de facto)",
+    "titleHookEn": "Smallest Island Nation & No Official Capital?!",
+    "factLeadEn": "Did you know Nauru is the world's smallest island nation and the only country with no official capital city?"
+  },
+  "TUV": {
+    "capitalEn": "Funafuti",
+    "titleHookEn": "Tuvalu Earns Big Income From '.tv' Domains?!",
+    "factLeadEn": "Did you know Tuvalu earns a major portion of its national revenue by licensing the '.tv' internet domain?"
+  },
+  "VAT": {
+    "capitalEn": "Vatican City",
+    "titleHookEn": "World's Smallest Country at Just 0.19 Sq Mi?!",
+    "factLeadEn": "Did you know Vatican City is the smallest independent country on Earth at just 0.19 square miles?"
+  }
 }

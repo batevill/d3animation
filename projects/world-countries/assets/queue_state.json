@@ -1,6 +1,6 @@
 {
   "uz": {
-    "nextIndex": 2,
+    "nextIndex": 3,
     "completed": [
       {
         "num": 1,
@@ -13,11 +13,17 @@
         "iso3": "CHN",
         "uz": "Xitoy",
         "fileStem": "002_CHN_xitoy"
+      },
+      {
+        "num": 3,
+        "iso3": "USA",
+        "uz": "AQSH",
+        "fileStem": "003_USA_aqsh"
       }
     ]
   },
   "en": {
-    "nextIndex": 16,
+    "nextIndex": 19,
     "completed": [
       {
         "num": 1,
@@ -114,6 +120,24 @@
         "iso3": "VNM",
         "uz": "Vyetnam",
         "fileStem": "016_VNM_vietnam"
+      },
+      {
+        "num": 17,
+        "iso3": "IRN",
+        "uz": "Eron",
+        "fileStem": "017_IRN_iran"
+      },
+      {
+        "num": 18,
+        "iso3": "TUR",
+        "uz": "Turkiya",
+        "fileStem": "018_TUR_turkey"
+      },
+      {
+        "num": 19,
+        "iso3": "DEU",
+        "uz": "Germaniya",
+        "fileStem": "019_DEU_germany"
       }
     ]
   }

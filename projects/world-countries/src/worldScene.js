@@ -21,7 +21,18 @@ import {
 
 const countries110 = feature(world110, world110.objects.countries);
 const countries50 = feature(world50, world50.objects.countries);
-const byId50 = new Map(countries50.features.map((f) => [String(f.id), f]));
+const byId50 = new Map();
+for (const f of countries50.features) {
+  if (f.id == null) continue;
+  const id = String(f.id);
+  if (!byId50.has(id)) byId50.set(id, []);
+  byId50.get(id).push(f);
+}
+function getCountryFeatureCollection(worldId) {
+  if (!worldId) return null;
+  const feats = byId50.get(String(worldId));
+  return feats && feats.length > 0 ? { type: "FeatureCollection", features: feats } : null;
+}
 const graticule = geoGraticule10();
 
 function formatInt(n) {
@@ -197,6 +208,17 @@ function drawGlobe(ctx, cx, cy, r, centerLonLat, rotateOffset, t, countryFeat, a
     path(countryFeat);
     ctx.fill();
     ctx.stroke();
+  } else {
+    const fallbackPt = proj(centerLonLat);
+    if (fallbackPt) {
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(fallbackPt[0], fallbackPt[1], 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   // Globe rim
@@ -278,6 +300,17 @@ function drawZoomMapCard(ctx, x, y, w, h, country, countryFeat, t, accent) {
     path(countryFeat);
     ctx.fill();
     ctx.stroke();
+  } else {
+    const fallbackPt = proj(center);
+    if (fallbackPt) {
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(fallbackPt[0], fallbackPt[1], 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   // Capital / center pin
@@ -403,7 +436,7 @@ export function renderCountryFrame(ctx, t, timeline) {
   const lang = timeline?.lang === "en" ? "en" : "uz";
   const palette = timeline?.palette || { bg1: "#1e1b4b", bg2: "#0f172a", accent: "#fbbf24", badge: "#f59e0b" };
   const totalCountries = timeline?.totalCountries || 195;
-  const countryFeat = country.worldId ? byId50.get(String(country.worldId)) : null;
+  const countryFeat = getCountryFeatureCollection(country.worldId);
 
   const items = timeline?.items || [];
   let active = items.find((it) => t >= it.start && t <= it.end);
@@ -549,8 +582,8 @@ export function renderCountryFrame(ctx, t, timeline) {
     // Card 3: Density pill
     const densText =
       lang === "en"
-        ? `DENSITY: ${country.density} people/km²  •  RANK #${country.densityRank}`
-        : `ZICHLIK: ${country.density} kishi/km²  •  #${country.densityRank}-O‘RIN`;
+        ? `LAND DENSITY: ${country.density}/km²  •  RANK #${country.densityRank}`
+        : `ZICHLIK (QURUQLIK): ${country.density}/km²  •  #${country.densityRank}-O‘RIN`;
     drawWrappedPill(ctx, W / 2, H * 0.768, densText, "#0f172a", "#ffffff", "#4ade80", Math.round(24 * sc), W - 140);
     return;
   }
