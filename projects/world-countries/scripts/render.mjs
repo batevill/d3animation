@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportNodeCanvasVideo } from "../../../shared/exportNodeCanvas.mjs";
+import { publishVideo } from "../../../bot/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -75,3 +76,10 @@ const commitRes = spawnSync("python3", [buildAudioPath, "--commit"], { stdio: "i
 if (commitRes.status !== 0) {
   process.exit(commitRes.status ?? 1);
 }
+
+await publishVideo({
+  project: "world-countries",
+  lang: langArg,
+  videoPath: outVideoPath,
+  timeline,
+});

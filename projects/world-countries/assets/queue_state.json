@@ -23,7 +23,7 @@
     ]
   },
   "en": {
-    "nextIndex": 21,
+    "nextIndex": 22,
     "completed": [
       {
         "num": 1,
@@ -150,6 +150,12 @@
         "iso3": "THA",
         "uz": "Tailand",
         "fileStem": "021_THA_thailand"
+      },
+      {
+        "num": 22,
+        "iso3": "GBR",
+        "uz": "Buyuk Britaniya",
+        "fileStem": "022_GBR_united_kingdom"
       }
     ]
   }

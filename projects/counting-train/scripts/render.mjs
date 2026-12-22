@@ -1,8 +1,10 @@
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
 import { exportNodeCanvasVideo } from "./exportNodeCanvas.mjs";
+import { publishVideo } from "../../../bot/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -118,4 +120,15 @@ if (usePng || useChrome) {
     crf: 18,
   });
 }
+
+const timeline = fs.existsSync(timelinePath)
+  ? JSON.parse(fs.readFileSync(timelinePath, "utf8"))
+  : null;
+await publishVideo({
+  project: "counting-train",
+  lang,
+  videoPath: outVideoPath,
+  metaPath: outMetaPath,
+  timeline,
+});
 

@@ -32,6 +32,12 @@ venv/
 # Environment & secrets
 .env
 .env.*
+!bot/.env.example
+
+# Telegram local bot runtime state & logs
+bot/outbox/
+bot/state/
+bot/logs/
 
 # Logs & OS files
 *.log

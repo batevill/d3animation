@@ -7,6 +7,7 @@ import { build } from "vite";
 import { chromium } from "playwright-core";
 import { exportNodeCanvasVideo } from "../../../shared/exportNodeCanvas.mjs";
 import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
+import { publishVideo } from "../../../bot/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -255,3 +256,10 @@ if (timeline.queueMode && timeline.advanceQueue) {
     process.exit(commitRes.status ?? 1);
   }
 }
+
+await publishVideo({
+  project: "odd-one-out-3d",
+  lang,
+  videoPath: outVideoPath,
+  timeline,
+});

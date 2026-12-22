@@ -108,3 +108,195 @@ Barcha sonlar `vois/` bankidagi `0..1000` mp3 fayllariga mos bo‘lishi uchun **
 - [ ] `make math-long MIN_DUR=180` kamida `3` minut (`>= 180s`) davom etadigan, takrorlanmas variantli savollar va `.txt` vaqt kodlari bilan eksport qilishi.
 - [ ] `0` onlayn so‘rov bilan oflayn render va `make build` xatosiz yakunlanishi.
 
+---
+
+## 2. Telegram Kanalga Avto-Post Yuboruvchi Lokal Bot (`bot/`)
+
+### Maqsad
+Video generatsiyasi muvaffaqiyatli tugagach, **bitta funksiya chaqiruvi** orqali `bot/` papkasidagi jarayon ishga tushadi: u video ma’lumotlaridan tayyor shablon asosida o‘zbekcha / inglizcha post matnini yozadi va MP4 videoni Telegram kanalga yuboradi.
+
+| Parametr | Qiymat |
+| :--- | :--- |
+| Kanal | `@bilasizmi_bu_fakt` (https://t.me/bilasizmi_bu_fakt) |
+| Bot | `@Yordamchi_Postchi_Bot` (kanalda admin, **«Post Messages»** huquqi bilan) |
+| Muhit | To‘liq lokal: server, webhook, `polling` yo‘q — faqat chiquvchi `HTTPS` so‘rovlar `api.telegram.org` ga |
+| Texnologiya | `Node.js 22` (mavjud `render.mjs` lar bilan bir xil), **qo‘shimcha `npm` paketlarsiz**: `fetch`, `FormData`, `fs.openAsBlob` |
+
+### Qamrov
+- **Kiradi (barcha 7 ta mavjud video yo‘nalish):** `world-countries`, `math-quiz`, `kids-quiz` (`animals` / `colors` / `fruits`), `odd-one-out-3d`, `counting-train`, `map-facts`, `road-rules`.
+- **Kirmaydi:** video uchun alohida `thumbnail` yasash, rejalashtirilgan (`scheduled`) postlar, lokal Telegram Bot API server.
+
+---
+
+### Papka Tuzilishi
+
+```text
+bot/
+├── index.mjs           # publishVideo() — tashqaridan chaqiriladigan YAGONA funksiya
+├── worker.mjs          # Fon jarayoni: outbox navbatini ketma-ket Telegramga yuboradi
+├── cli.mjs             # make bot-* buyruqlari uchun CLI (check / preview / send / retry / status)
+├── config.mjs          # bot/.env ni o‘qish va default qiymatlar
+├── caption.mjs         # Shablon tanlash, HTML escape, 1024 belgi limitiga moslash
+├── telegram.mjs        # getMe, getChatMember, sendVideo (+ 429 / tarmoq xatosida retry)
+├── templates/
+│   ├── uz.mjs          # Har bir loyiha uchun o‘zbekcha shablon funksiyalari
+│   └── en.mjs          # Har bir loyiha uchun inglizcha shablon funksiyalari
+├── .env.example        # Namuna (gitga tushadi, token YO‘Q)
+├── .env                # Haqiqiy token (gitignored)
+├── outbox/             # Yuborilishi kutilayotgan job fayllar (gitignored)
+├── state/              # sent.jsonl, failed/, worker.lock (gitignored)
+└── logs/               # worker.log (gitignored)
+```
+
+---
+
+### 1. Yagona Chaqiruv Funksiyasi — `publishVideo()`
+
+```js
+import { publishVideo } from "../../../bot/index.mjs";
+
+await publishVideo({
+  project: "world-countries",      // world-countries | math-quiz | kids-quiz | odd-one-out-3d | counting-train | map-facts | road-rules
+  lang: "uz",                      // uz | en
+  videoPath,                       // videos/countries/uz/043_UZB_ozbekiston.mp4
+  metaPath,                        // ixtiyoriy; berilmasa videoPath dagi .mp4 → .txt
+  timeline,                        // timeline.json ning O‘ZI (obyekt), yo‘li emas
+});
+```
+
+**Qayerdan chaqiriladi:** har bir loyihaning `scripts/render.mjs` faylining **eng oxirida** — video eksporti va (bo‘lsa) navbat `--commit` i muvaffaqiyatli tugagandan **keyin**.
+- `world-countries`, `odd-one-out-3d`: `--commit` dan keyin (navbat siljimagan video kanalga ketib qolmasligi uchun).
+- `math-quiz`, `kids-quiz`: `for (const lang of langs)` sikli ichida, har bir til videosi uchun alohida (`L=all` da 2 ta post).
+- Umumiy eksportchilar ([exportNodeCanvas.mjs](shared/exportNodeCanvas.mjs), [exportVideo.mjs](shared/exportVideo.mjs)) ichiga **qo‘yilmaydi**: ularda `project` / `lang` / `.txt` ma’lumoti yo‘q va ular snapshot / preview rejimlarida ham ishlatiladi.
+
+**Funksiya nima qiladi (bloklamaydi, `< 200 ms`):**
+1. `BOT=0` yoki `AUTO_POST_ENABLED=0` yoki `.env` da token yo‘q bo‘lsa → bitta qator xabar chiqarib qaytadi, render jarayoni davom etadi.
+2. **Snapshot job yaratadi:** `bot/outbox/<YYYYMMDD_HHMMSS>_<project>_<lang>_<fileStem>.json` ichiga `project`, `lang`, `videoPath` (absolyut), `.txt` matni, `timeline` nusxasi, `width` / `height` / `duration`, `sha256`, `createdAt` yoziladi.
+   > `projects/*/assets/timeline.json` har renderda ustidan yoziladi, shuning uchun bot uni keyinroq qayta o‘qimaydi — barcha kerakli ma’lumot job ichida saqlanadi.
+3. **`bot/worker.mjs` ni alohida fon jarayoni sifatida ishga tushiradi** (`spawn(..., { detached: true, stdio: "ignore" }).unref()`, `cwd: bot/`). Worker allaqachon ishlayotgan bo‘lsa (`state/worker.lock` + PID tekshiruvi) yangisi ochilmaydi — mavjud worker yangi jobni ham oladi.
+4. Hech qachon `throw` qilmaydi: bot qismidagi har qanday xato video generatsiyasini yiqitmaydi.
+
+---
+
+### 2. Fon Jarayoni — `bot/worker.mjs`
+- `outbox/` dagi joblarni **yaratilish tartibida, birma-bir** yuboradi (parallel yuklash yo‘q).
+- **Dublikat himoyasi:** `state/sent.jsonl` da shu `sha256` bor bo‘lsa job yuborilmaydi (`make bot-send ... FORCE=1` bilan majburlash mumkin). Fakt tuzatilib qayta render qilingan video yangi `sha256` ga ega bo‘lgani uchun qayta yuboriladi.
+- **Postlar oralig‘i:** `0` — video tayyor bo‘lishi bilan darhol yuboriladi (ixtiyoriy `POST_MIN_INTERVAL_SEC` sozlamasi orqali kechiktirish mumkin, default `0`).
+- **Xatolar:**
+  - `429 Too Many Requests` → `retry_after` soniya kutib qayta urinadi.
+  - Tarmoq / `5xx` → `5s`, `30s`, `120s` kutib jami `3` urinish.
+  - `400` / `403` (noto‘g‘ri kanal, bot admin emas, caption xato) → qayta urinmaydi.
+  - Muvaffaqiyatsiz job `state/failed/` ga ko‘chiriladi va xato sababi bilan saqlanadi; `make bot-retry` ularni `outbox/` ga qaytaradi.
+- Muvaffaqiyatli yuborilgach: `state/sent.jsonl` ga `{ sha256, videoPath, project, lang, message_id, postUrl, sentAt }` yoziladi, job fayli o‘chiriladi, terminal logiga `https://t.me/bilasizmi_bu_fakt/<message_id>` chiqadi.
+- Outbox bo‘shagach worker o‘zi yopiladi va `worker.lock` ni o‘chiradi.
+
+---
+
+### 3. Post Matni: Tayyor Shablonlar (`uz` / `en`)
+
+**Tilni tanlash (`POST_LANG=match`):**
+- Har bir video qat’iy **o‘z tilida** post qilinadi: `uz` video → o‘zbekcha shablon (`templates/uz.mjs`), `en` video → inglizcha shablon (`templates/en.mjs`). `map-facts` va `road-rules` hozirda inglizcha (`lang: "en"`) bo‘lgani uchun inglizcha shablondan foydalanadi.
+
+**Ma’lumot manbai (ustuvorlik tartibida):**
+1. Job ichidagi `timeline` (aniq tuzilgan maydonlar).
+2. `.txt` metadata — faqat shablonda maydon yetishmasa zaxira sifatida; undagi YouTube’ga xos qismlar (`#shorts`, *«Like and subscribe»*, *«Shorts»*, *«obuna bo‘ling»*) olib tashlanadi.
+
+| Loyiha | `timeline` dan olinadigan maydonlar | Post mazmuni |
+| :--- | :--- | :--- |
+| `world-countries` | `country.{flag, uz, en, capitalUz, capitalEn, continentUz, regionUz, regionEn, pop, popRank, area, areaRank, factUz, factEn}` | Sarlavha, poytaxt, qit’a / mintaqa, aholi (`#o‘rin`), maydon, qiziqarli fakt, savol-CTA |
+| `math-quiz` | `mode`, `opsArg`, `level`, `problems[]`, `duration` | Mavzu (`+ − × ÷`), daraja, *«Javobni videoda ko‘rishdan oldin izohga yozing!»* — **to‘g‘ri javob postda oshkor qilinmaydi** |
+| `kids-quiz` | `topic`, `picks[]` (nomlar) | Mavzu (hayvonlar / ranglar / mevalar), ro‘yxat (`5` tadan ko‘p bo‘lsa `… +N`), ota-onalar uchun 1 qator |
+| `odd-one-out-3d` | `item`, `diffType`, `rows × cols` | *«20 ta … orasidan bittasi boshqacha!»*, *«Necha soniyada topdingiz?»* — **javob (qator / ustun) oshkor qilinmaydi** |
+| `counting-train` | `from`, `to`, `step` | *«1 dan 100 gacha sanaymiz»*, maqsadli yosh |
+| `map-facts` | `duration`, `cues[]` (`badge`, `text`) | *«5 Wild Facts About Uzbekistan»* — asosiy faktlar xulosasi va savol-CTA |
+| `road-rules` | `duration`, `cues[]` (`scene`, `text`) | *«5 Places Where Overtaking Is Forbidden»* — yo‘l qoidalari xulosasi va CTA |
+
+**Namuna (`world-countries`, `uz`):**
+```html
+🇺🇿 <b>O‘zbekiston</b>
+
+🏛 Poytaxti: Toshkent
+📍 Osiyo • Markaziy Osiyo
+👥 Aholisi: 37 724 223 (dunyoda 43-o‘rin)
+🗺 Maydoni: 448 978 km²
+
+💡 <b>Bilasizmi?</b> Dunyodagi ikki karra dengizga chiqish imkoni yo‘q ikki davlatdan biri.
+
+👇 Keyingi davlatni izohda yozing!
+
+#dunyo_davlatlari #geografiya #ozbekiston
+@bilasizmi_bu_fakt
+```
+
+**Namuna (`world-countries`, `en`):**
+```html
+🇺🇿 <b>Uzbekistan</b>
+
+🏛 Capital: Tashkent
+📍 Asia • Central Asia
+👥 Population: 37.7 million (#43 in the world)
+🗺 Area: 448,978 km²
+
+💡 <b>Did you know?</b> Uzbekistan is one of only two double-landlocked countries in the world.
+
+👇 Which country should we explore next?
+
+#countries #geography #uzbekistan
+@bilasizmi_bu_fakt
+```
+
+**Formatlash qoidalari:**
+- `parse_mode: "HTML"`; barcha dinamik qiymatlarda `&`, `<`, `>` escape qilinadi.
+- **`1024` belgi limiti** HTML teglarsiz ko‘rinadigan matnga nisbatan hisoblanadi. Oshsa, qisqartirish tartibi: (1) `kids-quiz` ro‘yxati → (2) fakt matni gap chegarasida `…` bilan → (3) xeshteglar soni. Sarlavha va `@bilasizmi_bu_fakt` imzosi hech qachon kesilmaydi.
+- Sonlar: `uz` da bo‘sh joy bilan (`37 724 223`), `en` da vergul bilan (`448,978`) yoki `million` / `billion`.
+- O‘zbekcha matnlarda `o‘`, `g‘` uchun yagona belgi (`‘`) ishlatiladi.
+
+---
+
+### 4. Telegram API (`bot/telegram.mjs`)
+- `sendVideo`: `chat_id`, `video` (`fs.openAsBlob` orqali `multipart/form-data`), `caption`, `parse_mode`, `width`, `height`, `duration` (`Math.round(timeline.duration)`), `supports_streaming: true`, `disable_notification` (`POST_SILENT`).
+- **Fayl hajmi:** Bot API `50 MB` gacha qabul qiladi (Shorts odatda `1–30 MB`).
+  - `> 49 MB` va `COMPRESS_IF_LARGE=1` bo‘lsa — `ffmpeg` bilan `bot/state/tmp/` ga davomiylikka qarab bitreyti hisoblangan `<= 48 MB` nusxa yaratiladi, yuborilgach o‘chiriladi (asl fayl o‘zgarmaydi).
+  - Aks holda job aniq sabab bilan (`file too large: 63.2 MB`) `failed/` ga tushadi.
+- Token loglarda, xato xabarlarida va job fayllarida **hech qachon** ko‘rinmaydi (URL maskalanadi).
+
+---
+
+### 5. Sozlamalar (`bot/.env`)
+
+```env
+TELEGRAM_BOT_TOKEN=            # @Yordamchi_Postchi_Bot tokeni (@BotFather dan)
+TELEGRAM_CHANNEL_ID=@bilasizmi_bu_fakt
+AUTO_POST_ENABLED=1            # 0 = render tugaganda yubormaydi
+POST_LANG=match                # har bir video o‘z tilida (uz -> uz, en -> en)
+POST_MIN_INTERVAL_SEC=0        # 0 = video tayyor bo‘lishi bilan darhol yuboriladi
+POST_SILENT=0                  # 1 = obunachilarga ovozsiz bildirishnoma
+COMPRESS_IF_LARGE=1
+DRY_RUN=0                      # 1 = yubormaydi, caption ni worker.log ga yozadi
+```
+
+**`.gitignore` ga qo‘shiladi:** `bot/outbox/`, `bot/state/`, `bot/logs/` va **`!bot/.env.example`** (hozirgi `.env.*` qoidasi namuna faylni ham yashirib qo‘yadi).
+
+---
+
+### 6. `Makefile` Buyruqlari
+
+| Buyruq | Vazifasi |
+| :--- | :--- |
+| `make country`, `make math-short-v`, `make fruits-en`, … | Odatdagidek ishlaydi; oxirida avtomatik post navbatga qo‘yiladi |
+| `make country BOT=0` | Shu bitta render uchun avto-postni o‘chiradi |
+| `make bot-check` | Token (`getMe`), kanal va botning `can_post_messages` huquqini (`getChatMember`) tekshiradi |
+| `make bot-preview VIDEO=videos/.../x.mp4` | Yubormasdan tayyor caption va belgilar sonini ko‘rsatadi |
+| `make bot-send VIDEO=videos/.../x.mp4 [FORCE=1]` | Tayyor videoni qo‘lda navbatga qo‘yadi (`project` / `lang` papka yo‘lidan, ma’lumot `.txt` dan) |
+| `make bot-status` | `outbox` / `failed` soni, oxirgi `5` ta yuborilgan post havolasi |
+| `make bot-retry` | `failed/` dagi joblarni qayta navbatga qo‘yadi |
+
+---
+
+### Tekshiruv Mezonlari
+- [ ] `make bot-check` bot va kanal huquqlarini to‘g‘ri aniqlaydi (bot admin bo‘lmasa tushunarli xato chiqaradi).
+- [ ] Barcha `7` ta loyihaning (`world-countries`, `math-quiz`, `kids-quiz`, `odd-one-out-3d`, `counting-train`, `map-facts`, `road-rules`) har biri uchun o‘z tilida `DRY_RUN=1` caption to‘g‘ri chiqadi, ko‘rinadigan matn `<= 1024` belgi, HTML Telegram tomonidan qabul qilinadi.
+- [ ] `make country` / `make math-short-v L=en` tugagach video darhol (`30–60 s` ichida) kanalda paydo bo‘ladi, `1080×1920` nisbat va davomiylik to‘g‘ri ko‘rinadi.
+- [ ] `publishVideo()` render jarayonini `200 ms` dan ortiq ushlab turmaydi; internet o‘chiq bo‘lsa ham render va navbat (`queue_state.json`) buzilmaydi, job `failed/` ga tushadi va `make bot-retry` bilan yuboriladi.
+- [ ] Ketma-ket `3` ta render qilinganda postlar aynan shu tartibda, dublikatsiz chiqadi.
+- [ ] Token gitga tushmaydi (`git status` da `bot/.env` ko‘rinmaydi), loglarda token yo‘q.

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportNodeCanvasVideo } from "../../../shared/exportNodeCanvas.mjs";
 import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
+import { publishVideo } from "../../../bot/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -128,4 +129,11 @@ for (const lang of langs) {
       crf: 18,
     });
   }
+
+  await publishVideo({
+    project: "math-quiz",
+    lang,
+    videoPath: outVideoPath,
+    timeline,
+  });
 }

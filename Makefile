@@ -8,7 +8,8 @@
 	odd3d odd3d-en odd3d-auto odd3d-list odd3d-pens odd3d-pens-en \
 	odd3d-next odd3d-next-en odd3d-status odd3d-reset \
 	odd3d-12 odd3d-15 odd3d-30 odd3d-45 odd3d-60 odd3d-90 odd3d-120 odd3d-180 \
-	math-short math-short-v math-short-h math-long math-long-v math-long-h math-voicebank
+	math-short math-short-v math-short-h math-long math-long-v math-long-h math-voicebank \
+	bot-check bot-preview bot-send bot-status bot-retry
 
 # Default parameters (override on command line, e.g. make animals L=en COUNT=10)
 L ?= uz
@@ -75,11 +76,20 @@ help:
 	@echo "7. Matematika Viktorinasi (0..1000, Variantli A/B/C/D, 9:16 va 16:9):"
 	@echo "  make math-voicebank      Matematika iboralari oflayn voicebankini yaratish (L=all|uz|en)"
 	@echo "  make math-short          15s bitta amalli video (ASPECT=9:16|16:9 OPS=mixed|add|sub|mul|div LEVEL=medium CHOICES=3 L=uz|en|all)"
-	@echo "  make math-short-v        15s vertikal (9:16, 1080x1920) video"
+	@echo "  make math-short-v        15s vertikal (9:16, 1080x1920) video UZ"
+	@echo "  make math-short-v L=en   15s vertikal (9:16, 1080x1920) video EN"
 	@echo "  make math-short-h        15s gorizontal (16:9, 1920x1080) video"
 	@echo "  make math-long           3+ min ko'p amalli video (MIN_DUR=180 ASPECT=16:9|9:16 OPS=mixed LEVEL=medium CHOICES=3 READ_OPT=0|1)"
 	@echo "  make math-long-v         3+ min vertikal (9:16) video"
 	@echo "  make math-long-h         3+ min gorizontal (16:9) video"
+	@echo ""
+	@echo "8. Telegram Avto-Post Bot (@Yordamchi_Postchi_Bot -> @bilasizmi_bu_fakt):"
+	@echo "  make bot-check           Bot tokeni va kanal admin huquqini tekshirish"
+	@echo "  make bot-preview VIDEO=... Tayyor post matnini (yubormasdan) ko'rish"
+	@echo "  make bot-send VIDEO=...  Tayyor videoni kanalga yuborish (FORCE=1)"
+	@echo "  make bot-status          Bot navbati va oxirgi yuborilgan postlar"
+	@echo "  make bot-retry           Xatolik bilan qolgan postlarni qayta yuborish"
+	@echo "  (Render paytida avto-postni vaqtincha o'chirish: BOT=0)"
 
 dev:
 	npx vite --port 5173
@@ -302,3 +312,19 @@ math-long-v:
 
 math-long-h:
 	@$(MAKE) math-long ASPECT=16:9
+
+# --- 9. Telegram Local Auto-Post Bot ---
+bot-check:
+	node bot/cli.mjs check
+
+bot-preview:
+	node bot/cli.mjs preview --video "$(VIDEO)" $(if $(PROJECT),--project "$(PROJECT)",) $(if $(filter command line,$(origin L)),--lang "$(L)",)
+
+bot-send:
+	node bot/cli.mjs send --video "$(VIDEO)" $(if $(PROJECT),--project "$(PROJECT)",) $(if $(filter command line,$(origin L)),--lang "$(L)",) $(if $(filter 1 true,$(FORCE)),--force,)
+
+bot-status:
+	node bot/cli.mjs status
+
+bot-retry:
+	node bot/cli.mjs retry

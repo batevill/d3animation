@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 28,
+    "nextIndex": 31,
     "cycle": 1,
-    "totalRendered": 28,
+    "totalRendered": 31,
     "completedInCycle": [
       {
         "num": 1,
@@ -206,14 +206,35 @@
         "diffType": "no_tab",
         "cycle": 1,
         "fileStem": "028_cans_c01_no_tab"
+      },
+      {
+        "num": 29,
+        "item": "salt_shakers",
+        "diffType": "no_holes",
+        "cycle": 1,
+        "fileStem": "029_salt_shakers_c01_no_holes"
+      },
+      {
+        "num": 30,
+        "item": "funnels",
+        "diffType": "no_spout",
+        "cycle": 1,
+        "fileStem": "030_funnels_c01_no_spout"
+      },
+      {
+        "num": 31,
+        "item": "thermoses",
+        "diffType": "open_cap",
+        "cycle": 1,
+        "fileStem": "031_thermoses_c01_open_cap"
       }
     ],
     "lastCompleted": {
-      "num": 28,
-      "item": "cans",
-      "diffType": "no_tab",
+      "num": 31,
+      "item": "thermoses",
+      "diffType": "open_cap",
       "cycle": 1,
-      "fileStem": "028_cans_c01_no_tab"
+      "fileStem": "031_thermoses_c01_open_cap"
     }
   }
 }

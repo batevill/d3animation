@@ -1,16 +1,30 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportShortsVideo } from "../../../shared/exportVideo.mjs";
+import { publishVideo } from "../../../bot/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
 const rootDir = path.resolve(projectDir, "..", "..");
+const outVideoPath = path.join(rootDir, "videos", "auto", "traffic.mp4");
+const timelinePath = path.join(projectDir, "assets", "timeline.json");
 
 await exportShortsVideo({
   entryUrlPath: "projects/road-rules/index.html",
-  outVideoPath: path.join(rootDir, "videos", "auto", "traffic.mp4"),
+  outVideoPath,
   outAudioPath: path.join(projectDir, "out", "audio.wav"),
   port: 5182,
   webgl: false,
+});
+
+const timeline = fs.existsSync(timelinePath)
+  ? JSON.parse(fs.readFileSync(timelinePath, "utf8"))
+  : null;
+await publishVideo({
+  project: "road-rules",
+  lang: "en",
+  videoPath: outVideoPath,
+  timeline,
 });
 
