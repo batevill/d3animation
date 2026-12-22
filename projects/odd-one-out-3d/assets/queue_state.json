@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 20,
+    "nextIndex": 28,
     "cycle": 1,
-    "totalRendered": 20,
+    "totalRendered": 28,
     "completedInCycle": [
       {
         "num": 1,
@@ -150,14 +150,70 @@
         "diffType": "blunt_tip",
         "cycle": 1,
         "fileStem": "020_knives_c01_blunt_tip"
+      },
+      {
+        "num": 21,
+        "item": "plates",
+        "diffType": "chipped_rim",
+        "cycle": 1,
+        "fileStem": "021_plates_c01_chipped_rim"
+      },
+      {
+        "num": 22,
+        "item": "glasses",
+        "diffType": "half_empty",
+        "cycle": 1,
+        "fileStem": "022_glasses_c01_half_empty"
+      },
+      {
+        "num": 23,
+        "item": "teapots",
+        "diffType": "no_lid",
+        "cycle": 1,
+        "fileStem": "023_teapots_c01_no_lid"
+      },
+      {
+        "num": 24,
+        "item": "pots",
+        "diffType": "one_handle",
+        "cycle": 1,
+        "fileStem": "024_pots_c01_one_handle"
+      },
+      {
+        "num": 25,
+        "item": "pans",
+        "diffType": "no_handle",
+        "cycle": 1,
+        "fileStem": "025_pans_c01_no_handle"
+      },
+      {
+        "num": 26,
+        "item": "cutting_boards",
+        "diffType": "no_hole",
+        "cycle": 1,
+        "fileStem": "026_cutting_boards_c01_no_hole"
+      },
+      {
+        "num": 27,
+        "item": "bottles",
+        "diffType": "no_cap",
+        "cycle": 1,
+        "fileStem": "027_bottles_c01_no_cap"
+      },
+      {
+        "num": 28,
+        "item": "cans",
+        "diffType": "no_tab",
+        "cycle": 1,
+        "fileStem": "028_cans_c01_no_tab"
       }
     ],
     "lastCompleted": {
-      "num": 20,
-      "item": "knives",
-      "diffType": "blunt_tip",
+      "num": 28,
+      "item": "cans",
+      "diffType": "no_tab",
       "cycle": 1,
-      "fileStem": "020_knives_c01_blunt_tip"
+      "fileStem": "028_cans_c01_no_tab"
     }
   }
 }

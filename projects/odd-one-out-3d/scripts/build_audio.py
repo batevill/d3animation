@@ -361,9 +361,9 @@ def write_youtube_metadata(txt_path, item, diff_type, cols, rows, duration, item
     singular = singularize_en(plural)
     count = cols * rows
 
-    title = f"Spot the Different {singular}! 👀 (3D Visual Test) #shorts #love #kids"
+    title = f"Spot the Different {singular}! 👀 (3D Visual Test) #shorts #love #quiz"
     if len(title.encode("utf-16-le")) // 2 > 100:
-        title = f"Spot the Different {singular}! 👀 #shorts #love #kids"
+        title = f"Spot the Different {singular}! 👀 #shorts #love #quiz"
 
     plural_after_3d = plural[3:] if plural.startswith("3D ") else plural
     obj_tag = singular.lower()
@@ -383,13 +383,10 @@ def write_youtube_metadata(txt_path, item, diff_type, cols, rows, duration, item
         "satisfying puzzle, find the difference, shorts puzzle, iq test, love, kids"
     )
 
-    pinned_comment = "Be honest: Did you find it BEFORE the reveal, or did you have to watch twice? 👀👇"
-
     body = (
         f"=== TITLE ===\n{title}\n\n"
         f"=== DESCRIPTION ===\n{description}\n\n"
         f"=== TAGS ===\n{tags}\n\n"
-        f"=== PINNED COMMENT ===\n{pinned_comment}\n"
     )
     os.makedirs(os.path.dirname(txt_path), exist_ok=True)
     with open(txt_path, "w", encoding="utf-8") as f:

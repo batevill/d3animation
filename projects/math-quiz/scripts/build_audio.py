@@ -15,6 +15,7 @@ Supports:
 import argparse
 import array
 import concurrent.futures
+from datetime import datetime
 import json
 import math
 import os
@@ -874,12 +875,8 @@ def main():
             check=True,
         )
 
-    ops_slug = args.ops.replace(",", "_").replace("+", "_")
-    dur_rounded = int(round(cursor))
-    if mode == "short":
-        default_stem = f"short_{ops_slug}_{aspect_info['tag']}_s{actual_seed}"
-    else:
-        default_stem = f"long_{ops_slug}_{dur_rounded}s_{aspect_info['tag']}_s{actual_seed}"
+    ts_prefix = datetime.now().strftime("%Y%m%d_%H%M%S")
+    default_stem = f"math_{ts_prefix}"
 
     file_stem = args.out_name or default_stem
     timeline = {

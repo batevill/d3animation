@@ -23,7 +23,7 @@
     ]
   },
   "en": {
-    "nextIndex": 19,
+    "nextIndex": 21,
     "completed": [
       {
         "num": 1,
@@ -138,6 +138,18 @@
         "iso3": "DEU",
         "uz": "Germaniya",
         "fileStem": "019_DEU_germany"
+      },
+      {
+        "num": 20,
+        "iso3": "TZA",
+        "uz": "Tanzaniya",
+        "fileStem": "020_TZA_tanzania"
+      },
+      {
+        "num": 21,
+        "iso3": "THA",
+        "uz": "Tailand",
+        "fileStem": "021_THA_thailand"
       }
     ]
   }
