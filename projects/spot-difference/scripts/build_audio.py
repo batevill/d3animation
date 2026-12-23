@@ -171,36 +171,51 @@ def write_youtube_txt(meta_path, timeline, diffs):
     suffix = f" ({s_name})" if s_name else ""
 
     if lang == "uz":
-        title = f"15 soniyada {count_uz} topa olasizmi? 👀🔥{suffix} #shorts"
+        title = f"15 soniyada {count_uz} topa olasizmi? 👀🔥{suffix} #shorts #love"
         if len(title) > 100:
-            title = f"15 soniyada {count_uz} topa olasizmi? 👀🔥 #shorts"
+            title = f"15 soniyada {count_uz} topa olasizmi? 👀🔥 #shorts #love"
         desc = (
-            f"15 soniya ichida ikkita rasm orasidagi {count_uz} topa olasizmi?\n"
-            "Javoblar videoda ko'rsatilmaydi — nechtasini topganingizni izohda yozib qoldiring!\n\n"
-            "Diqqat va kuzatuvchanlikni sinovdan o'tkazing. Video yoqqan bo'lsa layk bosing va obuna bo'ling!"
+            f"15 soniya ichida ikkita rasm orasidagi {count_uz} topa olasizmi? 👀\n"
+            "Javoblar videoda ko'rsatilmaydi — nechtasini topganingizni izohda yozib qoldiring! 👇\n\n"
+            "🎯 Ko'z o'tkirligi, diqqat va kuzatuvchanlikni sinovdan o'tkazing.\n"
+            "🔔 Har kuni yangi mantiqiy o'yinlar va boshqotirmalar uchun layk bosing va obuna bo'ling!\n\n"
+            "#girl #love #kids #farqniTop #diqqatSinovi #boshqotirma #kozSinovi #shorts"
         )
-        hashtags = "#farqnitop #diqqatsinovi #boshqotirma #shorts #uzbek"
-        tags = "farqni top, farqlar, diqqat sinovi, boshqotirma, test, shorts, uzbekcha"
+        tags = (
+            "farqni top, 5 ta farq, barcha farqlarni top, diqqat sinovi, ko'z sinovi, "
+            "boshqotirma, mantiqiy test, bolalar uchun o'yin, kuzatuvchanlik testi, "
+            "15 soniya challenge, spot the difference, find the difference, visual puzzle, "
+            "brain teaser, eye test, iq test, love, girl, kids, shorts"
+        )
     else:
-        title = f"Can You Spot {count_en} in 15 Seconds? 👀🔥{suffix} #shorts"
+        title = f"Can You Spot {count_en} in 15 Seconds? 👀🔥{suffix} #shorts #love"
         if len(title) > 100:
-            title = f"Can You Spot {count_en} in 15 Seconds? 👀🔥 #shorts"
+            title = f"Can You Spot {count_en} in 15 Seconds? 👀🔥 #shorts #love"
         desc = (
-            f"Can you find {count_en.lower()} between these two images in just 15 seconds?\n"
-            "Answers are NOT shown in the video — comment how many you spotted!\n\n"
-            "Test your eyes and attention to detail. Like and subscribe for daily visual puzzles!"
+            f"Can your eyes find {count_en.lower()} between these two pictures in just 15 seconds? 👀\n"
+            "Answers are NOT shown in the video — comment how many you spotted! 👇\n\n"
+            "🎯 Challenge your brain, focus, and observation skills!\n"
+            "🔔 Like and subscribe for daily spot-the-difference games and visual puzzles!\n\n"
+            "#girl #love #kids #spotTheDifference #findTheDifference #eyeTest #visualPuzzle #shorts"
         )
-        hashtags = "#spotthedifference #findthedifference #brainteaser #shorts #puzzle"
-        tags = "spot the difference, find the difference, visual puzzle, brain teaser, shorts"
+        tags = (
+            "spot the difference, find the difference, 5 differences, 15 second challenge, "
+            "eye test, visual puzzle, brain teaser, observation test, hidden differences, "
+            "puzzle game, kids puzzle, mind game, attention test, iq test, shorts puzzle, "
+            "find the differences for kids, visual challenge, love, girl, kids"
+        )
 
-    diff_lines = "\n".join(f"  {i+1}. {d}" for i, d in enumerate(diffs)) if diffs else "  (Rasmdagi farqlar)"
+    if len(tags) > 500:
+        tags = tags[:497].rsplit(",", 1)[0].strip()
+
     body = (
-        f"TITLE:\n{title}\n\n"
-        f"DESCRIPTION:\n{desc}\n\n{hashtags}\n\n"
-        f"TAGS:\n{tags}\n\n"
+        f"=== TITLE ===\n{title}\n\n"
+        f"=== DESCRIPTION ===\n{desc}\n\n"
+        f"=== TAGS ===\n{tags}\n"
     )
     if diffs:
-        body += f"--- [MUALLIF / PINNED COMMENT UCHUN — {len(diffs)} TA FARQ] ---\n{diff_lines}\n"
+        diff_lines = "\n".join(f"  {i+1}. {d}" for i, d in enumerate(diffs))
+        body += f"\n--- [MUALLIF / PINNED COMMENT UCHUN — {len(diffs)} TA FARQ] ---\n{diff_lines}\n"
     os.makedirs(os.path.dirname(meta_path), exist_ok=True)
     with open(meta_path, "w", encoding="utf-8") as f:
         f.write(body)

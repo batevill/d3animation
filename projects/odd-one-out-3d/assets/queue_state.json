@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 32,
+    "nextIndex": 35,
     "cycle": 1,
-    "totalRendered": 32,
+    "totalRendered": 35,
     "completedInCycle": [
       {
         "num": 1,
@@ -234,14 +234,35 @@
         "diffType": "straight",
         "cycle": 1,
         "fileStem": "032_straws_c01_straight"
+      },
+      {
+        "num": 33,
+        "item": "smartphones",
+        "diffType": "missing_lens",
+        "cycle": 1,
+        "fileStem": "033_smartphones_c01_missing_lens"
+      },
+      {
+        "num": 34,
+        "item": "earbuds",
+        "diffType": "open_lid",
+        "cycle": 1,
+        "fileStem": "034_earbuds_c01_open_lid"
+      },
+      {
+        "num": 35,
+        "item": "mice",
+        "diffType": "no_wheel",
+        "cycle": 1,
+        "fileStem": "035_mice_c01_no_wheel"
       }
     ],
     "lastCompleted": {
-      "num": 32,
-      "item": "straws",
-      "diffType": "straight",
+      "num": 35,
+      "item": "mice",
+      "diffType": "no_wheel",
       "cycle": 1,
-      "fileStem": "032_straws_c01_straight"
+      "fileStem": "035_mice_c01_no_wheel"
     }
   }
 }
