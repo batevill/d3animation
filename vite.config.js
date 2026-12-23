@@ -443,6 +443,70 @@ function attachStaticMp3DownloadGuard(middlewares) {
   });
 }
 
+function attachSpotMiddleware(middlewares) {
+  const store = createWebAudioSessionStore(path.resolve("projects/spot-difference/out/web_sessions"));
+
+  middlewares.use("/api/spot-audio", (req, res) => store.handleAudioRequest(req, res));
+
+  middlewares.use("/api/spot-frame", (req, res) => {
+    const url = new URL(req.url || "", "http://localhost");
+    const sid = (url.searchParams.get("sid") || "").replace(/[^a-f0-9]/gi, "");
+    const which = url.searchParams.get("which") === "b" ? "frame_b.png" : "frame_a.png";
+    const file = path.resolve("projects/spot-difference/out/web_sessions", sid, which);
+    if (!fs.existsSync(file)) {
+      res.statusCode = 404;
+      res.end("Frame not found");
+      return;
+    }
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", "no-store");
+    fs.createReadStream(file).pipe(res);
+  });
+
+  middlewares.use("/api/spot-build", (req, res) => {
+    const url = new URL(req.url || "", "http://localhost");
+    const scene = (url.searchParams.get("scene") || "random").replace(/[^a-zA-Z0-9_-]/g, "");
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
+    const seedParam = url.searchParams.get("seed");
+
+    const session = store.allocate();
+    const args = [
+      path.resolve("projects/spot-difference/scripts/web_build.mjs"),
+      "--scene", scene,
+      "--lang", lang,
+      "--out-dir", session.dir,
+      "--timeline-out", session.timelinePath,
+      "--mp3-out", session.mp3Path,
+    ];
+    if (seedParam && /^\d+$/.test(seedParam)) args.push("--seed", seedParam);
+
+    const proc = spawn("node", args);
+    let stderr = "";
+    proc.stderr.on("data", (d) => (stderr += d.toString()));
+    proc.on("close", (code) => {
+      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+        fs.rmSync(session.dir, { recursive: true, force: true });
+        res.statusCode = 500;
+        res.end(stderr || "Spot difference generation failed");
+        return;
+      }
+      store.register(session);
+      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(
+        JSON.stringify({
+          sessionId: session.sid,
+          timeline,
+          audioUrl: `/api/spot-audio?sid=${session.sid}&token=${session.token}`,
+          frameAUrl: `/api/spot-frame?sid=${session.sid}&which=a`,
+          frameBUrl: `/api/spot-frame?sid=${session.sid}&which=b`,
+        })
+      );
+    });
+  });
+}
+
 function countingGeneratorPlugin() {
   return {
     name: "counting-generator-api",
@@ -452,6 +516,7 @@ function countingGeneratorPlugin() {
       attachQuizMiddleware(server.middlewares);
       attachMathMiddleware(server.middlewares);
       attachWorldCountriesMiddleware(server.middlewares);
+      attachSpotMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
       attachStaticMp3DownloadGuard(server.middlewares);
@@ -459,6 +524,7 @@ function countingGeneratorPlugin() {
       attachQuizMiddleware(server.middlewares);
       attachMathMiddleware(server.middlewares);
       attachWorldCountriesMiddleware(server.middlewares);
+      attachSpotMiddleware(server.middlewares);
     },
   };
 }

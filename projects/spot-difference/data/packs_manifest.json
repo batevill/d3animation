@@ -1,0 +1,448 @@
+{
+  "total": 34,
+  "skipped": [],
+  "packs": [
+    {
+      "index": 1,
+      "id": "10_creative_spot_the_difference_lesson_ideas_to_",
+      "sourceFile": "10 Creative spot the difference lesson ideas to use during your classes.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        592,
+        329
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/10_creative_spot_the_difference_lesson_ideas_to_/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/10_creative_spot_the_difference_lesson_ideas_to_/frame_b.png"
+    },
+    {
+      "index": 2,
+      "id": "1143281055437348416",
+      "sourceFile": "1143281055437348416.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        698,
+        370
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/1143281055437348416/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/1143281055437348416/frame_b.png"
+    },
+    {
+      "index": 3,
+      "id": "15_challenging_spot_the_difference_images_only_s",
+      "sourceFile": "15 Challenging Spot the Difference Images Only Sherlock Would Notice.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        727,
+        462
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/15_challenging_spot_the_difference_images_only_s/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/15_challenging_spot_the_difference_images_only_s/frame_b.png"
+    },
+    {
+      "index": 4,
+      "id": "20_free_spot_the_difference_printables_kids_can_",
+      "sourceFile": "20 Free Spot the Difference Printables Kids Can't Stop Solving.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        728,
+        502
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/20_free_spot_the_difference_printables_kids_can_/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/20_free_spot_the_difference_printables_kids_can_/frame_b.png"
+    },
+    {
+      "index": 5,
+      "id": "395331673547400084",
+      "sourceFile": "395331673547400084.jpeg",
+      "layout": "horizontal",
+      "diffCount": null,
+      "cropSize": [
+        381,
+        112
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/395331673547400084/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/395331673547400084/frame_b.png"
+    },
+    {
+      "index": 6,
+      "id": "can_you_find_3_differences_before_time_runs_out",
+      "sourceFile": "Can You Find 3 Differences Before Time Runs Out_.jpeg",
+      "layout": "vertical",
+      "diffCount": 3,
+      "cropSize": [
+        728,
+        564
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_find_3_differences_before_time_runs_out/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_find_3_differences_before_time_runs_out/frame_b.png"
+    },
+    {
+      "index": 7,
+      "id": "can_you_spot_5_differences",
+      "sourceFile": "Can You Spot 5 Differences_.jpeg",
+      "layout": "vertical",
+      "diffCount": 5,
+      "cropSize": [
+        728,
+        463
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_spot_5_differences/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_spot_5_differences/frame_b.png"
+    },
+    {
+      "index": 8,
+      "id": "can_you_find_all_hidden",
+      "sourceFile": "Can you find all hidden….jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        704,
+        418
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_find_all_hidden/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_you_find_all_hidden/frame_b.png"
+    },
+    {
+      "index": 9,
+      "id": "forest_picnic_can_you_spot_the_3_differences",
+      "sourceFile": "FOREST PICNIC_ CAN YOU SPOT THE 3 DIFFERENCES_.jpeg",
+      "layout": "vertical_gap",
+      "diffCount": 3,
+      "cropSize": [
+        736,
+        495
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/forest_picnic_can_you_spot_the_3_differences/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/forest_picnic_can_you_spot_the_3_differences/frame_b.png"
+    },
+    {
+      "index": 10,
+      "id": "find_12_differences_between_pictures_of_turtle_p",
+      "sourceFile": "Find 12 Differences Between Pictures of Turtle Puzzle _ Free printable worksheets.jpeg",
+      "layout": "vertical",
+      "diffCount": 12,
+      "cropSize": [
+        501,
+        498
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_12_differences_between_pictures_of_turtle_p/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_12_differences_between_pictures_of_turtle_p/frame_b.png"
+    },
+    {
+      "index": 11,
+      "id": "find_5_difference",
+      "sourceFile": "Find 5 Difference 👀.jpeg",
+      "layout": "vertical",
+      "diffCount": 5,
+      "cropSize": [
+        683,
+        464
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_5_difference/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_5_difference/frame_b.png"
+    },
+    {
+      "index": 12,
+      "id": "find_four_differences_kid_going_to_school_activi",
+      "sourceFile": "Find Four Differences Kid Going to School Activity.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        708,
+        408
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_four_differences_kid_going_to_school_activi/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_four_differences_kid_going_to_school_activi/frame_b.png"
+    },
+    {
+      "index": 13,
+      "id": "find_all_hidden_defrence",
+      "sourceFile": "Find all hidden defrence ___….jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        596,
+        478
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_all_hidden_defrence/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_all_hidden_defrence/frame_b.png"
+    },
+    {
+      "index": 14,
+      "id": "find_the_7_differences_cozy_fall_spot_the_differ",
+      "sourceFile": "Find the 7 Differences — Cozy Fall Spot-the-Difference Puzzle.jpeg",
+      "layout": "vertical",
+      "diffCount": 7,
+      "cropSize": [
+        728,
+        468
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_7_differences_cozy_fall_spot_the_differ/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_7_differences_cozy_fall_spot_the_differ/frame_b.png"
+    },
+    {
+      "index": 15,
+      "id": "find_the_differences",
+      "sourceFile": "Find the differences.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        611,
+        401
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_differences/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_differences/frame_b.png"
+    },
+    {
+      "index": 16,
+      "id": "fox_spot_the_difference_printable_find_6_differe",
+      "sourceFile": "Fox Spot the Difference Printable _ Find 6 Differences for Kids.jpeg",
+      "layout": "horizontal",
+      "diffCount": 6,
+      "cropSize": [
+        341,
+        435
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/fox_spot_the_difference_printable_find_6_differe/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/fox_spot_the_difference_printable_find_6_differe/frame_b.png"
+    },
+    {
+      "index": 17,
+      "id": "fun_spot_the_difference_activity_for_toddlers_ag",
+      "sourceFile": "Fun Spot the Difference Activity for Toddlers Ages 3–5 (1).jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        680,
+        360
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/fun_spot_the_difference_activity_for_toddlers_ag/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/fun_spot_the_difference_activity_for_toddlers_ag/frame_b.png"
+    },
+    {
+      "index": 18,
+      "id": "kids_printable_activity_spot_the_difference",
+      "sourceFile": "Kids Printable Activity - Spot the difference.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        701,
+        449
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/kids_printable_activity_spot_the_difference/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/kids_printable_activity_spot_the_difference/frame_b.png"
+    },
+    {
+      "index": 19,
+      "id": "spot_3_differences_challenge_test_your_eyes",
+      "sourceFile": "Spot 3 Differences Challenge 🔍 _ Test Your Eyes.jpeg",
+      "layout": "vertical",
+      "diffCount": 3,
+      "cropSize": [
+        728,
+        558
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_3_differences_challenge_test_your_eyes/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_3_differences_challenge_test_your_eyes/frame_b.png"
+    },
+    {
+      "index": 20,
+      "id": "spot_5_differences_in_family_scene_free_download",
+      "sourceFile": "Spot 5 Differences in Family Scene – Free Download.jpeg",
+      "layout": "vertical",
+      "diffCount": 5,
+      "cropSize": [
+        704,
+        453
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_5_differences_in_family_scene_free_download/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_5_differences_in_family_scene_free_download/frame_b.png"
+    },
+    {
+      "index": 21,
+      "id": "spot_5_differences_cozy_winter_baking_kitchen_pu",
+      "sourceFile": "Spot 5 Differences — Cozy Winter Baking Kitchen Puzzle _ Brain Teaser for Adults (1).jpeg",
+      "layout": "vertical",
+      "diffCount": 5,
+      "cropSize": [
+        728,
+        498
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_5_differences_cozy_winter_baking_kitchen_pu/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_5_differences_cozy_winter_baking_kitchen_pu/frame_b.png"
+    },
+    {
+      "index": 22,
+      "id": "spot_7_differences_snowy_christmas_ferris_wheel_",
+      "sourceFile": "Spot 7 Differences — Snowy Christmas Ferris Wheel Puzzle _ Brain Teaser.jpeg",
+      "layout": "vertical",
+      "diffCount": 7,
+      "cropSize": [
+        728,
+        482
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_7_differences_snowy_christmas_ferris_wheel_/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_7_differences_snowy_christmas_ferris_wheel_/frame_b.png"
+    },
+    {
+      "index": 23,
+      "id": "spot_the_difference_printable_printables_mania",
+      "sourceFile": "Spot The Difference Printable - Printables Mania.jpeg",
+      "layout": "vertical_gap",
+      "diffCount": null,
+      "cropSize": [
+        724,
+        398
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_printable_printables_mania/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_printable_printables_mania/frame_b.png"
+    },
+    {
+      "index": 24,
+      "id": "spot_the_10_differences_fun_farm_puzzle_printabl",
+      "sourceFile": "Spot the 10 Differences – Fun Farm Puzzle Printable for Kids.jpeg",
+      "layout": "vertical",
+      "diffCount": 10,
+      "cropSize": [
+        728,
+        480
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_10_differences_fun_farm_puzzle_printabl/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_10_differences_fun_farm_puzzle_printabl/frame_b.png"
+    },
+    {
+      "index": 25,
+      "id": "spot_the_difference_for_kids_turtle_cafe_by_the_",
+      "sourceFile": "Spot the Difference for Kids_ Turtle Cafe by the Sea, Find 7.jpeg",
+      "layout": "vertical",
+      "diffCount": 7,
+      "cropSize": [
+        728,
+        540
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_for_kids_turtle_cafe_by_the_/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_for_kids_turtle_cafe_by_the_/frame_b.png"
+    },
+    {
+      "index": 26,
+      "id": "spot_the_difference_can_you_find_all_3_2",
+      "sourceFile": "Spot the Difference_ Can You Find All 3_… (2).jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        592,
+        301
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_can_you_find_all_3_2/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_can_you_find_all_3_2/frame_b.png"
+    },
+    {
+      "index": 27,
+      "id": "spot_the_difference_challenge_reels_kids_interes",
+      "sourceFile": "Spot the Difference”🔎  #challenge #reels #kids #interesting #fyp.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        689,
+        578
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_challenge_reels_kids_interes/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_difference_challenge_reels_kids_interes/frame_b.png"
+    },
+    {
+      "index": 28,
+      "id": "tom_and_jerry",
+      "sourceFile": "Tom and Jerry.jpeg",
+      "layout": "vertical_gap",
+      "diffCount": null,
+      "cropSize": [
+        736,
+        596
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/tom_and_jerry/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/tom_and_jerry/frame_b.png"
+    },
+    {
+      "index": 29,
+      "id": "winter_snowman_puzzle_find_the_differences_in_ho",
+      "sourceFile": "Winter Snowman Puzzle_ Find the Differences in Holiday Scenes.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        728,
+        578
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/winter_snowman_puzzle_find_the_differences_in_ho/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/winter_snowman_puzzle_find_the_differences_in_ho/frame_b.png"
+    },
+    {
+      "index": 30,
+      "id": "can_u_spot_7_differences",
+      "sourceFile": "can u spot 7 differences 🧐🧩🧩🤔.jpeg",
+      "layout": "vertical",
+      "diffCount": 7,
+      "cropSize": [
+        689,
+        406
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_u_spot_7_differences/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/can_u_spot_7_differences/frame_b.png"
+    },
+    {
+      "index": 31,
+      "id": "find_the_difference",
+      "sourceFile": "find the difference.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        692,
+        571
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_difference/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_difference/frame_b.png"
+    },
+    {
+      "index": 32,
+      "id": "find_the_differences_printable_game_for_kids_fre",
+      "sourceFile": "find the differences printable game for kids _ free kids activity.jpeg",
+      "layout": "vertical",
+      "diffCount": null,
+      "cropSize": [
+        680,
+        381
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_differences_printable_game_for_kids_fre/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/find_the_differences_printable_game_for_kids_fre/frame_b.png"
+    },
+    {
+      "index": 33,
+      "id": "spot_the_3_difference",
+      "sourceFile": "spot the 3 difference.jpeg",
+      "layout": "vertical",
+      "diffCount": 3,
+      "cropSize": [
+        728,
+        492
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_3_difference/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/spot_the_3_difference/frame_b.png"
+    },
+    {
+      "index": 34,
+      "id": "puzzle_66a31dd5",
+      "sourceFile": "Найди 10 отличий.jpeg",
+      "layout": "vertical",
+      "diffCount": 10,
+      "cropSize": [
+        700,
+        478
+      ],
+      "frameA": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/puzzle_66a31dd5/frame_a.png",
+      "frameB": "/home/dilshod/projects/sinov/d3animation/projects/spot-difference/assets/packs/puzzle_66a31dd5/frame_b.png"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>5 ta Farqni Top — Spot Difference Studio</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #172554 0%, #080d1b 70%);
+        color: #f8fafc;
+        font-family: "Inter", "DejaVu Sans", system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 500px;
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 26px;
+        padding: 30px 26px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .badge {
+        display: inline-block;
+        background: rgba(251, 191, 36, 0.18);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+      p { font-size: 14px; color: #94a3b8; line-height: 1.45; margin-bottom: 20px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+      .full { grid-column: 1 / -1; }
+      label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #cbd5e1; }
+      select, input {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .actions { display: flex; gap: 12px; align-items: center; }
+      button {
+        flex: 1;
+        padding: 14px 20px;
+        border-radius: 14px;
+        border: none;
+        background: #38bdf8;
+        color: #082f49;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      button:hover { background: #7dd3fc; }
+      a.back {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">2.5D LAYERED PUZZLE • 15s SHORTS</span>
+      <h1>5 ta Farqni Top (Studio)</h1>
+      <p>6 ta boy 2.5D sahna va 48 ta detaldan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.</p>
+      <form id="spot-form">
+        <div class="grid">
+          <label class="full">
+            Sahna (Theme)
+            <select name="scene">
+              <option value="random">Tasodifiy (Random)</option>
+              <option value="kitchen">Quyoshli oshxona (Kitchen)</option>
+              <option value="park">Bog‘dagi piknik (Park)</option>
+              <option value="bedroom">Bolalar xonasi (Bedroom)</option>
+              <option value="cafe">Shirinliklar kafesi (Cafe)</option>
+              <option value="beach">Quyoshli plyaj (Beach)</option>
+              <option value="study">Kutubxona burchagi (Study)</option>
+              <option value="camping">Kechki gulxan va chodir (Camping)</option>
+            </select>
+          </label>
+          <label>
+            Til (Language)
+            <select name="lang">
+              <option value="uz">O‘zbekcha (UZ)</option>
+              <option value="en">English (EN)</option>
+            </select>
+          </label>
+          <label>
+            Seed (ixtiyoriy)
+            <input type="number" name="seed" placeholder="Random" min="1" max="999999" />
+          </label>
+        </div>
+        <div class="actions">
+          <a class="back" href="/index.html">← Hub</a>
+          <button type="submit">Videoni Yaratish →</button>
+        </div>
+      </form>
+    </main>
+    <script>
+      document.getElementById("spot-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const params = new URLSearchParams();
+        params.set("scene", fd.get("scene") || "random");
+        params.set("lang", fd.get("lang") || "uz");
+        const seed = String(fd.get("seed") || "").trim();
+        if (seed) params.set("seed", seed);
+        window.location.href = `/projects/spot-difference/player.html?${params.toString()}`;
+      });
+    </script>
+  </body>
+</html>

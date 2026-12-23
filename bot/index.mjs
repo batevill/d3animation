@@ -40,6 +40,7 @@ export function inferVideoContext(videoPath) {
       project = "kids-quiz";
       topic = folder;
     } else if (folder === "odd3d") project = "odd-one-out-3d";
+    else if (folder === "spot" || folder === "spot_img") project = "spot-difference";
     else if (folder === "numbers") project = "counting-train";
     else if (folder === "facts") {
       project = "map-facts";

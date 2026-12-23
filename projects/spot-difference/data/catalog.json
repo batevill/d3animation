@@ -1,0 +1,211 @@
+{
+  "props": {
+    "kitchen/teapot": { "uz": "choynak", "en": "teapot", "hue": [215, 1.05], "asym": true, "tilt": false },
+    "kitchen/honey": { "uz": "asal bankasi", "en": "honey jar", "hue": [280, 1.1], "asym": true, "tilt": false },
+    "kitchen/croissants": { "uz": "kruassan tarelkasi", "en": "croissant plate", "hue": null, "asym": true, "tilt": false },
+    "kitchen/basil": { "uz": "rayhon gultuvagi", "en": "potted basil", "hue": [140, 1.05], "asym": false, "tilt": false },
+    "kitchen/mug": { "uz": "krujka", "en": "coffee mug", "hue": [140, 1.1], "asym": true, "tilt": false },
+    "kitchen/lemon": { "uz": "limon", "en": "lemon", "hue": [75, 1.15], "asym": true, "tilt": true },
+    "kitchen/bread": { "uz": "non taxtakachi", "en": "bread board", "hue": null, "asym": true, "tilt": false },
+    "kitchen/timer": { "uz": "oshxona taymeri", "en": "kitchen timer", "hue": null, "asym": false, "tilt": true },
+
+    "park/basket": { "uz": "piknik savati", "en": "picnic basket", "hue": null, "asym": true, "tilt": false },
+    "park/ball": { "uz": "plyaj koptogi", "en": "beach ball", "hue": [215, 1.05], "asym": false, "tilt": false },
+    "park/sailboat": { "uz": "yelkanli qayiqcha", "en": "toy sailboat", "hue": [150, 1.1], "asym": true, "tilt": true },
+    "park/cat": { "uz": "malla mushukcha", "en": "orange cat", "hue": null, "asym": true, "tilt": false },
+    "park/donut": { "uz": "ponchik (donut)", "en": "iced donut", "hue": [165, 1.08], "asym": false, "tilt": false },
+    "park/ladybug": { "uz": "xonqizi", "en": "ladybug", "hue": [110, 1.1], "asym": true, "tilt": true },
+    "park/thermos": { "uz": "termos", "en": "thermos flask", "hue": [140, 1.05], "asym": true, "tilt": true },
+    "park/grapes": { "uz": "uzum", "en": "grapes", "hue": [150, 1.15], "asym": true, "tilt": false },
+
+    "bedroom/teddy": { "uz": "ayiqcha", "en": "teddy bear", "hue": null, "asym": false, "tilt": true },
+    "bedroom/robot": { "uz": "o'yinchoq robot", "en": "toy robot", "hue": [135, 1.1], "asym": true, "tilt": false },
+    "bedroom/books": { "uz": "kitoblar to'plami", "en": "book stack", "hue": [145, 1.05], "asym": true, "tilt": false },
+    "bedroom/rocket": { "uz": "o'yinchoq raketa", "en": "toy rocket", "hue": [210, 1.08], "asym": false, "tilt": true },
+    "bedroom/lamp": { "uz": "stol chirog'i", "en": "desk lamp", "hue": [165, 1.1], "asym": true, "tilt": false },
+    "bedroom/soccer": { "uz": "futbol to'pi", "en": "soccer ball", "hue": [125, 1.1], "asym": false, "tilt": false },
+    "bedroom/cactus": { "uz": "kaktus gultuvagi", "en": "potted cactus", "hue": null, "asym": false, "tilt": false },
+    "bedroom/duck": { "uz": "sariq o'rdakcha", "en": "rubber duck", "hue": [180, 1.05], "asym": true, "tilt": false },
+
+    "cafe/latte": { "uz": "muzli latte", "en": "iced latte", "hue": null, "asym": true, "tilt": false },
+    "cafe/cake": { "uz": "shokoladli tort", "en": "chocolate cake", "hue": null, "asym": true, "tilt": false },
+    "cafe/milkshake": { "uz": "qulupnayli kokteyl", "en": "milkshake", "hue": [175, 1.1], "asym": true, "tilt": false },
+    "cafe/macarons": { "uz": "makaron minorasi", "en": "macaron tower", "hue": [140, 1.08], "asym": false, "tilt": false },
+    "cafe/muffin": { "uz": "ko'k mevali keks", "en": "blueberry muffin", "hue": null, "asym": false, "tilt": true },
+    "cafe/espresso": { "uz": "qizil finjon", "en": "espresso cup", "hue": [205, 1.08], "asym": true, "tilt": false },
+    "cafe/candy_jar": { "uz": "shirinlik bankasi", "en": "candy jar", "hue": null, "asym": false, "tilt": false },
+    "cafe/waffle": { "uz": "vafli tarelkasi", "en": "berry waffle", "hue": null, "asym": false, "tilt": false },
+
+    "beach/crab": { "uz": "qisqichbaqa", "en": "red crab", "hue": [205, 1.05], "asym": false, "tilt": true },
+    "beach/starfish": { "uz": "dengiz yulduzi", "en": "starfish", "hue": [250, 1.1], "asym": false, "tilt": true },
+    "beach/sandcastle": { "uz": "qum qal'asi", "en": "sandcastle", "hue": null, "asym": false, "tilt": false },
+    "beach/flipflops": { "uz": "plyaj shippagi", "en": "flip-flops", "hue": [140, 1.08], "asym": false, "tilt": true },
+    "beach/pineapple": { "uz": "ananas kokteyli", "en": "pineapple drink", "hue": null, "asym": true, "tilt": false },
+    "beach/sunglasses": { "uz": "quyosh ko'zoynagi", "en": "sunglasses", "hue": [150, 1.1], "asym": false, "tilt": true },
+    "beach/bucket": { "uz": "chelak va kurakcha", "en": "beach bucket", "hue": [210, 1.05], "asym": true, "tilt": false },
+    "beach/snorkel": { "uz": "suv niqobi", "en": "snorkel mask", "hue": [155, 1.08], "asym": true, "tilt": false },
+
+    "study/globe": { "uz": "globus", "en": "desk globe", "hue": [110, 1.1], "asym": true, "tilt": false },
+    "study/notebook": { "uz": "ochiq daftar", "en": "open notebook", "hue": null, "asym": true, "tilt": false },
+    "study/magnifier": { "uz": "lupa (kattalashtirgich)", "en": "magnifying glass", "hue": null, "asym": true, "tilt": true },
+    "study/banker_lamp": { "uz": "yashil chiroq", "en": "banker lamp", "hue": [145, 1.1], "asym": true, "tilt": false },
+    "study/apple": { "uz": "qizil olma", "en": "red apple", "hue": [115, 1.1], "asym": true, "tilt": false },
+    "study/pencils": { "uz": "qalamdon", "en": "pencil cup", "hue": null, "asym": true, "tilt": false },
+    "study/telescope": { "uz": "teleskop", "en": "brass telescope", "hue": null, "asym": true, "tilt": false },
+    "study/owl": { "uz": "boyqush haykalchasi", "en": "owl figurine", "hue": null, "asym": true, "tilt": false }
+  },
+  "scenes": [
+    {
+      "id": "kitchen",
+      "title": { "uz": "Quyoshli oshxona", "en": "Sunny Kitchen" },
+      "bg": "kitchen.png",
+      "pool": [
+        "kitchen/teapot", "kitchen/honey", "kitchen/croissants", "kitchen/basil",
+        "kitchen/mug", "kitchen/lemon", "kitchen/bread", "kitchen/timer",
+        "cafe/muffin", "cafe/waffle", "study/apple", "park/cat"
+      ],
+      "slots": [
+        { "id": "shelf_l", "x": 690, "bottomY": 114, "height": 88, "maxWidth": 110, "shadow": 0.25, "zone": "TR", "noTilt": true, "allow": ["kitchen/mug", "kitchen/honey", "kitchen/basil", "kitchen/timer", "cafe/muffin", "study/apple"] },
+        { "id": "shelf_r", "x": 830, "bottomY": 120, "height": 112, "maxWidth": 120, "shadow": 0.25, "zone": "TR", "noTilt": true, "allow": ["kitchen/basil", "kitchen/teapot", "kitchen/honey", "kitchen/timer", "kitchen/mug"] },
+        { "id": "back_l", "x": 150, "bottomY": 484, "height": 150, "maxWidth": 190, "shadow": 0.34, "zone": "BL" },
+        { "id": "back_cl", "x": 345, "bottomY": 466, "height": 148, "maxWidth": 190, "shadow": 0.34, "zone": "C" },
+        { "id": "back_cr", "x": 545, "bottomY": 472, "height": 135, "maxWidth": 175, "shadow": 0.34, "zone": "C" },
+        { "id": "back_r", "x": 850, "bottomY": 480, "height": 150, "maxWidth": 180, "shadow": 0.34, "zone": "BR" },
+        { "id": "front_l", "x": 285, "bottomY": 588, "height": 118, "maxWidth": 185, "shadow": 0.36, "zone": "BL" },
+        { "id": "front_c", "x": 495, "bottomY": 592, "height": 122, "maxWidth": 175, "shadow": 0.36, "zone": "C" },
+        { "id": "front_r", "x": 705, "bottomY": 588, "height": 136, "maxWidth": 190, "shadow": 0.36, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "park",
+      "title": { "uz": "Bog'dagi piknik", "en": "Park Picnic" },
+      "bg": "park.png",
+      "pool": [
+        "park/basket", "park/ball", "park/sailboat", "park/cat",
+        "park/donut", "park/ladybug", "park/thermos", "park/grapes",
+        "kitchen/croissants", "study/apple", "bedroom/duck", "cafe/muffin"
+      ],
+      "slots": [
+        { "id": "grass_l1", "x": 195, "bottomY": 430, "height": 130, "maxWidth": 145, "shadow": 0.30, "zone": "TL" },
+        { "id": "grass_l2", "x": 115, "bottomY": 556, "height": 116, "maxWidth": 140, "shadow": 0.34, "zone": "BL" },
+        { "id": "blanket_bl", "x": 360, "bottomY": 468, "height": 124, "maxWidth": 135, "shadow": 0.32, "zone": "C" },
+        { "id": "blanket_bc", "x": 495, "bottomY": 472, "height": 146, "maxWidth": 150, "shadow": 0.34, "zone": "C" },
+        { "id": "blanket_br", "x": 635, "bottomY": 474, "height": 142, "maxWidth": 140, "shadow": 0.32, "zone": "TR" },
+        { "id": "blanket_fl", "x": 330, "bottomY": 566, "height": 102, "maxWidth": 140, "shadow": 0.34, "zone": "BL" },
+        { "id": "blanket_fc", "x": 500, "bottomY": 574, "height": 112, "maxWidth": 155, "shadow": 0.34, "zone": "C" },
+        { "id": "blanket_fr", "x": 665, "bottomY": 566, "height": 106, "maxWidth": 140, "shadow": 0.34, "zone": "BR" },
+        { "id": "grass_r1", "x": 835, "bottomY": 474, "height": 128, "maxWidth": 140, "shadow": 0.34, "zone": "TR" },
+        { "id": "grass_r2", "x": 865, "bottomY": 584, "height": 106, "maxWidth": 130, "shadow": 0.32, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "title": { "uz": "Bolalar xonasi", "en": "Cozy Kids Room" },
+      "bg": "bedroom.png",
+      "pool": [
+        "bedroom/teddy", "bedroom/robot", "bedroom/books", "bedroom/rocket",
+        "bedroom/lamp", "bedroom/soccer", "bedroom/cactus", "bedroom/duck",
+        "park/cat", "study/globe", "study/owl", "study/apple"
+      ],
+      "slots": [
+        { "id": "desk_l", "x": 125, "bottomY": 362, "height": 90, "maxWidth": 100, "shadow": 0.28, "zone": "TL", "noTilt": true },
+        { "id": "desk_r", "x": 244, "bottomY": 370, "height": 92, "maxWidth": 100, "shadow": 0.28, "zone": "TL", "noTilt": true },
+        { "id": "bench", "x": 382, "bottomY": 362, "height": 84, "maxWidth": 88, "shadow": 0.26, "zone": "C", "noTilt": true },
+        { "id": "sill", "x": 555, "bottomY": 344, "height": 80, "maxWidth": 84, "shadow": 0.24, "zone": "C", "noTilt": true, "allow": ["bedroom/cactus", "bedroom/lamp", "bedroom/duck", "bedroom/rocket", "study/owl", "study/apple", "study/globe"] },
+        { "id": "shelf_tl", "x": 794, "bottomY": 182, "height": 76, "maxWidth": 78, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["bedroom/teddy", "bedroom/robot", "bedroom/books", "bedroom/rocket", "bedroom/duck", "bedroom/cactus", "study/owl", "study/apple", "study/globe"] },
+        { "id": "shelf_tr", "x": 880, "bottomY": 182, "height": 76, "maxWidth": 78, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["bedroom/teddy", "bedroom/robot", "bedroom/books", "bedroom/rocket", "bedroom/duck", "bedroom/cactus", "study/owl", "study/apple", "study/globe"] },
+        { "id": "shelf_bl", "x": 796, "bottomY": 258, "height": 56, "maxWidth": 72, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["bedroom/books", "bedroom/duck", "bedroom/soccer", "bedroom/cactus", "study/apple", "study/owl", "bedroom/robot"] },
+        { "id": "shelf_br", "x": 880, "bottomY": 258, "height": 56, "maxWidth": 72, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["bedroom/books", "bedroom/duck", "bedroom/soccer", "bedroom/cactus", "study/apple", "study/owl", "bedroom/rocket"] },
+        { "id": "rug_l", "x": 392, "bottomY": 532, "height": 132, "maxWidth": 140, "shadow": 0.34, "zone": "BL" },
+        { "id": "rug_c", "x": 558, "bottomY": 560, "height": 144, "maxWidth": 150, "shadow": 0.34, "zone": "C" },
+        { "id": "rug_r", "x": 722, "bottomY": 528, "height": 134, "maxWidth": 140, "shadow": 0.34, "zone": "BR" },
+        { "id": "floor_r", "x": 875, "bottomY": 564, "height": 134, "maxWidth": 140, "shadow": 0.34, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "cafe",
+      "title": { "uz": "Shirinliklar kafesi", "en": "Dessert Cafe" },
+      "bg": "cafe.png",
+      "pool": [
+        "cafe/latte", "cafe/cake", "cafe/milkshake", "cafe/macarons",
+        "cafe/muffin", "cafe/espresso", "cafe/candy_jar", "cafe/waffle",
+        "kitchen/teapot", "kitchen/croissants", "park/donut", "kitchen/mug"
+      ],
+      "slots": [
+        { "id": "cnt_1", "x": 118, "bottomY": 436, "height": 118, "maxWidth": 122, "shadow": 0.32, "zone": "BL" },
+        { "id": "cnt_2", "x": 255, "bottomY": 438, "height": 118, "maxWidth": 126, "shadow": 0.32, "zone": "BL" },
+        { "id": "cnt_3", "x": 395, "bottomY": 440, "height": 114, "maxWidth": 130, "shadow": 0.32, "zone": "C" },
+        { "id": "cnt_4", "x": 535, "bottomY": 440, "height": 116, "maxWidth": 130, "shadow": 0.32, "zone": "C" },
+        { "id": "cnt_5", "x": 672, "bottomY": 438, "height": 120, "maxWidth": 126, "shadow": 0.32, "zone": "BR" },
+        { "id": "cnt_6", "x": 798, "bottomY": 436, "height": 114, "maxWidth": 118, "shadow": 0.32, "zone": "BR" },
+        { "id": "sh_top", "x": 872, "bottomY": 194, "height": 58, "maxWidth": 68, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["cafe/macarons", "cafe/muffin", "cafe/candy_jar", "kitchen/mug", "cafe/latte", "cafe/milkshake", "kitchen/teapot"] },
+        { "id": "sh_mid", "x": 872, "bottomY": 266, "height": 52, "maxWidth": 68, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["cafe/cake", "cafe/muffin", "cafe/espresso", "cafe/candy_jar", "kitchen/mug", "park/donut"] },
+        { "id": "sh_bot", "x": 872, "bottomY": 334, "height": 52, "maxWidth": 68, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["cafe/cake", "cafe/muffin", "cafe/espresso", "cafe/candy_jar", "kitchen/mug", "park/donut"] }
+      ]
+    },
+    {
+      "id": "beach",
+      "title": { "uz": "Quyoshli plyaj", "en": "Sunny Beach" },
+      "bg": "beach.png",
+      "pool": [
+        "beach/crab", "beach/starfish", "beach/sandcastle", "beach/flipflops",
+        "beach/pineapple", "beach/sunglasses", "beach/bucket", "beach/snorkel",
+        "park/ball", "park/sailboat", "park/donut", "kitchen/lemon"
+      ],
+      "slots": [
+        { "id": "sand_back_l", "x": 125, "bottomY": 460, "height": 102, "maxWidth": 125, "shadow": 0.28, "zone": "TL" },
+        { "id": "towel_l", "x": 225, "bottomY": 496, "height": 110, "maxWidth": 120, "shadow": 0.32, "zone": "BL" },
+        { "id": "towel_c", "x": 365, "bottomY": 484, "height": 112, "maxWidth": 130, "shadow": 0.32, "zone": "C" },
+        { "id": "towel_r", "x": 492, "bottomY": 534, "height": 108, "maxWidth": 148, "shadow": 0.32, "zone": "C" },
+        { "id": "sand_fl", "x": 125, "bottomY": 584, "height": 112, "maxWidth": 130, "shadow": 0.34, "zone": "BL" },
+        { "id": "sand_mr", "x": 655, "bottomY": 468, "height": 112, "maxWidth": 130, "shadow": 0.30, "zone": "TR" },
+        { "id": "sand_br_top", "x": 835, "bottomY": 484, "height": 114, "maxWidth": 130, "shadow": 0.30, "zone": "TR" },
+        { "id": "sand_fr1", "x": 670, "bottomY": 584, "height": 102, "maxWidth": 125, "shadow": 0.34, "zone": "BR" },
+        { "id": "sand_fr2", "x": 858, "bottomY": 576, "height": 114, "maxWidth": 130, "shadow": 0.34, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "study",
+      "title": { "uz": "Kutubxona burchagi", "en": "Cozy Study Desk" },
+      "bg": "study.png",
+      "pool": [
+        "study/globe", "study/notebook", "study/magnifier", "study/banker_lamp",
+        "study/apple", "study/pencils", "study/telescope", "study/owl",
+        "bedroom/books", "bedroom/cactus", "kitchen/mug", "kitchen/timer"
+      ],
+      "slots": [
+        { "id": "win_sill", "x": 222, "bottomY": 414, "height": 94, "maxWidth": 96, "shadow": 0.28, "zone": "TL", "noTilt": true, "allow": ["study/apple", "study/owl", "study/pencils", "bedroom/cactus", "kitchen/mug", "kitchen/timer", "study/globe"] },
+        { "id": "sh2_l", "x": 736, "bottomY": 266, "height": 78, "maxWidth": 82, "shadow": 0.24, "zone": "TR", "noTilt": true, "allow": ["study/globe", "study/owl", "study/apple", "study/pencils", "bedroom/books", "bedroom/cactus", "kitchen/mug", "kitchen/timer"] },
+        { "id": "sh2_r", "x": 842, "bottomY": 266, "height": 78, "maxWidth": 82, "shadow": 0.24, "zone": "TR", "noTilt": true, "allow": ["study/globe", "study/owl", "study/apple", "study/pencils", "bedroom/books", "bedroom/cactus", "kitchen/mug", "kitchen/timer"] },
+        { "id": "sh3_l", "x": 736, "bottomY": 362, "height": 72, "maxWidth": 82, "shadow": 0.24, "zone": "TR", "noTilt": true, "allow": ["study/owl", "study/apple", "study/pencils", "bedroom/books", "bedroom/cactus", "kitchen/mug", "kitchen/timer", "study/banker_lamp"] },
+        { "id": "sh3_r", "x": 842, "bottomY": 362, "height": 72, "maxWidth": 82, "shadow": 0.24, "zone": "TR", "noTilt": true, "allow": ["study/owl", "study/apple", "study/pencils", "bedroom/books", "bedroom/cactus", "kitchen/mug", "kitchen/timer", "study/banker_lamp"] },
+        { "id": "desk_fl", "x": 168, "bottomY": 532, "height": 140, "maxWidth": 150, "shadow": 0.36, "zone": "BL" },
+        { "id": "desk_fc", "x": 328, "bottomY": 562, "height": 122, "maxWidth": 155, "shadow": 0.36, "zone": "BL" },
+        { "id": "desk_bc", "x": 490, "bottomY": 506, "height": 138, "maxWidth": 150, "shadow": 0.34, "zone": "C" },
+        { "id": "desk_fr", "x": 638, "bottomY": 568, "height": 128, "maxWidth": 150, "shadow": 0.36, "zone": "BR" },
+        { "id": "desk_br", "x": 792, "bottomY": 540, "height": 142, "maxWidth": 155, "shadow": 0.36, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "camping",
+      "title": { "uz": "Kechki gulxan va chodir", "en": "Evening Campfire & Tent" },
+      "bg": "camping.png",
+      "pool": [
+        "park/basket", "park/thermos", "kitchen/mug", "study/telescope",
+        "study/owl", "park/cat", "park/ladybug", "kitchen/bread",
+        "kitchen/croissants", "study/apple", "study/notebook", "park/grapes"
+      ],
+      "slots": [
+        { "id": "tent_front_l", "x": 200, "bottomY": 508, "height": 88, "maxWidth": 96, "shadow": 0.36, "zone": "BL" },
+        { "id": "tent_front_c", "x": 355, "bottomY": 514, "height": 102, "maxWidth": 118, "shadow": 0.36, "zone": "C" },
+        { "id": "clearing_fl", "x": 310, "bottomY": 592, "height": 106, "maxWidth": 145, "shadow": 0.38, "zone": "BL" },
+        { "id": "clearing_fc", "x": 485, "bottomY": 592, "height": 104, "maxWidth": 145, "shadow": 0.38, "zone": "C" },
+        { "id": "bench_l", "x": 756, "bottomY": 446, "height": 86, "maxWidth": 90, "shadow": 0.32, "zone": "TR", "noTilt": true, "allow": ["park/basket", "park/thermos", "kitchen/mug", "study/owl", "study/apple", "kitchen/croissants", "park/grapes", "study/notebook"] },
+        { "id": "bench_r", "x": 848, "bottomY": 470, "height": 88, "maxWidth": 90, "shadow": 0.32, "zone": "TR", "noTilt": true, "allow": ["park/basket", "park/thermos", "kitchen/mug", "study/owl", "study/apple", "kitchen/croissants", "park/grapes", "park/cat"] },
+        { "id": "ground_r1", "x": 700, "bottomY": 580, "height": 104, "maxWidth": 130, "shadow": 0.38, "zone": "BR" },
+        { "id": "ground_r2", "x": 862, "bottomY": 566, "height": 110, "maxWidth": 130, "shadow": 0.38, "zone": "BR" },
+        { "id": "tree_l", "x": 96, "bottomY": 550, "height": 102, "maxWidth": 110, "shadow": 0.36, "zone": "TL" }
+      ]
+    }
+  ]
+}

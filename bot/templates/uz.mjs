@@ -2,6 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT_DIR } from "../config.mjs";
 
+let spotCatalogCache = null;
+function getSpotCatalogScene(sceneId, videoPath = "") {
+  if (!spotCatalogCache) {
+    try {
+      const p = path.join(ROOT_DIR, "projects", "spot-difference", "data", "catalog.json");
+      spotCatalogCache = JSON.parse(fs.readFileSync(p, "utf8")).scenes || [];
+    } catch {
+      spotCatalogCache = [];
+    }
+  }
+  let sid = sceneId;
+  if (!sid && videoPath) {
+    const base = path.basename(videoPath);
+    const mTime = base.match(/^spot_\d{8}_\d{6}_([a-z0-9_]+)\./i);
+    const mOld = base.match(/^spot_([a-z0-9_]+?)_s\d+/i);
+    if (mTime) sid = mTime[1];
+    else if (mOld) sid = mOld[1];
+  }
+  return spotCatalogCache.find((s) => s.id === sid) || null;
+}
+
 let oddCatalogCache = null;
 function getOddCatalogItem(itemId) {
   if (!oddCatalogCache) {
@@ -219,6 +240,32 @@ export function buildUzTemplate(job, channelHandle) {
       factText: "Diqqat bilan qarang: javob videoning oxirida ochiladi.",
       cta: "👇 Necha soniyada topdingiz? Izohda yozing!",
       hashtags: ["#farqlisini_top", "#koz_sinovi", "#3d_boshqotirma", "#diqqat"],
+      footer: channelHandle,
+    };
+  }
+
+  if (project === "spot-difference") {
+    const catScene = getSpotCatalogScene(tl.scene, job.videoPath);
+    const durSec = Math.round(Number(tl.duration) || 15);
+    const dc = Number(tl.diffCount) > 0 ? Number(tl.diffCount) : null;
+    const diffPhrase = dc ? `${dc} ta farqni` : "barcha farqlarni";
+    const diffCountLine = dc ? `aniq ${dc} ta farq bor` : "bir nechta yashirin farq bor";
+    const sceneName = tl.sourcePack
+      ? ""
+      : cleanUzApostrophes(tl.sceneTitle?.uz || catScene?.title?.uz || tl.sceneTitle?.en || catScene?.title?.en || "");
+
+    return {
+      header: `🔎 <b>${durSec} soniyada ${diffPhrase} topa olasizmi?</b>`,
+      headerVars: {},
+      lines: [
+        sceneName ? `🖼 Mavzu: {{SCENE}}` : "",
+        `⏱ Vaqt: ${durSec} soniya — ikkala rasm orasida ${diffCountLine}!`,
+      ].filter(Boolean),
+      vars: { SCENE: sceneName },
+      factLabel: "",
+      factText: "Javoblar videoda ko‘rsatilmaydi — barchasini o‘zingiz topishga harakat qiling!",
+      cta: "👇 Nechtasini topdingiz? Izohda yozing!",
+      hashtags: ["#farqni_top", "#diqqat_sinovi", "#boshqotirma", "#koz_sinovi"],
       footer: channelHandle,
     };
   }

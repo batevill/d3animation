@@ -9,6 +9,8 @@
 	odd3d-next odd3d-next-en odd3d-status odd3d-reset \
 	odd3d-12 odd3d-15 odd3d-30 odd3d-45 odd3d-60 odd3d-90 odd3d-120 odd3d-180 \
 	math-short math-short-v math-short-h math-long math-long-v math-long-h math-voicebank \
+	spot-next spot-next-en \
+	spot-img spot-img-en spot-img-all \
 	bot-check bot-preview bot-send bot-status bot-retry
 
 # Default parameters (override on command line, e.g. make animals L=en COUNT=10)
@@ -83,7 +85,14 @@ help:
 	@echo "  make math-long-v         3+ min vertikal (9:16) video"
 	@echo "  make math-long-h         3+ min gorizontal (16:9) video"
 	@echo ""
-	@echo "8. Telegram Avto-Post Bot (@Yordamchi_Postchi_Bot -> @bilasizmi_bu_fakt):"
+	@echo "8. 5 ta Farqni Top (2.5D Layerli Shorts, 15s, javoblarsiz):"
+	@echo "  make spot-next           Navbatdagi keyingi sahna videosi (L=uz|en|all)"
+	@echo "  make spot-next-en        Navbatdagi keyingi sahna videosi (EN)"
+	@echo "  make spot-img            'spot differense image/' rasmlaridan navbatdagi 15s video (UZ)"
+	@echo "  make spot-img-en         Rasmlar papkasidan navbatdagi 15s video (EN)"
+	@echo "  make spot-img-all        Rasmlar papkasidan ham UZ, ham EN video"
+	@echo ""
+	@echo "9. Telegram Avto-Post Bot (@Yordamchi_Postchi_Bot -> @bilasizmi_bu_fakt):"
 	@echo "  make bot-check           Bot tokeni va kanal admin huquqini tekshirish"
 	@echo "  make bot-preview VIDEO=... Tayyor post matnini (yubormasdan) ko'rish"
 	@echo "  make bot-send VIDEO=...  Tayyor videoni kanalga yuborish (FORCE=1)"
@@ -313,7 +322,25 @@ math-long-v:
 math-long-h:
 	@$(MAKE) math-long ASPECT=16:9
 
-# --- 9. Telegram Local Auto-Post Bot ---
+# --- 9. Spot the Difference (2.5D Layered Shorts) ---
+SPOT_DUR ?= 15
+spot-next:
+	node projects/spot-difference/scripts/render.mjs --queue --lang $(L) --duration $(SPOT_DUR)
+
+spot-next-en:
+	@$(MAKE) spot-next L=en
+
+# --- 9b. Spot the Difference from user folder (`spot differense image/`) ---
+spot-img:
+	node projects/spot-difference/scripts/render.mjs --packs --lang $(L) --duration 15
+
+spot-img-en:
+	@$(MAKE) spot-img L=en
+
+spot-img-all:
+	@$(MAKE) spot-img L=all
+
+# --- 10. Telegram Local Auto-Post Bot ---
 bot-check:
 	node bot/cli.mjs check
 

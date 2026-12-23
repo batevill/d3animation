@@ -9,11 +9,15 @@ Kod asosida YouTube Shorts va bolalar uchun ta’limiy videolar (`1080×1920`, `
 - `projects/world-countries/` — **Dunyo davlatlari (`195` davlat):** [dunyo_davlatlari_statistikasi_195.xlsx](dunyo_davlatlari_statistikasi_195.xlsx) asosida har buyruqda navbatdagi `1` ta davlat videosini chiqaradi (`uz` va `en` navbatlari alohida)
 - `projects/kids-quiz/` — **Ranglar, Hayvonlar va Mevalar viktorinasi (`Learn Colors`, `Learn Animals`, `Learn Fruits`):** `10` ta rang (`25` obyekt), `34` ta hayvon (`18` ta CC0 ovoz), `32` ta meva (`1..N` sanash bilan), sirli siluet va `3-2-1` taymer
 - `projects/counting-train/` — **Sonlar poyezdi (`Counting Train`):** `uz`/`en` tillarida `0..1000` sonlar, qadamlab sanash, dinamik rangli/vagonli poyezd, kun/tun sikli
+- `projects/math-quiz/` — **Matematika viktorinasi (`Math Quiz`):** `vois/` `0..1000` ovoz banki asosida `+`, `-`, `×`, `÷` va aralash amallar bo‘yicha variantli (`A/B/C[/D]`) `15s` Shorts (`9:16` / `16:9`) va `3+ min` darslar
+- `projects/odd-one-out-3d/` — **Realistik 3D "Farqlisini Top" (`Odd One Out 3D`):** `100` ta 3D predmet bo‘yicha tildan mustaqil vizual boshqotirma va navbatli render
+- `projects/spot-difference/` — **5 ta Farqni Top (`Spot the Difference`, 2.5D):** `7` ta boy 2.5D sahna va `48` ta shaffof prop qatlamidan `15s` vertikal Shorts (`1080×1920`, javoblar videoda ko‘rsatilmaydi; [themes_100.json](projects/spot-difference/data/themes_100.json) da `100` talik master reja)
 - `projects/map-facts/` — **Geografiya va faktlar:** `d3-geo` + `world-atlas` xaritalari, animatsiyali grafiklar, Atlas personaji va inglizcha ovoz
 - `projects/road-rules/` — **Yo‘l harakati qoidalari:** yuqoridan ko‘rinishdagi 2D simulyator, ikki ovozli suhbat va karaoke subtitrlar
+- `bot/` — **Telegram Avto-Post Bot (`@Yordamchi_Postchi_Bot` → `@bilasizmi_bu_fakt`):** Render yakunlangach barcha `7` loyiha videolari uchun `uz`/`en` shablonli caption yozib, fon jarayoni (`worker.mjs`) orqali Telegram kanalga yuboradi
 - `shared/` — `exportNodeCanvas.mjs` (Chrome’siz tezkor `Node Skia` + `SharedArrayBuffer` `8`-workerli `RGBA` → `FFmpeg` dvigateli), `exportVideo.mjs` (Chrome zaxira va HTML/CSS overlayli loyihalar uchun) va `canvasHelpers.js`
 - `vois/` — `0..1000` sonlar ovoz banki (`9` ta `uz` va `7` ta `en` ovoz, jami `16,016` ta `.mp3` klip)
-- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `fruits/`, `numbers/`, `facts/`, `auto/`)
+- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `fruits/`, `numbers/`, `math/`, `odd3d/`, `spot/`, `spot_img/`, `facts/`, `auto/`)
 - `YouTube.md` — YouTube `.txt` metadata (sarlavha, tavsif, hashtag va teglar) shabloni
 - `TZ.md` — Hali bajarilmagan (rejalashtirilgan) keyingi ishlar ro‘yxati
 
@@ -34,6 +38,7 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 - **Navbat holatini ko‘rish:** `make country-status` *(inglizchasi: `make country-status L=en`)*
 - **Navbatni buzmasdan aniq davlatni chiqarish:** `make country COUNTRY=UZB` *(yoki `COUNTRY=43`)*
 - **Navbatni `#1` ga qaytarish:** `make country-reset` *(inglizchasi: `make country-reset L=en`)*
+- **Barcha 195 davlat ovozini oldindan keshlash:** `make country-voicebank` *(yoki `L=uz` / `L=en`)*
 - **Excel jadvaldan JSON bazani yangilash:** `make extract-countries`
 
 *(Natija: `videos/countries/{uz,en}/001_IND_hindiston.mp4` + `.txt`)*
@@ -81,9 +86,42 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 
 *(Natija: `videos/numbers/{uz,en}/count_<from>_<to>[_stepN].mp4` + `.txt`)*
 
-### 6. Boshqa Loyihalar
+### 6. Boshqa Loyihalar (`map-facts`, `road-rules`, `odd-one-out-3d`)
 - **Map Facts MP4:** `make map-facts` → `videos/facts/uzbekistan_facts.mp4`
 - **Road Rules MP4:** `make road-rules` → `videos/auto/traffic.mp4`
+- **Realistik 3D "Farqlisini Top" (`odd-one-out-3d` — `100` ta predmet):**
+  - `make odd3d` *(default: `ITEM=caps ODD_DUR=15 L=uz`)*
+  - `make odd3d-next` / `make odd3d-next-en` *(navbatdan keyingi `15s` video; `#100` dan keyin `#1` ga qaytadi)*
+  - `make odd3d-status` / `make odd3d-reset` *(navbat holati va `#1` ga qaytarish)*
+  - `make odd3d-auto`, `make odd3d-list`, `make odd3d-en`, `make odd3d-pens`
+  - Davomiylik shortcutlari: `make odd3d-12`, `odd3d-15`, `odd3d-30`, `odd3d-45`, `odd3d-60`, `odd3d-90`, `odd3d-120`, `odd3d-180`
+
+### 7. Matematika Viktorinasi (`make math-*`)
+- **Oflayn iboralar voicebankini yaratish:** `make math-voicebank` *(yoki `L=uz` / `L=en`)*
+- **`15s` qisqa savol-javob videosi:**
+  - `make math-short` *(parametrlari: `ASPECT=9:16|16:9`, `OPS=mixed|add|sub|mul|div`, `LEVEL=easy|medium|hard`, `CHOICES=3|4`, `L=uz|en|all`)*
+  - `make math-short-v` *(vertikal `9:16`, `1080×1920`)* / `make math-short-h` *(gorizontal `16:9`, `1920×1080`)*
+- **`>= 3 min` ko‘p misolli dars videosi:**
+  - `make math-long` *(default `ASPECT=16:9 MIN_DUR=180 OPS=mixed LEVEL=medium CHOICES=3 READ_OPT=0|1`)*
+  - `make math-long-v` *(vertikal `9:16`)* / `make math-long-h` *(gorizontal `16:9`)*
+
+### 8. 5 ta Farqni Top (`make spot-next` / `make spot-img`)
+- **7 ta 2.5D sahnadan navbatli render (`15s`, `1080×1920`, javoblarsiz):**
+  - `make spot-next` *(navbatdagi sahnadan o‘zbekcha video; `L=all` bilan ham `uz`, ham `en`)*
+  - `make spot-next-en` *(navbatdagi sahnadan inglizcha video)*
+- **Tayyor rasmlar papkasidan (`spot differense image/`) ketma-ket `15s` video:**
+  - `make spot-img` / `make spot-img-en` / `make spot-img-all` *(papkadagi rasmlardan avtomatik navbat bilan video yasaydi; yangi rasm tashlansa avtomatik import qiladi)*
+
+*(Natija: `videos/spot/{uz,en}/spot_<YYYYMMDD_HHMMSS>_<scene>.mp4` va `videos/spot_img/{uz,en}/<№>_<name>.mp4` + `.txt`)*
+
+### 9. Telegram Avto-Post Bot (`make bot-*`)
+Sozlamalar `bot/.env` (`bot/.env.example` namunasi asosida) orqali boshqariladi:
+- **Bot tokeni va kanal admin huquqini tekshirish:** `make bot-check`
+- **Tayyor post matnini (yubormasdan) ko‘rish:** `make bot-preview VIDEO=videos/.../x.mp4`
+- **Tayyor videoni qo‘lda kanalga yuborish:** `make bot-send VIDEO=videos/.../x.mp4` *(qayta yuborish uchun `FORCE=1`)*
+- **Navbat va oxirgi yuborilgan postlar holati:** `make bot-status`
+- **Xatolik bilan qolgan postlarni qayta navbatga qo‘yish:** `make bot-retry`
+- **Render paytida avto-postni vaqtincha o‘chirish:** istalgan render buyrug‘iga `BOT=0` qo‘shing *(masalan, `make country BOT=0`)*
 
 ---
 
@@ -110,3 +148,22 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 ### D. Eksport Infratuzilmasi (`shared/`)
 - **Tezkor parallel eksport:** `exportNodeCanvas.mjs` Chrome’siz `8` ta `worker_threads` + `SharedArrayBuffer` orqali `Node Skia` da chizib, xom `RGBA` kadrlarni to‘g‘ridan-to‘g‘ri `FFmpeg` (`-preset veryfast -crf 18`) ga uzatadi.
 - **Avtomatik YouTube `.txt`:** Har bir yaratilgan video yonida [YouTube.md](YouTube.md) asosida sarlavha (`<= 100` belgi), tavsif, hashtaglar va teglar (`<= 500` belgi) saqlanadi.
+
+### E. Matematika Viktorinasi (`projects/math-quiz/`)
+- **Deterministik generator (`math_generator.py`):** `0..1000` oralig‘ida `+`, `-` (manfiysiz), `×`, `÷` (faqat qoldiqsiz) va `mixed` misollar, `easy` / `medium` / `hard` darajalar hamda aqlli chalg‘ituvchi variantlar (`A/B/C` yoki `A/B/C/D`).
+- **Oflayn audio va `vois/` integratsiyasi:** `build_voicebank.py` orqali operator va javob iboralari oldindan sintez qilinadi (`projects/math-quiz/voicebank/`); sonlar esa `vois/{uz,en}/<voice>/0..1000.mp3` bankidan olinib, `build_audio.py` da auto-ducking va SFX bilan yig‘iladi.
+- **Moslashuvchan sahna (`mathScene.js`) va formatlar:** `15s` Shorts (`--mode short`) va `3+ min` darslar (`--mode long`) uchun `9:16` (`1080×1920`) va `16:9` (`1920×1080`) layoutlar, kichik sonlar uchun ko‘rgazmali obyektlar yordami (`--visual-aid`) hamda uzun videolarda `.txt` ichida avtomatik YouTube Chapters.
+
+### F. Realistik 3D "Farqlisini Top" (`projects/odd-one-out-3d/`)
+- **100 ta 3D predmet va navbatli tizim:** `projects/odd-one-out-3d/data/catalog.json` asosida turli farq turlari (`diff`) va sirtlar (`surface`) bilan tildan mustaqil vizual boshqotirmalar (`12s..180s`).
+- **Ketma-ket render (`--queue`):** `make odd3d-next` / `make odd3d-next-en` orqali navbatdagi predmetni eksport qiladi va `#100` dan keyin `#1` ga qaytadi.
+
+### G. Telegram Kanalga Avto-Post Yuboruvchi Lokal Bot (`bot/`)
+- **Bloklamaydigan arxitektura:** Barcha `8` loyihaning `scripts/render.mjs` oxirida `publishVideo()` chaqiriladi; u `bot/outbox/` ga snapshot job yozib, `bot/worker.mjs` fon jarayonini ishga tushiradi (`< 200 ms`, render va navbat holatini to‘xtatmaydi).
+- **Nol tashqi `npm` bog‘liqlik:** `Node.js 22` ning ichki `fetch`, `FormData` va `fs.openAsBlob` API lari orqali to‘g‘ridan-to‘g‘ri `api.telegram.org` ga yuboradi; `49 MB` dan katta videolarni `COMPRESS_IF_LARGE=1` bo‘lganda `ffmpeg` bilan vaqtinchalik siqadi.
+- **Shablonlar va ishonchlilik:** `bot/templates/{uz,en}.mjs` har bir video tilida (`POST_LANG=match`) HTML caption tayyorlaydi (viktorina javoblarini oshkor qilmasdan, `1024` belgi limitiga moslab), `state/sent.jsonl` orqali dublikatlardan himoyalaydi va xato bo‘lgan joblarni `state/failed/` ga saqlaydi (`make bot-retry`).
+
+### H. 5 ta Farqni Top (`projects/spot-difference/`)
+- **Layerli 2.5D Kompozit Studiya (`generate_scene.mjs`):** `7` ta boy fon (`kitchen`, `park`, `bedroom`, `cafe`, `beach`, `study`, `camping`) va `48` ta shaffof fonli prop ([catalog.json](projects/spot-difference/data/catalog.json)) asosida har `--seed` da `1-Asosiy` va `2-5 ta farqli` (`990×636`) rasmlarni yig‘adi (`100` talik master katalog: [themes_100.json](projects/spot-difference/data/themes_100.json)).
+- **Muvozanatli `5` ta farq:** Har safar turli zonalarga tarqatilgan `hue` (rang o‘zgarishi), `remove` (yo‘qolish), `add` (qo‘shilish), `flip` (burilish) va `tilt`/`scale`/`swap` farqlari yaratiladi.
+- **Javoblarsiz `15s` Shorts (`spotScene.js`):** Videoda javoblar ochilmaydi (*replay* va izoh uchun); farqlar ro‘yxati faqat YouTube `.txt` fayl oxirida *pinned comment* uchun saqlanadi. Marimba + `1 Hz → 2 Hz` taymer SFX (`build_audio.py`), navbat (`queue_state.json`), Studio Hub va `bot/` integratsiyasi bilan tayyor.

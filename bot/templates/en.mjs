@@ -2,6 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT_DIR } from "../config.mjs";
 
+let spotCatalogCache = null;
+function getSpotCatalogScene(sceneId, videoPath = "") {
+  if (!spotCatalogCache) {
+    try {
+      const p = path.join(ROOT_DIR, "projects", "spot-difference", "data", "catalog.json");
+      spotCatalogCache = JSON.parse(fs.readFileSync(p, "utf8")).scenes || [];
+    } catch {
+      spotCatalogCache = [];
+    }
+  }
+  let sid = sceneId;
+  if (!sid && videoPath) {
+    const base = path.basename(videoPath);
+    const mTime = base.match(/^spot_\d{8}_\d{6}_([a-z0-9_]+)\./i);
+    const mOld = base.match(/^spot_([a-z0-9_]+?)_s\d+/i);
+    if (mTime) sid = mTime[1];
+    else if (mOld) sid = mOld[1];
+  }
+  return spotCatalogCache.find((s) => s.id === sid) || null;
+}
+
 let oddCatalogCache = null;
 function getOddCatalogItem(itemId) {
   if (!oddCatalogCache) {
@@ -216,6 +237,32 @@ export function buildEnTemplate(job, channelHandle) {
       factText: "Look closely — the answer is revealed at the end of the video.",
       cta: "👇 How many seconds did it take you? Comment below!",
       hashtags: ["#spotthedifference", "#eyetest", "#3dpuzzle", "#visualquiz"],
+      footer: channelHandle,
+    };
+  }
+
+  if (project === "spot-difference") {
+    const catScene = getSpotCatalogScene(tl.scene, job.videoPath);
+    const durSec = Math.round(Number(tl.duration) || 15);
+    const dc = Number(tl.diffCount) > 0 ? Number(tl.diffCount) : null;
+    const diffPhrase = dc ? `All ${dc} Differences` : "All Differences";
+    const diffLine = dc ? `exactly ${dc} hidden differences` : "hidden differences";
+    const sceneName = tl.sourcePack
+      ? ""
+      : tl.sceneTitle?.en || catScene?.title?.en || tl.sceneTitle?.uz || catScene?.title?.uz || "";
+
+    return {
+      header: `🔎 <b>Can You Spot ${diffPhrase} in ${durSec}s?</b>`,
+      headerVars: {},
+      lines: [
+        sceneName ? `🖼 Scene: {{SCENE}}` : "",
+        `⏱ Time limit: ${durSec} seconds — there are ${diffLine}!`,
+      ].filter(Boolean),
+      vars: { SCENE: sceneName },
+      factLabel: "",
+      factText: "Answers are NOT shown in the video — challenge your eyes!",
+      cta: "👇 How many did you find? Comment below!",
+      hashtags: ["#spotthedifference", "#findthedifference", "#eyetest", "#brainteaser"],
       footer: channelHandle,
     };
   }

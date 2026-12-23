@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 31,
+    "nextIndex": 32,
     "cycle": 1,
-    "totalRendered": 31,
+    "totalRendered": 32,
     "completedInCycle": [
       {
         "num": 1,
@@ -227,14 +227,21 @@
         "diffType": "open_cap",
         "cycle": 1,
         "fileStem": "031_thermoses_c01_open_cap"
+      },
+      {
+        "num": 32,
+        "item": "straws",
+        "diffType": "straight",
+        "cycle": 1,
+        "fileStem": "032_straws_c01_straight"
       }
     ],
     "lastCompleted": {
-      "num": 31,
-      "item": "thermoses",
-      "diffType": "open_cap",
+      "num": 32,
+      "item": "straws",
+      "diffType": "straight",
       "cycle": 1,
-      "fileStem": "031_thermoses_c01_open_cap"
+      "fileStem": "032_straws_c01_straight"
     }
   }
 }
