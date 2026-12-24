@@ -77,12 +77,12 @@
     <main class="card">
       <span class="badge">2.5D LAYERED PUZZLE • 15s SHORTS</span>
       <h1>5 ta Farqni Top (Studio)</h1>
-      <p>6 ta boy 2.5D sahna va 48 ta detaldan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.</p>
+      <p id="studio-desc">Boy 2.5D sahnalar va shaffof detallardan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.</p>
       <form id="spot-form">
         <div class="grid">
           <label class="full">
             Sahna (Theme)
-            <select name="scene">
+            <select name="scene" id="scene-select">
               <option value="random">Tasodifiy (Random)</option>
               <option value="kitchen">Quyoshli oshxona (Kitchen)</option>
               <option value="park">Bog‘dagi piknik (Park)</option>
@@ -112,6 +112,26 @@
       </form>
     </main>
     <script>
+      fetch("/projects/spot-difference/data/catalog.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cat) => {
+          if (!cat || !Array.isArray(cat.scenes)) return;
+          const sel = document.getElementById("scene-select");
+          sel.innerHTML = '<option value="random">Tasodifiy (Random)</option>';
+          for (const s of cat.scenes) {
+            const opt = document.createElement("option");
+            opt.value = s.id;
+            opt.textContent = `${s.title?.uz || s.id} (${s.title?.en || s.id})`;
+            sel.appendChild(opt);
+          }
+          const desc = document.getElementById("studio-desc");
+          if (desc) {
+            const propCount = Object.keys(cat.props || {}).length;
+            desc.textContent = `${cat.scenes.length} ta boy 2.5D sahna va ${propCount} ta detaldan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.`;
+          }
+        })
+        .catch(() => {});
+
       document.getElementById("spot-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);

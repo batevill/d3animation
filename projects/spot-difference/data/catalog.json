@@ -52,7 +52,52 @@
     "study/apple": { "uz": "qizil olma", "en": "red apple", "hue": [115, 1.1], "asym": true, "tilt": false },
     "study/pencils": { "uz": "qalamdon", "en": "pencil cup", "hue": null, "asym": true, "tilt": false },
     "study/telescope": { "uz": "teleskop", "en": "brass telescope", "hue": null, "asym": true, "tilt": false },
-    "study/owl": { "uz": "boyqush haykalchasi", "en": "owl figurine", "hue": null, "asym": true, "tilt": false }
+    "study/owl": { "uz": "boyqush haykalchasi", "en": "owl figurine", "hue": null, "asym": true, "tilt": false },
+
+    "gamer_room/gamepad": { "uz": "geympad pult", "en": "game controller", "hue": [140, 1.08], "asym": false, "tilt": true },
+    "gamer_room/headset": { "uz": "quloqchin", "en": "gaming headset", "hue": [160, 1.08], "asym": false, "tilt": false },
+    "gamer_room/monitor": { "uz": "monitor ekrani", "en": "gaming monitor", "hue": [150, 1.08], "asym": false, "tilt": false },
+    "gamer_room/mech_keyboard": { "uz": "mexanik klaviatura", "en": "mechanical keyboard", "hue": [150, 1.08], "asym": true, "tilt": false },
+    "gamer_room/energy_can": { "uz": "ichimlik bankasi", "en": "energy drink can", "hue": [140, 1.1], "asym": false, "tilt": true },
+    "gamer_room/mini_speaker": { "uz": "kalonka", "en": "RGB speaker", "hue": [140, 1.08], "asym": false, "tilt": false },
+    "gamer_room/vr_goggles": { "uz": "VR ko'zoynak", "en": "VR headset", "hue": [140, 1.08], "asym": false, "tilt": false },
+    "gamer_room/figurine": { "uz": "robot haykalcha", "en": "mecha figurine", "hue": [165, 1.08], "asym": true, "tilt": false },
+
+    "laundry_room/laundry_basket": { "uz": "kiyim savati", "en": "laundry basket", "hue": [150, 1.08], "asym": false, "tilt": false },
+    "laundry_room/steam_iron": { "uz": "dazmol", "en": "steam iron", "hue": [180, 1.1], "asym": true, "tilt": false },
+    "laundry_room/detergent": { "uz": "yuvish geli", "en": "detergent bottle", "hue": [195, 1.1], "asym": true, "tilt": true },
+    "laundry_room/folded_towels": { "uz": "sochiqlar", "en": "folded towels", "hue": [145, 1.15], "asym": false, "tilt": false },
+    "laundry_room/clothespins": { "uz": "qisqich idishi", "en": "clothespins jar", "hue": [150, 1.08], "asym": false, "tilt": false },
+    "laundry_room/spray_bottle": { "uz": "purkagich", "en": "spray bottle", "hue": [210, 1.1], "asym": true, "tilt": true },
+    "laundry_room/rubber_duck": { "uz": "sariq o'rdakcha", "en": "rubber duck", "hue": [175, 1.08], "asym": true, "tilt": false },
+    "laundry_room/sock_pair": { "uz": "rangli paypoqlar", "en": "cozy socks", "hue": [145, 1.15], "asym": true, "tilt": true },
+
+    "balloons/balloon_red": { "uz": "qizil-sariq aerostat", "en": "red-yellow balloon", "hue": [200, 1.08], "asym": false, "tilt": true },
+    "balloons/balloon_rainbow": { "uz": "kamalak aerostat", "en": "rainbow balloon", "hue": [150, 1.08], "asym": false, "tilt": true },
+    "balloons/balloon_dots": { "uz": "ko'k aerostat", "en": "blue polka-dot balloon", "hue": [145, 1.1], "asym": false, "tilt": true },
+    "balloons/biplane": { "uz": "yashil samolyot", "en": "green biplane", "hue": [195, 1.1], "asym": true, "tilt": true },
+    "balloons/seagull": { "uz": "oq chag'alay", "en": "white seagull", "hue": null, "asym": true, "tilt": true },
+    "balloons/blimp": { "uz": "sariq dirijabl", "en": "yellow blimp", "hue": [180, 1.1], "asym": true, "tilt": true },
+    "balloons/balloon_green": { "uz": "yashil aerostat", "en": "green-orange balloon", "hue": [210, 1.1], "asym": false, "tilt": true },
+    "balloons/rainbow_cloud": { "uz": "kamalakli bulut", "en": "rainbow cloud", "hue": null, "asym": true, "tilt": false },
+
+    "living_room/sleeping_cat": { "uz": "uxlayotgan mushukcha", "en": "sleeping orange cat", "hue": null, "asym": true, "tilt": false },
+    "living_room/flower_vase": { "uz": "guldondagi gullar", "en": "flower vase", "hue": [150, 1.1], "asym": false, "tilt": false },
+    "living_room/throw_pillow": { "uz": "qizil yostiqcha", "en": "throw pillow", "hue": [205, 1.1], "asym": false, "tilt": true },
+    "living_room/mantel_clock": { "uz": "kamin soati", "en": "mantel clock", "hue": null, "asym": false, "tilt": true },
+    "living_room/board_games": { "uz": "stol o'yini qutisi", "en": "board games", "hue": [145, 1.1], "asym": true, "tilt": false },
+    "living_room/tea_mug": { "uz": "issiq choy finjoni", "en": "steaming mug", "hue": [180, 1.1], "asym": true, "tilt": false },
+    "living_room/trophy": { "uz": "oltin kubok", "en": "golden trophy", "hue": null, "asym": false, "tilt": true },
+    "living_room/bonsai": { "uz": "bonsay daraxtchasi", "en": "bonsai tree", "hue": [135, 1.1], "asym": true, "tilt": false },
+
+    "attic/gramophone": { "uz": "grammofon", "en": "gramophone", "hue": null, "asym": true, "tilt": false },
+    "attic/lantern_old": { "uz": "eski fonus", "en": "oil lantern", "hue": [180, 1.1], "asym": false, "tilt": true },
+    "attic/violin_case": { "uz": "skripka", "en": "vintage violin", "hue": null, "asym": true, "tilt": true },
+    "attic/compass_box": { "uz": "kompas", "en": "brass compass", "hue": null, "asym": false, "tilt": true },
+    "attic/teddy_old": { "uz": "eski ayiqcha", "en": "patchwork teddy", "hue": [150, 1.1], "asym": false, "tilt": false },
+    "attic/typewriter": { "uz": "yozuv mashinkasi", "en": "retro typewriter", "hue": [160, 1.1], "asym": false, "tilt": false },
+    "attic/suitcase": { "uz": "charmadon", "en": "leather suitcase", "hue": [190, 1.1], "asym": true, "tilt": false },
+    "attic/clock_old": { "uz": "qum soati", "en": "hourglass", "hue": [160, 1.1], "asym": false, "tilt": true }
   },
   "scenes": [
     {
@@ -205,6 +250,125 @@
         { "id": "ground_r1", "x": 700, "bottomY": 580, "height": 104, "maxWidth": 130, "shadow": 0.38, "zone": "BR" },
         { "id": "ground_r2", "x": 862, "bottomY": 566, "height": 110, "maxWidth": 130, "shadow": 0.38, "zone": "BR" },
         { "id": "tree_l", "x": 96, "bottomY": 550, "height": 102, "maxWidth": 110, "shadow": 0.36, "zone": "TL" }
+      ]
+    },
+    {
+      "id": "gamer_room",
+      "title": { "uz": "Geymer xonasi", "en": "Neon Gamer Room" },
+      "bg": "gamer_room.png",
+      "pool": [
+        "gamer_room/gamepad", "gamer_room/headset", "gamer_room/monitor", "gamer_room/mech_keyboard",
+        "gamer_room/energy_can", "gamer_room/mini_speaker", "gamer_room/vr_goggles", "gamer_room/figurine",
+        "bedroom/rocket", "bedroom/robot", "kitchen/mug", "study/owl"
+      ],
+      "slots": [
+        { "id": "shelf_top_l", "x": 285, "bottomY": 131, "height": 76, "maxWidth": 95, "shadow": 0.22, "zone": "TL", "noTilt": true, "allow": ["gamer_room/figurine", "gamer_room/energy_can", "gamer_room/mini_speaker", "gamer_room/gamepad", "gamer_room/headset", "bedroom/rocket", "bedroom/robot"] },
+        { "id": "shelf_top_r", "x": 425, "bottomY": 131, "height": 76, "maxWidth": 95, "shadow": 0.22, "zone": "C", "noTilt": true, "allow": ["gamer_room/figurine", "gamer_room/energy_can", "gamer_room/mini_speaker", "gamer_room/gamepad", "gamer_room/vr_goggles", "study/owl", "bedroom/robot"] },
+        { "id": "shelf_mid_l", "x": 270, "bottomY": 208, "height": 74, "maxWidth": 95, "shadow": 0.22, "zone": "TL", "noTilt": true, "allow": ["gamer_room/energy_can", "gamer_room/figurine", "gamer_room/mini_speaker", "gamer_room/gamepad", "gamer_room/vr_goggles", "kitchen/mug"] },
+        { "id": "shelf_mid_r", "x": 455, "bottomY": 208, "height": 74, "maxWidth": 95, "shadow": 0.22, "zone": "C", "noTilt": true, "allow": ["gamer_room/headset", "gamer_room/vr_goggles", "gamer_room/figurine", "gamer_room/energy_can", "gamer_room/mini_speaker", "bedroom/rocket"] },
+        { "id": "shelf_bot_l", "x": 215, "bottomY": 274, "height": 72, "maxWidth": 90, "shadow": 0.22, "zone": "TL", "noTilt": true, "allow": ["gamer_room/gamepad", "gamer_room/energy_can", "gamer_room/figurine", "gamer_room/mini_speaker", "gamer_room/headset"] },
+        { "id": "shelf_bot_r", "x": 560, "bottomY": 268, "height": 72, "maxWidth": 88, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["gamer_room/mini_speaker", "gamer_room/energy_can", "gamer_room/figurine", "gamer_room/gamepad", "gamer_room/vr_goggles"] },
+        { "id": "win_sill", "x": 890, "bottomY": 334, "height": 70, "maxWidth": 76, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["gamer_room/figurine", "gamer_room/energy_can", "gamer_room/mini_speaker", "kitchen/mug", "study/owl"] },
+        { "id": "desk_bl", "x": 165, "bottomY": 400, "height": 106, "maxWidth": 122, "shadow": 0.30, "zone": "BL" },
+        { "id": "desk_bc", "x": 430, "bottomY": 382, "height": 144, "maxWidth": 195, "shadow": 0.30, "zone": "C", "allow": ["gamer_room/monitor", "gamer_room/headset", "gamer_room/vr_goggles", "gamer_room/mini_speaker", "gamer_room/figurine"] },
+        { "id": "desk_br", "x": 685, "bottomY": 392, "height": 112, "maxWidth": 135, "shadow": 0.30, "zone": "BR" },
+        { "id": "desk_fl", "x": 310, "bottomY": 456, "height": 96, "maxWidth": 145, "shadow": 0.34, "zone": "BL" },
+        { "id": "desk_fc", "x": 530, "bottomY": 454, "height": 92, "maxWidth": 160, "shadow": 0.34, "zone": "C" },
+        { "id": "rug_c", "x": 510, "bottomY": 592, "height": 124, "maxWidth": 145, "shadow": 0.36, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "laundry_room",
+      "title": { "uz": "Kir yuvish xonasi", "en": "Bright Laundry Room" },
+      "bg": "laundry_room.png",
+      "pool": [
+        "laundry_room/laundry_basket", "laundry_room/steam_iron", "laundry_room/detergent", "laundry_room/folded_towels",
+        "laundry_room/clothespins", "laundry_room/spray_bottle", "laundry_room/rubber_duck", "laundry_room/sock_pair",
+        "kitchen/basil", "bedroom/teddy", "park/cat", "bedroom/duck"
+      ],
+      "slots": [
+        { "id": "shelf_l", "x": 495, "bottomY": 147, "height": 82, "maxWidth": 96, "shadow": 0.22, "zone": "C", "noTilt": true, "allow": ["laundry_room/detergent", "laundry_room/folded_towels", "laundry_room/clothespins", "laundry_room/spray_bottle", "laundry_room/rubber_duck", "kitchen/basil"] },
+        { "id": "shelf_c", "x": 605, "bottomY": 147, "height": 82, "maxWidth": 96, "shadow": 0.22, "zone": "C", "noTilt": true, "allow": ["laundry_room/folded_towels", "laundry_room/clothespins", "laundry_room/detergent", "laundry_room/spray_bottle", "laundry_room/rubber_duck", "laundry_room/sock_pair"] },
+        { "id": "shelf_r", "x": 715, "bottomY": 147, "height": 82, "maxWidth": 96, "shadow": 0.22, "zone": "TR", "noTilt": true, "allow": ["laundry_room/spray_bottle", "laundry_room/detergent", "laundry_room/clothespins", "laundry_room/folded_towels", "kitchen/basil", "laundry_room/rubber_duck"] },
+        { "id": "washer_l", "x": 195, "bottomY": 278, "height": 90, "maxWidth": 100, "shadow": 0.26, "zone": "TL", "noTilt": true, "allow": ["laundry_room/detergent", "laundry_room/folded_towels", "laundry_room/clothespins", "laundry_room/spray_bottle", "laundry_room/rubber_duck", "laundry_room/steam_iron"] },
+        { "id": "washer_r", "x": 300, "bottomY": 278, "height": 90, "maxWidth": 96, "shadow": 0.26, "zone": "TL", "noTilt": true, "allow": ["laundry_room/rubber_duck", "laundry_room/spray_bottle", "laundry_room/detergent", "laundry_room/clothespins", "laundry_room/sock_pair", "bedroom/teddy"] },
+        { "id": "table_l", "x": 450, "bottomY": 344, "height": 106, "maxWidth": 120, "shadow": 0.30, "zone": "C" },
+        { "id": "table_c", "x": 595, "bottomY": 342, "height": 112, "maxWidth": 130, "shadow": 0.30, "zone": "C" },
+        { "id": "table_r", "x": 745, "bottomY": 344, "height": 108, "maxWidth": 125, "shadow": 0.30, "zone": "TR" },
+        { "id": "floor_fl", "x": 75, "bottomY": 588, "height": 124, "maxWidth": 125, "shadow": 0.36, "zone": "BL" },
+        { "id": "floor_cl", "x": 490, "bottomY": 556, "height": 132, "maxWidth": 150, "shadow": 0.36, "zone": "BL" },
+        { "id": "floor_cr", "x": 685, "bottomY": 556, "height": 132, "maxWidth": 150, "shadow": 0.36, "zone": "BR" },
+        { "id": "floor_fr", "x": 895, "bottomY": 584, "height": 124, "maxWidth": 130, "shadow": 0.36, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "balloons",
+      "title": { "uz": "Havo sharlari vodiysi", "en": "Hot Air Balloon Valley" },
+      "bg": "balloons.png",
+      "pool": [
+        "balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane",
+        "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud",
+        "bedroom/rocket", "study/owl", "park/ladybug", "study/telescope"
+      ],
+      "slots": [
+        { "id": "sky_tl", "x": 130, "bottomY": 220, "height": 150, "maxWidth": 145, "shadow": 0, "zone": "TL", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_tc1", "x": 315, "bottomY": 185, "height": 135, "maxWidth": 140, "shadow": 0, "zone": "TL", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_tc2", "x": 500, "bottomY": 210, "height": 155, "maxWidth": 150, "shadow": 0, "zone": "C", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_tr1", "x": 695, "bottomY": 185, "height": 140, "maxWidth": 145, "shadow": 0, "zone": "TR", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_tr2", "x": 865, "bottomY": 230, "height": 150, "maxWidth": 145, "shadow": 0, "zone": "TR", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_ml", "x": 205, "bottomY": 375, "height": 130, "maxWidth": 140, "shadow": 0, "zone": "C", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_mc", "x": 420, "bottomY": 350, "height": 120, "maxWidth": 135, "shadow": 0, "zone": "C", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_mr", "x": 625, "bottomY": 365, "height": 128, "maxWidth": 140, "shadow": 0, "zone": "C", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "sky_mr2", "x": 810, "bottomY": 380, "height": 125, "maxWidth": 135, "shadow": 0, "zone": "TR", "allow": ["balloons/balloon_red", "balloons/balloon_rainbow", "balloons/balloon_dots", "balloons/biplane", "balloons/seagull", "balloons/blimp", "balloons/balloon_green", "balloons/rainbow_cloud", "bedroom/rocket"] },
+        { "id": "ground_l", "x": 265, "bottomY": 592, "height": 95, "maxWidth": 110, "shadow": 0.34, "zone": "BL", "allow": ["study/owl", "park/ladybug", "study/telescope"] },
+        { "id": "ground_r", "x": 755, "bottomY": 594, "height": 95, "maxWidth": 110, "shadow": 0.34, "zone": "BR", "allow": ["study/owl", "park/ladybug", "study/telescope"] }
+      ]
+    },
+    {
+      "id": "living_room",
+      "title": { "uz": "Shinam mehmonxona", "en": "Cozy Living Room" },
+      "bg": "living_room.png",
+      "pool": [
+        "living_room/sleeping_cat", "living_room/flower_vase", "living_room/throw_pillow", "living_room/mantel_clock",
+        "living_room/board_games", "living_room/tea_mug", "living_room/trophy", "living_room/bonsai",
+        "bedroom/books", "kitchen/teapot", "bedroom/teddy", "study/owl"
+      ],
+      "slots": [
+        { "id": "mantel_l", "x": 400, "bottomY": 202, "height": 84, "maxWidth": 96, "shadow": 0.24, "zone": "TL", "noTilt": true },
+        { "id": "mantel_c", "x": 500, "bottomY": 202, "height": 86, "maxWidth": 96, "shadow": 0.24, "zone": "C", "noTilt": true },
+        { "id": "mantel_r", "x": 600, "bottomY": 202, "height": 84, "maxWidth": 96, "shadow": 0.24, "zone": "TR", "noTilt": true },
+        { "id": "win_sill", "x": 135, "bottomY": 364, "height": 74, "maxWidth": 78, "shadow": 0.24, "zone": "TL", "noTilt": true },
+        { "id": "chair_seat", "x": 785, "bottomY": 392, "height": 96, "maxWidth": 105, "shadow": 0.28, "zone": "TR", "allow": ["living_room/sleeping_cat", "living_room/throw_pillow", "bedroom/teddy", "bedroom/books"] },
+        { "id": "table_l", "x": 388, "bottomY": 468, "height": 92, "maxWidth": 100, "shadow": 0.30, "zone": "C" },
+        { "id": "table_c", "x": 500, "bottomY": 464, "height": 96, "maxWidth": 102, "shadow": 0.30, "zone": "C" },
+        { "id": "table_r", "x": 612, "bottomY": 468, "height": 92, "maxWidth": 100, "shadow": 0.30, "zone": "C" },
+        { "id": "rug_fl", "x": 245, "bottomY": 565, "height": 116, "maxWidth": 135, "shadow": 0.36, "zone": "BL" },
+        { "id": "rug_fr", "x": 745, "bottomY": 572, "height": 116, "maxWidth": 135, "shadow": 0.36, "zone": "BR" },
+        { "id": "floor_fl", "x": 135, "bottomY": 588, "height": 118, "maxWidth": 130, "shadow": 0.36, "zone": "BL" },
+        { "id": "floor_fr", "x": 895, "bottomY": 585, "height": 118, "maxWidth": 130, "shadow": 0.36, "zone": "BR" }
+      ]
+    },
+    {
+      "id": "attic",
+      "title": { "uz": "Eski chordoq", "en": "Vintage Attic" },
+      "bg": "attic.png",
+      "pool": [
+        "attic/gramophone", "attic/lantern_old", "attic/violin_case", "attic/compass_box",
+        "attic/teddy_old", "attic/typewriter", "attic/suitcase", "attic/clock_old",
+        "study/globe", "study/owl", "study/telescope", "bedroom/books"
+      ],
+      "slots": [
+        { "id": "win_sill", "x": 360, "bottomY": 366, "height": 74, "maxWidth": 80, "shadow": 0.24, "zone": "TL", "noTilt": true, "allow": ["attic/compass_box", "attic/clock_old", "attic/lantern_old", "study/owl", "study/globe"] },
+        { "id": "floor_bl", "x": 145, "bottomY": 456, "height": 106, "maxWidth": 120, "shadow": 0.34, "zone": "TL" },
+        { "id": "floor_bc1", "x": 315, "bottomY": 462, "height": 106, "maxWidth": 122, "shadow": 0.34, "zone": "C" },
+        { "id": "floor_bc2", "x": 485, "bottomY": 454, "height": 106, "maxWidth": 122, "shadow": 0.34, "zone": "C" },
+        { "id": "floor_br", "x": 650, "bottomY": 456, "height": 110, "maxWidth": 128, "shadow": 0.34, "zone": "TR" },
+        { "id": "floor_ml", "x": 255, "bottomY": 546, "height": 120, "maxWidth": 140, "shadow": 0.36, "zone": "BL" },
+        { "id": "floor_mc", "x": 435, "bottomY": 540, "height": 122, "maxWidth": 145, "shadow": 0.36, "zone": "C" },
+        { "id": "floor_mr", "x": 645, "bottomY": 536, "height": 122, "maxWidth": 145, "shadow": 0.36, "zone": "BR" },
+        { "id": "floor_fl", "x": 110, "bottomY": 592, "height": 124, "maxWidth": 130, "shadow": 0.36, "zone": "BL" },
+        { "id": "floor_fc", "x": 540, "bottomY": 594, "height": 124, "maxWidth": 140, "shadow": 0.36, "zone": "C" },
+        { "id": "floor_fr", "x": 830, "bottomY": 560, "height": 124, "maxWidth": 145, "shadow": 0.36, "zone": "BR" }
       ]
     }
   ]

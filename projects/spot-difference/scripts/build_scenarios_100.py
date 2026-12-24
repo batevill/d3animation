@@ -33,7 +33,7 @@ CATEGORIES = [
                 "living_room",
                 "Shinam mehmonxona va kamin oldi",
                 "Cozy Living Room & Fireplace",
-                "planned",
+                "ready",
                 "Cozy sunlit living room with brick fireplace and empty wooden mantel shelf, cream rug on hardwood floor, empty low coffee table in foreground",
                 [
                     p("sleeping_cat", "uxlayotgan mushukcha", "sleeping orange cat", True, False, False),
@@ -118,7 +118,7 @@ CATEGORIES = [
                 "gamer_room",
                 "Kompyuter va gadjetli geymer xonasi",
                 "Neon Gamer Setup Room",
-                "planned",
+                "ready",
                 "Modern cozy gamer room with purple-blue RGB wall ambient glow, wide empty gaming desk in foreground, and empty floating wall shelves above",
                 [
                     p("gamepad", "geympad pult", "neon game controller", False, True, True),
@@ -135,7 +135,7 @@ CATEGORIES = [
                 "laundry_room",
                 "Kir yuvish va dazmollash xonasi",
                 "Bright Laundry Room",
-                "planned",
+                "ready",
                 "Clean bright pastel laundry room with front-loading washing machine against back wall, empty wooden folding counter, and empty wall shelf",
                 [
                     p("laundry_basket", "kiyim savati", "woven laundry basket", False, True, False),
@@ -152,7 +152,7 @@ CATEGORIES = [
                 "attic",
                 "Eski buyumlar saqlanadigan chordoq",
                 "Vintage Attic Treasures",
-                "planned",
+                "ready",
                 "Warm sunlit wooden attic with sloped rafters, dusty sunbeams through a round window, empty wooden trunk and clean plank floor in foreground",
                 [
                     p("gramophone", "grammofon", "brass horn gramophone", True, False, False),
@@ -169,7 +169,7 @@ CATEGORIES = [
                 "garage",
                 "Asbob-uskunalar terilgan garaj",
                 "Organized Tool Garage",
-                "planned",
+                "bg_ready",
                 "Clean bright home workshop garage with empty pegboard wall, wide empty sturdy wooden workbench across foreground, and concrete floor",
                 [
                     p("toolbox", "qizil asbob qutisi", "red metal toolbox", True, True, False),
@@ -186,7 +186,7 @@ CATEGORIES = [
                 "backyard",
                 "Hovlidagi oilaviy dam olish burchagi",
                 "Family Backyard Patio",
-                "planned",
+                "bg_ready",
                 "Sunny green backyard patio with wooden deck in foreground, empty outdoor round table, white garden fence, and leafy trees in background",
                 [
                     p("grill_kettle", "barbekyu mangali", "red kettle grill", False, True, False),
@@ -1483,7 +1483,7 @@ CATEGORIES = [
                 "balloons",
                 "Havo sharlari (Aerostatlar) uchayotgan vodiy",
                 "Hot Air Balloon Valley",
-                "bg_ready",
+                "ready",
                 "Golden-hour Cappadocia valley with rock formations below and wide clear blue-and-peach sky filling upper two-thirds",
                 [
                     p("balloon_red", "qizil-sariq aerostat", "red-yellow striped balloon", False, True, True),

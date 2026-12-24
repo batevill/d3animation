@@ -1,7 +1,7 @@
 {
   "totalThemes": 100,
   "totalProps": 800,
-  "readyCount": 7,
+  "readyCount": 12,
   "categories": [
     {
       "id": 1,
@@ -12,7 +12,7 @@
           "id": "living_room",
           "uz": "Shinam mehmonxona va kamin oldi",
           "en": "Cozy Living Room & Fireplace",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Cozy sunlit living room with brick fireplace and empty wooden mantel shelf, cream rug on hardwood floor, empty low coffee table in foreground. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) sleeping orange cat, (2) glass flower vase, (3) red throw pillow, (4) vintage mantel clock, (5) board game stack, (6) steaming ceramic mug, (7) golden trophy cup, (8) potted bonsai tree.",
           "props": [
@@ -382,7 +382,7 @@
           "id": "gamer_room",
           "uz": "Kompyuter va gadjetli geymer xonasi",
           "en": "Neon Gamer Setup Room",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Modern cozy gamer room with purple-blue RGB wall ambient glow, wide empty gaming desk in foreground, and empty floating wall shelves above. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) neon game controller, (2) RGB gaming headset, (3) curved gaming monitor, (4) RGB mechanical keyboard, (5) neon energy drink can, (6) desktop RGB speaker, (7) VR headset, (8) chibi mecha figurine.",
           "props": [
@@ -456,7 +456,7 @@
           "id": "laundry_room",
           "uz": "Kir yuvish va dazmollash xonasi",
           "en": "Bright Laundry Room",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Clean bright pastel laundry room with front-loading washing machine against back wall, empty wooden folding counter, and empty wall shelf. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) woven laundry basket, (2) blue steam iron, (3) orange detergent bottle, (4) stack of pastel towels, (5) jar of clothespins, (6) green spray bottle, (7) cute rubber duck, (8) striped cozy socks.",
           "props": [
@@ -530,7 +530,7 @@
           "id": "attic",
           "uz": "Eski buyumlar saqlanadigan chordoq",
           "en": "Vintage Attic Treasures",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Warm sunlit wooden attic with sloped rafters, dusty sunbeams through a round window, empty wooden trunk and clean plank floor in foreground. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) brass horn gramophone, (2) rustic oil lantern, (3) wooden vintage violin, (4) antique brass compass, (5) patchwork teddy bear, (6) retro typewriter, (7) vintage leather suitcase, (8) wooden hourglass.",
           "props": [
@@ -604,7 +604,7 @@
           "id": "garage",
           "uz": "Asbob-uskunalar terilgan garaj",
           "en": "Organized Tool Garage",
-          "status": "planned",
+          "status": "bg_ready",
           "bgPrompt": "Clean bright home workshop garage with empty pegboard wall, wide empty sturdy wooden workbench across foreground, and concrete floor. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red metal toolbox, (2) wooden handle hammer, (3) silver wrench, (4) yellow cordless drill, (5) blue paint can with brush, (6) yellow safety helmet, (7) red flashlight, (8) yellow tape measure.",
           "props": [
@@ -678,7 +678,7 @@
           "id": "backyard",
           "uz": "Hovlidagi oilaviy dam olish burchagi",
           "en": "Family Backyard Patio",
-          "status": "planned",
+          "status": "bg_ready",
           "bgPrompt": "Sunny green backyard patio with wooden deck in foreground, empty outdoor round table, white garden fence, and leafy trees in background. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red kettle grill, (2) sliced red watermelon, (3) glass juice pitcher, (4) bright frisbee disc, (5) terracotta marigold pot, (6) plate with burger, (7) cute garden gnome, (8) rainbow pinwheel.",
           "props": [
@@ -6136,7 +6136,7 @@
           "id": "balloons",
           "uz": "Havo sharlari (Aerostatlar) uchayotgan vodiy",
           "en": "Hot Air Balloon Valley",
-          "status": "bg_ready",
+          "status": "ready",
           "bgPrompt": "Golden-hour Cappadocia valley with rock formations below and wide clear blue-and-peach sky filling upper two-thirds. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red-yellow striped balloon, (2) rainbow patchwork balloon, (3) blue polka-dot balloon, (4) vintage green biplane, (5) flying white seagull, (6) yellow airship blimp, (7) green-orange balloon, (8) fluffy cloud with mini rainbow.",
           "props": [
