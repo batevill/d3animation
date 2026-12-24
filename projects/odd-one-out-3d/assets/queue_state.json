@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 35,
+    "nextIndex": 36,
     "cycle": 1,
-    "totalRendered": 35,
+    "totalRendered": 36,
     "completedInCycle": [
       {
         "num": 1,
@@ -255,14 +255,21 @@
         "diffType": "no_wheel",
         "cycle": 1,
         "fileStem": "035_mice_c01_no_wheel"
+      },
+      {
+        "num": 36,
+        "item": "usb_drives",
+        "diffType": "no_cap",
+        "cycle": 1,
+        "fileStem": "036_usb_drives_c01_no_cap"
       }
     ],
     "lastCompleted": {
-      "num": 35,
-      "item": "mice",
-      "diffType": "no_wheel",
+      "num": 36,
+      "item": "usb_drives",
+      "diffType": "no_cap",
       "cycle": 1,
-      "fileStem": "035_mice_c01_no_wheel"
+      "fileStem": "036_usb_drives_c01_no_cap"
     }
   }
 }

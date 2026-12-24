@@ -23,7 +23,7 @@
     ]
   },
   "en": {
-    "nextIndex": 22,
+    "nextIndex": 25,
     "completed": [
       {
         "num": 1,
@@ -156,6 +156,24 @@
         "iso3": "GBR",
         "uz": "Buyuk Britaniya",
         "fileStem": "022_GBR_united_kingdom"
+      },
+      {
+        "num": 23,
+        "iso3": "FRA",
+        "uz": "Fransiya",
+        "fileStem": "023_FRA_france"
+      },
+      {
+        "num": 24,
+        "iso3": "ZAF",
+        "uz": "Janubiy Afrika",
+        "fileStem": "024_ZAF_south_africa"
+      },
+      {
+        "num": 25,
+        "iso3": "ITA",
+        "uz": "Italiya",
+        "fileStem": "025_ITA_italy"
       }
     ]
   }
