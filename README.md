@@ -12,12 +12,10 @@ Kod asosida YouTube Shorts va bolalar uchun ta’limiy videolar (`1080×1920`, `
 - `projects/math-quiz/` — **Matematika viktorinasi (`Math Quiz`):** `vois/` `0..1000` ovoz banki asosida `+`, `-`, `×`, `÷` va aralash amallar bo‘yicha variantli (`A/B/C[/D]`) `15s` Shorts (`9:16` / `16:9`) va `3+ min` darslar
 - `projects/odd-one-out-3d/` — **Realistik 3D "Farqlisini Top" (`Odd One Out 3D`):** `100` ta 3D predmet bo‘yicha tildan mustaqil vizual boshqotirma va navbatli render
 - `projects/spot-difference/` — **5 ta Farqni Top (`Spot the Difference`, 2.5D):** `7` ta boy 2.5D sahna va `48` ta shaffof prop qatlamidan `15s` vertikal Shorts (`1080×1920`, javoblar videoda ko‘rsatilmaydi; [themes_100.json](projects/spot-difference/data/themes_100.json) da `100` talik master reja)
-- `projects/map-facts/` — **Geografiya va faktlar:** `d3-geo` + `world-atlas` xaritalari, animatsiyali grafiklar, Atlas personaji va inglizcha ovoz
-- `projects/road-rules/` — **Yo‘l harakati qoidalari:** yuqoridan ko‘rinishdagi 2D simulyator, ikki ovozli suhbat va karaoke subtitrlar
-- `bot/` — **Telegram Avto-Post Bot (`@Yordamchi_Postchi_Bot` → `@bilasizmi_bu_fakt`):** Render yakunlangach barcha `7` loyiha videolari uchun `uz`/`en` shablonli caption yozib, fon jarayoni (`worker.mjs`) orqali Telegram kanalga yuboradi
+- `bot/` — **Telegram Avto-Post Bot (`@Yordamchi_Postchi_Bot` → `@bilasizmi_bu_fakt`):** Render yakunlangach barcha `6` loyiha videolari uchun `uz`/`en` shablonli caption yozib, fon jarayoni (`worker.mjs`) orqali Telegram kanalga yuboradi
 - `shared/` — `exportNodeCanvas.mjs` (Chrome’siz tezkor `Node Skia` + `SharedArrayBuffer` `8`-workerli `RGBA` → `FFmpeg` dvigateli), `exportVideo.mjs` (Chrome zaxira va HTML/CSS overlayli loyihalar uchun) va `canvasHelpers.js`
 - `vois/` — `0..1000` sonlar ovoz banki (`9` ta `uz` va `7` ta `en` ovoz, jami `16,016` ta `.mp3` klip)
-- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `fruits/`, `numbers/`, `math/`, `odd3d/`, `spot/`, `spot_img/`, `facts/`, `auto/`)
+- `videos/` — Eksport qilingan `.mp4` videolar va tayyor YouTube metadata `.txt` fayllari (`countries/`, `colors/`, `animals/`, `fruits/`, `numbers/`, `math/`, `odd3d/`, `spot/`, `spot_img/`)
 - `YouTube.md` — YouTube `.txt` metadata (sarlavha, tavsif, hashtag va teglar) shabloni
 - `TZ.md` — Hali bajarilmagan (rejalashtirilgan) keyingi ishlar ro‘yxati
 
@@ -86,9 +84,7 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 
 *(Natija: `videos/numbers/{uz,en}/count_<from>_<to>[_stepN].mp4` + `.txt`)*
 
-### 6. Boshqa Loyihalar (`map-facts`, `road-rules`, `odd-one-out-3d`)
-- **Map Facts MP4:** `make map-facts` → `videos/facts/uzbekistan_facts.mp4`
-- **Road Rules MP4:** `make road-rules` → `videos/auto/traffic.mp4`
+### 6. Realistik 3D "Farqlisini Top" (`odd-one-out-3d`)
 - **Realistik 3D "Farqlisini Top" (`odd-one-out-3d` — `100` ta predmet):**
   - `make odd3d` *(default: `ITEM=caps ODD_DUR=15 L=uz`)*
   - `make odd3d-next` / `make odd3d-next-en` *(navbatdan keyingi `15s` video; `#100` dan keyin `#1` ga qaytadi)*

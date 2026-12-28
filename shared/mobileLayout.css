@@ -325,7 +325,7 @@ body.studio-player-boxed:not(.export-mode) #stage {
   }
 }
 
-/* --- 3C. Scaled 1080x1920 Stage Players (odd-one-out-3d, map-facts, road-rules) --- */
+/* --- 3C. Scaled 1080x1920 Stage Players (odd-one-out-3d) --- */
 body.studio-stage:not(.export-mode) {
   display: flex;
   flex-direction: column;

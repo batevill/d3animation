@@ -292,7 +292,7 @@ export function buildUzTemplate(job, channelHandle) {
     };
   }
 
-  // map-facts / road-rules / fallback
+  // fallback
   const fallbackTitle = cleanUzApostrophes(meta.title || "Qiziqarli Video Fakt").replace(/#[^\s]+/g, "").trim();
   const fallbackBody = cleanFallbackDescUz(meta.desc);
   return {

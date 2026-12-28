@@ -7,7 +7,6 @@
 	math-short math-short-v math-short-h math-long math-long-v math-long-h \
 	odd3d-next odd3d-next-en odd3d odd3d-en odd3d-auto odd3d-list odd3d-status odd3d-reset \
 	spot-next spot-next-en spot-img spot-img-en spot-img-all \
-	map-facts road-rules \
 	bot-check bot-preview bot-send bot-status bot-retry \
 	animal-sfx voicebank-quiz voicebank-numbers math-voicebank
 
@@ -72,11 +71,7 @@ help:
 	@echo "  make spot-img-en         Rasmlar papkasidan navbatdagi 15s video (EN)"
 	@echo "  make spot-img-all        Rasmlar papkasidan ham UZ, ham EN video"
 	@echo ""
-	@echo "9. Boshqa Loyihalar:"
-	@echo "  make map-facts           Map Facts audio + video eksport"
-	@echo "  make road-rules          Road Rules audio + video eksport"
-	@echo ""
-	@echo "10. Telegram Avto-Post Bot (@Yordamchi_Postchi_Bot -> @bilasizmi_bu_fakt):"
+	@echo "9. Telegram Avto-Post Bot (@Yordamchi_Postchi_Bot -> @bilasizmi_bu_fakt):"
 	@echo "  make bot-check           Bot tokeni va kanal admin huquqini tekshirish"
 	@echo "  make bot-preview VIDEO=... Tayyor post matnini (yubormasdan) ko'rish"
 	@echo "  make bot-send VIDEO=...  Tayyor videoni kanalga yuborish (FORCE=1)"
@@ -84,7 +79,7 @@ help:
 	@echo "  make bot-retry           Xatolik bilan qolgan postlarni qayta yuborish"
 	@echo "  (Render paytida avto-postni vaqtincha o'chirish: BOT=0)"
 	@echo ""
-	@echo "11. Ovoz va SFX Banklari (bir martalik sozlash):"
+	@echo "10. Ovoz va SFX Banklari (bir martalik sozlash):"
 	@echo "  make animal-sfx          CC0 hayvon ovozlarini tayyorlash/tekshirish (FORCE=1)"
 	@echo "  make voicebank-quiz      Quiz TTS voicebank yaratish (TOPIC=animals|colors|fruits|all)"
 	@echo "  make voicebank-numbers   vois/ son ovoz bankini yaratish (FROM=0 TO=1000 VB_LANG=both|uz|en)"
@@ -260,14 +255,7 @@ spot-img-en:
 spot-img-all:
 	@$(MAKE) spot-img L=all
 
-# --- 9. Other Projects ---
-map-facts:
-	python3 projects/map-facts/scripts/build_audio.py && node projects/map-facts/scripts/render.mjs
-
-road-rules:
-	python3 projects/road-rules/scripts/build_audio.py && node projects/road-rules/scripts/render.mjs
-
-# --- 10. Telegram Local Auto-Post Bot ---
+# --- 9. Telegram Local Auto-Post Bot ---
 bot-check:
 	node bot/cli.mjs check
 

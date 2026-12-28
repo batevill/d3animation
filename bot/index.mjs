@@ -42,13 +42,6 @@ export function inferVideoContext(videoPath) {
     } else if (folder === "odd3d") project = "odd-one-out-3d";
     else if (folder === "spot" || folder === "spot_img") project = "spot-difference";
     else if (folder === "numbers") project = "counting-train";
-    else if (folder === "facts") {
-      project = "map-facts";
-      lang = "en";
-    } else if (folder === "auto") {
-      project = "road-rules";
-      lang = "en";
-    }
 
     if (parts[2] === "en" || parts[2] === "uz") {
       lang = parts[2];

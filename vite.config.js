@@ -433,8 +433,15 @@ function attachMathMiddleware(middlewares) {
 
 function attachStaticMp3DownloadGuard(middlewares) {
   middlewares.use((req, res, next) => {
-    const reqPath = (req.url || "").split("?")[0].toLowerCase();
-    if (reqPath.endsWith(".mp3") && req.headers["x-quiz-player"] !== "1") {
+    const parsedUrl = new URL(req.url || "", "http://localhost");
+    const reqPath = parsedUrl.pathname.toLowerCase();
+    // Vite dev mode transforms `import audioUrl from ".../audio.mp3?url"` into a JS module
+    // request with `?import` (`export default "..."`), which does not return raw audio bytes.
+    if (
+      reqPath.endsWith(".mp3") &&
+      !parsedUrl.searchParams.has("import") &&
+      req.headers["x-quiz-player"] !== "1"
+    ) {
       res.statusCode = 403;
       res.end("Direct audio download disabled");
       return;

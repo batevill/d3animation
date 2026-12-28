@@ -289,53 +289,6 @@ export function buildEnTemplate(job, channelHandle) {
     };
   }
 
-  if (project === "map-facts") {
-    const seenFact = new Set();
-    const badges = [];
-    for (const c of Array.isArray(tl.cues) ? tl.cues : []) {
-      const b = c.badge || "";
-      const m = b.match(/^FACT\s+(\d+)/i);
-      if (!m || seenFact.has(m[1])) continue;
-      seenFact.add(m[1]);
-      badges.push(b);
-    }
-    const summary = badges.length
-      ? badges.slice(0, 5).map((b) => `• ${b}`).join("\n")
-      : "Discover 5 surprising geography, Silk Road, energy, and gold facts about Uzbekistan!";
-    return {
-      header: `🇺🇿 <b>5 Wild Facts About Uzbekistan</b>`,
-      headerVars: {},
-      lines: [],
-      vars: {},
-      factLabel: "",
-      factText: summary,
-      cta: "👇 Which fact surprised you the most?",
-      hashtags: ["#uzbekistan", "#mapfacts", "#geography", "#facts"],
-      footer: channelHandle,
-    };
-  }
-
-  if (project === "road-rules") {
-    const skip = new Set(["hook", "problem", "recap", "ending", "outro"]);
-    const scenes = Array.isArray(tl.cues)
-      ? [...new Set(tl.cues.map((c) => c.scene).filter((s) => s && !skip.has(s)))]
-      : [];
-    const sceneText = scenes.length
-      ? `Covered zones: ${scenes.join(", ").replace(/_/g, " ")}.`
-      : "5 places where overtaking is strictly forbidden — memorize them in 1 minute!";
-    return {
-      header: `🚗 <b>5 Places Where Overtaking Is Forbidden</b>`,
-      headerVars: {},
-      lines: [],
-      vars: {},
-      factLabel: "",
-      factText: sceneText,
-      cta: "👇 Did you know all 5 rules? Share with a driver!",
-      hashtags: ["#roadrules", "#drivingsafety", "#trafficrules"],
-      footer: channelHandle,
-    };
-  }
-
   const fallbackTitle = String(meta.title || "Did You Know?").replace(/#[^\s]+/g, "").trim();
   const fallbackBody = cleanFallbackDescEn(meta.desc);
   return {

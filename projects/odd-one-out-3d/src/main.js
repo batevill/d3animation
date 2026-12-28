@@ -51,18 +51,26 @@ if (!isExport) {
   }
 }
 
-const sceneCtrl = createOddOneOut3DScene({
-  canvas,
-  timeline: runtimeTimeline,
-  width: 1080,
-  height: 1920,
-  hideProgressBar: isKeyframes,
-});
+let sceneCtrl = null;
+let sceneError = null;
+try {
+  sceneCtrl = createOddOneOut3DScene({
+    canvas,
+    timeline: runtimeTimeline,
+    width: 1080,
+    height: 1920,
+    hideProgressBar: isKeyframes,
+  });
+} catch (err) {
+  sceneError = err;
+  console.error("Failed to initialize Odd One Out 3D WebGL scene:", err);
+}
 
 window.__DURATION = runtimeTimeline.duration;
-window.__renderAt = (t) => sceneCtrl.renderAt(t);
+window.__renderAt = (t) => sceneCtrl?.renderAt(t);
 
 if (isExport) {
+  if (sceneError) throw sceneError;
   sceneCtrl.renderAt(0);
   window.__READY = true;
 } else {
@@ -112,10 +120,18 @@ if (isExport) {
     });
   }
 
-  mountProtectedLoopHud({
-    audioUrl,
-    sessionLabel: "ODD3D",
-    duration: runtimeTimeline.duration,
-    updateAt: (t) => sceneCtrl.renderAt(t),
-  });
+  if (sceneError) {
+    const errBox = document.createElement("div");
+    errBox.style.cssText =
+      "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:48px;background:rgba(13,16,22,0.92);color:#f8fafc;font-size:32px;font-weight:700;text-align:center;";
+    errBox.textContent = `3D WebGL error: ${sceneError.message || sceneError}`;
+    stage.appendChild(errBox);
+  } else {
+    mountProtectedLoopHud({
+      audioUrl,
+      sessionLabel: "ODD3D",
+      duration: runtimeTimeline.duration,
+      updateAt: (t) => sceneCtrl.renderAt(t),
+    });
+  }
 }
