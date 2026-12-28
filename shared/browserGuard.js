@@ -306,6 +306,31 @@ export function bindFormSubmitLoading(form, btn, getLabel = () => "Tayyorlanmoqd
 }
 
 /**
+ * Scale a fixed 1080x1920 preview stage smoothly inside its `#stage-wrap` container.
+ */
+export function bindPreviewStageFit(stage, stageWrap, isExport = false) {
+  function fit() {
+    if (isExport) {
+      stage.style.transform = "none";
+      return;
+    }
+    const pad = window.innerWidth <= 1100 ? 12 : 0;
+    const availW = Math.max(100, (stageWrap ? stageWrap.clientWidth : window.innerWidth) - pad);
+    const availH = Math.max(100, (stageWrap ? stageWrap.clientHeight : window.innerHeight) - pad);
+    const scale = Math.min(availW / 1080, availH / 1920);
+    stage.style.transform = `scale(${scale})`;
+  }
+  fit();
+  if (!isExport) {
+    window.addEventListener("resize", fit);
+    if (stageWrap && typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(fit).observe(stageWrap);
+    }
+  }
+  return fit;
+}
+
+/**
  * Shared Play/Pause/Restart HUD wiring for static-asset preview projects.
  */
 export function mountProtectedLoopHud({

@@ -2,7 +2,7 @@
 <html lang="uz">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Dunyo Davlatlari (195) — Player</title>
     <style>
@@ -122,10 +122,9 @@
         cursor: pointer;
       }
     </style>
+    <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
-  <body>
-    <canvas id="world-canvas" width="1080" height="1920"></canvas>
-
+  <body class="studio-player studio-player-boxed">
     <div class="top-bar">
       <div class="bar-group">
         <a class="btn" href="../../index.html" id="hub-btn">Kategoriyalar</a>
@@ -137,6 +136,10 @@
         <span class="pill" id="country-badge">Tayyorlanmoqda...</span>
       </div>
     </div>
+
+    <main id="stage" class="stage-wrap">
+      <canvas id="world-canvas" width="1080" height="1920"></canvas>
+    </main>
 
     <div class="overlay" id="status-overlay">
       <div class="overlay-box">

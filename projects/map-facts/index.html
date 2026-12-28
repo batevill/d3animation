@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>5 Wild Facts About Uzbekistan — Shorts</title>
     <style>
       * {
@@ -180,8 +180,9 @@
         transform: scale(1.08);
       }
     </style>
+    <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
-  <body>
+  <body class="studio-player studio-stage">
     <div id="hud">
       <a class="hub-back" href="../../index.html">← Categories</a>
       <button id="toggle-play">Play with Audio</button>
@@ -189,25 +190,27 @@
       <span id="time-label">0.00s</span>
     </div>
 
-    <div id="stage">
-      <canvas id="scene-canvas" width="1080" height="1920"></canvas>
+    <div id="stage-wrap">
+      <div id="stage">
+        <canvas id="scene-canvas" width="1080" height="1920"></canvas>
 
-      <div class="top-hud">
-        <div class="top-bar">
-          <div class="fact-pill" id="fact-pill">5 WILD FACTS</div>
-          <div class="dots-wrap" id="dots-wrap">
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
+        <div class="top-hud">
+          <div class="top-bar">
+            <div class="fact-pill" id="fact-pill">5 WILD FACTS</div>
+            <div class="dots-wrap" id="dots-wrap">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
           </div>
+          <div class="question-banner" id="question-banner"></div>
         </div>
-        <div class="question-banner" id="question-banner"></div>
-      </div>
 
-      <div class="caption-box">
-        <div class="caption-words" id="caption-words"></div>
+        <div class="caption-box">
+          <div class="caption-words" id="caption-words"></div>
+        </div>
       </div>
     </div>
 

@@ -1,7 +1,7 @@
 import { renderFactsCanvas } from "./drawScenes.js";
 import timelineData from "../assets/timeline.json";
 import audioUrl from "../assets/audio.mp3?url";
-import { mountProtectedLoopHud } from "../../../shared/browserGuard.js";
+import { bindPreviewStageFit, mountProtectedLoopHud } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -10,6 +10,7 @@ if (isExport) {
   document.body.classList.add("export-mode");
 }
 
+const stageWrap = document.getElementById("stage-wrap");
 const stage = document.getElementById("stage");
 const canvas = document.getElementById("scene-canvas");
 const ctx = canvas.getContext("2d");
@@ -18,16 +19,7 @@ const dotsWrap = document.getElementById("dots-wrap");
 const questionBanner = document.getElementById("question-banner");
 const captionWords = document.getElementById("caption-words");
 
-function fitPreviewStage() {
-  if (isExport) {
-    stage.style.transform = "none";
-    return;
-  }
-  const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
-  stage.style.transform = `scale(${scale})`;
-}
-fitPreviewStage();
-window.addEventListener("resize", fitPreviewStage);
+bindPreviewStageFit(stage, stageWrap, isExport);
 
 let timeline = null;
 

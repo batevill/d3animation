@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Odd One Out 3D — Studio Preview</title>
     <style>
       * {
@@ -81,8 +81,9 @@
         height: 1920px;
       }
     </style>
+    <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
-  <body>
+  <body class="studio-player studio-stage">
     <div id="hud">
       <a class="hub-back" href="../../index.html">← Categories</a>
       <select id="item-select" aria-label="Item"></select>
@@ -96,8 +97,10 @@
       <span id="time-label">0.00s</span>
     </div>
 
-    <div id="stage">
-      <canvas id="scene-canvas" width="1080" height="1920"></canvas>
+    <div id="stage-wrap">
+      <div id="stage">
+        <canvas id="scene-canvas" width="1080" height="1920"></canvas>
+      </div>
     </div>
 
     <script type="module" src="./src/main.js"></script>

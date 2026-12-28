@@ -6,7 +6,7 @@ import {
 import { renderTrafficCanvas, updateProgressHeader } from "./drawScene.js";
 import timelineData from "../assets/timeline.json";
 import audioUrl from "../assets/audio.mp3?url";
-import { mountProtectedLoopHud } from "../../../shared/browserGuard.js";
+import { bindPreviewStageFit, mountProtectedLoopHud } from "../../../shared/browserGuard.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -15,6 +15,7 @@ if (isExport) {
   document.body.classList.add("export-mode");
 }
 
+const stageWrap = document.getElementById("stage-wrap");
 const stage = document.getElementById("stage");
 const progressRow = document.getElementById("progress-row");
 const timerText = document.getElementById("timer-text");
@@ -38,16 +39,7 @@ STEP_DEFS.forEach((step) => {
   progressRow.appendChild(item);
 });
 
-function fitPreviewStage() {
-  if (isExport) {
-    stage.style.transform = "none";
-    return;
-  }
-  const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
-  stage.style.transform = `scale(${scale})`;
-}
-fitPreviewStage();
-window.addEventListener("resize", fitPreviewStage);
+bindPreviewStageFit(stage, stageWrap, isExport);
 
 let timeline = null;
 let lastCueId = null;

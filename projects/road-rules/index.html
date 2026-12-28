@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>5 Places Where Overtaking Is Forbidden — 2D Shorts</title>
     <style>
       * {
@@ -266,8 +266,9 @@
         letter-spacing: 0.02em;
       }
     </style>
+    <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
-  <body>
+  <body class="studio-player studio-stage">
     <div id="hud">
       <a class="hub-back" href="../../index.html">← Categories</a>
       <button id="toggle-play">Play with Audio</button>
@@ -275,30 +276,32 @@
       <span id="time-label">0.00s</span>
     </div>
 
-    <div id="stage">
-      <header class="header">
-        <div class="title-top">OVERTAKING</div>
-        <div class="title-badge">BANNED IN 5 PLACES</div>
-        <div class="progress-row" id="progress-row"></div>
-        <div class="timer-pill">
-          <span class="timer-dot" id="timer-dot"></span>
-          <span id="timer-text">0:00</span>
-        </div>
-      </header>
-
-      <main class="sim-wrap">
-        <canvas id="sim-canvas" width="1080" height="1010"></canvas>
-      </main>
-
-      <footer class="footer">
-        <div class="caption-row">
-          <div class="avatar-ring" id="avatar-ring"></div>
-          <div class="caption-card">
-            <div class="caption-text" id="caption-text"></div>
+    <div id="stage-wrap">
+      <div id="stage">
+        <header class="header">
+          <div class="title-top">OVERTAKING</div>
+          <div class="title-badge">BANNED IN 5 PLACES</div>
+          <div class="progress-row" id="progress-row"></div>
+          <div class="timer-pill">
+            <span class="timer-dot" id="timer-dot"></span>
+            <span id="timer-text">0:00</span>
           </div>
-        </div>
-        <div class="brand-tag">Road Rules Visualized • Drive Safe</div>
-      </footer>
+        </header>
+
+        <main class="sim-wrap">
+          <canvas id="sim-canvas" width="1080" height="1010"></canvas>
+        </main>
+
+        <footer class="footer">
+          <div class="caption-row">
+            <div class="avatar-ring" id="avatar-ring"></div>
+            <div class="caption-card">
+              <div class="caption-text" id="caption-text"></div>
+            </div>
+          </div>
+          <div class="brand-tag">Road Rules Visualized • Drive Safe</div>
+        </footer>
+      </div>
     </div>
 
     <script type="module" src="./src/main.js"></script>
