@@ -73,7 +73,7 @@ Har bir buyruq bitta video yaratadi va `.mp4` tayyor bo‘lgach `projects/world-
 - **Barcha `10` ta rang (`uz`):** `make colors COUNT=10`
 - **Ham `uz`, ham `en` ni bittada chiqarish:** `make colors-all`
 
-*(Natija: `videos/colors/{uz,en}/learn_colors_<...>.mp4` + `.txt`)*
+*(Natija: `videos/colors/{uz,en}/learn_colors_<timestamp>.mp4` + `.txt`)*
 
 ### 5. Sonlar Poyezdi (`make counting`)
 - **O‘zbekcha (`0..5`):** `make counting`
@@ -139,7 +139,7 @@ Sozlamalar `bot/.env` (`bot/.env.example` namunasi asosida) orqali boshqariladi:
 - **Ranglar (`colors`):** `10` ta rang va `25` ta vektor obyekt (`colorProps.js`), `uz` versiyada o‘zbekcha savol-javob va `en-US` ovozi bilan inglizcha rang nomi talaffuzi.
 - **Hayvonlar (`animals`):** `34` ta hayvon (`farm`, `wild`, `water`, `critters`), `5` xil tabiat sahnasi (`natureScenes.js`), **`18` ta CC0 / Public Domain haqiqiy hayvon yozuvi** (Wikimedia Commons va Archive.org dan `FFmpeg` `loudnorm=-18` bilan moslangan — [SOURCES.md](projects/kids-quiz/assets/sfx/animals/SOURCES.md)) hamda `16` ta sintez SFX.
 - **Mevalar va Sanash (`fruits`):** `32` ta vektor meva ([fruitProps.js](projects/kids-quiz/src/props/fruitProps.js), [fruits_pool.json](projects/kids-quiz/scenarios/fruits_pool.json)), `practice_count` bosqichida `1..N` ta meva *pop* animatsiyasi, `vois/{uz,en}/<voice>/<n>.mp3` son ovozlari hamda *pop* / *tada* SFX lari bilan sinxron sanash.
-- **Oflayn `voicebank/` va toza metadata:** `8,100` ta oflayn klip (renderlar `0 online` so‘rovisiz bajariladi), izchil `en-US` talaffuz, qisqa timestamp fayl nomlari (`learn_{animals,fruits}_<timestamp>.mp4/.txt`) hamda `TITLE <= 100` belgi (`#kids #animal #love` / `#fruits #kids #love`).
+- **Oflayn `voicebank/` va toza metadata:** `8,100` ta oflayn klip (renderlar `0 online` so‘rovisiz bajariladi), izchil `en-US` talaffuz, qisqa timestamp fayl nomlari (`learn_{colors,animals,fruits}_<timestamp>.mp4/.txt`) hamda `TITLE <= 100` belgi (`#kids #animal #love` / `#fruits #kids #love`).
 
 ### C. Dunyo Davlatlari (`projects/world-countries/`)
 - **Ma’lumotlar va xaritalar:** [dunyo_davlatlari_statistikasi_195.xlsx](dunyo_davlatlari_statistikasi_195.xlsx) va 2026 statistik yangilanishlari asosida `195` davlatning barcha statistikasi (`countries.json`), `194/195` `world-atlas` `50m` chegaralari va markaziy koordinatalar (`TUV` nuqtali marker bilan); `en` rejimi uchun barcha `195` ta davlatda to‘liq `capitalEn`, `regionEn`, `factEn` hamda AQSh auditoriyasiga mos YouTube `.txt` shabloni.

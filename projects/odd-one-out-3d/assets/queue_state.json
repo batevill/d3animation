@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 36,
+    "nextIndex": 37,
     "cycle": 1,
-    "totalRendered": 36,
+    "totalRendered": 37,
     "completedInCycle": [
       {
         "num": 1,
@@ -262,14 +262,21 @@
         "diffType": "no_cap",
         "cycle": 1,
         "fileStem": "036_usb_drives_c01_no_cap"
+      },
+      {
+        "num": 37,
+        "item": "chargers",
+        "diffType": "missing_prong",
+        "cycle": 1,
+        "fileStem": "037_chargers_c01_missing_prong"
       }
     ],
     "lastCompleted": {
-      "num": 36,
-      "item": "usb_drives",
-      "diffType": "no_cap",
+      "num": 37,
+      "item": "chargers",
+      "diffType": "missing_prong",
       "cycle": 1,
-      "fileStem": "036_usb_drives_c01_no_cap"
+      "fileStem": "037_chargers_c01_missing_prong"
     }
   }
 }

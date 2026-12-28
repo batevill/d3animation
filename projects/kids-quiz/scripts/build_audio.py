@@ -1247,16 +1247,12 @@ def main():
             check=True,
         )
 
-    if topic in ("animals", "fruits"):
-        ts = int(time.time())
-        default_stem = f"learn_{topic}_{ts}"
-        if not args.out_name and not args.meta_out and not args.web_only:
-            out_dir_lang = os.path.join(ROOT_DIR, "videos", topic, lang)
-            if os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.txt")) or os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.mp4")):
-                default_stem = f"learn_{topic}_{int(time.time() * 1000)}"
-    else:
-        color_slug = "_".join(p["colorId"] for p in picks)
-        default_stem = f"learn_colors_{color_slug}_s{actual_seed}"
+    ts = int(time.time())
+    default_stem = f"learn_{topic}_{ts}"
+    if not args.out_name and not args.meta_out and not args.web_only:
+        out_dir_lang = os.path.join(ROOT_DIR, "videos", topic, lang)
+        if os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.txt")) or os.path.exists(os.path.join(out_dir_lang, f"{default_stem}.mp4")):
+            default_stem = f"learn_{topic}_{int(time.time() * 1000)}"
 
     file_stem = args.out_name or default_stem
     timeline = {

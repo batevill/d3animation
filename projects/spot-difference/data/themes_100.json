@@ -1,7 +1,7 @@
 {
   "totalThemes": 100,
   "totalProps": 800,
-  "readyCount": 12,
+  "readyCount": 19,
   "categories": [
     {
       "id": 1,
@@ -308,7 +308,7 @@
           "id": "balcony",
           "uz": "Gullar va ko'chatlar ekilgan balkon",
           "en": "Flowering Garden Balcony",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Bright sunny apartment balcony with clean tiled floor, empty wooden balcony railing ledge, small empty bistro table, and city skyline view. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red watering can, (2) potted pink tulips, (3) wooden birdhouse, (4) mini garden trowel, (5) colorful butterfly, (6) glass of lemonade, (7) straw sun hat, (8) hanging metal lantern.",
           "props": [
@@ -604,7 +604,7 @@
           "id": "garage",
           "uz": "Asbob-uskunalar terilgan garaj",
           "en": "Organized Tool Garage",
-          "status": "bg_ready",
+          "status": "ready",
           "bgPrompt": "Clean bright home workshop garage with empty pegboard wall, wide empty sturdy wooden workbench across foreground, and concrete floor. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red metal toolbox, (2) wooden handle hammer, (3) silver wrench, (4) yellow cordless drill, (5) blue paint can with brush, (6) yellow safety helmet, (7) red flashlight, (8) yellow tape measure.",
           "props": [
@@ -678,7 +678,7 @@
           "id": "backyard",
           "uz": "Hovlidagi oilaviy dam olish burchagi",
           "en": "Family Backyard Patio",
-          "status": "bg_ready",
+          "status": "ready",
           "bgPrompt": "Sunny green backyard patio with wooden deck in foreground, empty outdoor round table, white garden fence, and leafy trees in background. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) red kettle grill, (2) sliced red watermelon, (3) glass juice pitcher, (4) bright frisbee disc, (5) terracotta marigold pot, (6) plate with burger, (7) cute garden gnome, (8) rainbow pinwheel.",
           "props": [
@@ -833,7 +833,7 @@
           "id": "pizzeria",
           "uz": "Italiya pitsaxonasidagi pech oldi",
           "en": "Italian Pizzeria Oven",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Warm rustic Italian pizzeria with glowing brick pizza oven in back, checkered red-white wall trim, and empty wooden prep counter in foreground. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) pepperoni pizza on board, (2) green olive oil bottle, (3) fresh potted basil, (4) parmesan cheese wedge, (5) basket of red tomatoes, (6) red pizza wheel cutter, (7) basket of garlic bread, (8) white chef toque hat.",
           "props": [
@@ -907,7 +907,7 @@
           "id": "sushi_bar",
           "uz": "Yapon sushi restorani peshtaxtasi",
           "en": "Japanese Sushi Counter",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Clean warm Japanese sushi bar with light bamboo wooden counter across foreground, paper shoji screen and cherry blossom branch in background. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) wooden sushi boat plate, (2) ceramic matcha teacup, (3) red-capped soy sauce bottle, (4) lacquered bento box, (5) lucky cat figurine, (6) steaming ramen bowl, (7) triangle onigiri rice ball, (8) red Japanese lantern.",
           "props": [
@@ -981,7 +981,7 @@
           "id": "ice_cream_shop",
           "uz": "Rang-barang muzqaymoq do'konchasi",
           "en": "Colorful Ice Cream Shop",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Bright pastel ice cream parlor with striped awning overhead, clean pink-and-white counter across foreground, and empty display shelf in back. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) triple scoop waffle cone, (2) cherry ice cream sundae, (3) rainbow popsicle, (4) jar of rainbow sprinkles, (5) banana split boat, (6) blueberry milkshake, (7) stack of waffle cones, (8) mint ice cream scoop.",
           "props": [
@@ -1055,7 +1055,7 @@
           "id": "bakery",
           "uz": "Issiq non va bulochkalar yopiladigan novvoyxona",
           "en": "Warm Artisan Bakery",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Cozy European artisan bakery with warm brick oven behind, empty wooden display racks on wall, and wide clean flour-dusted counter in foreground. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) wicker basket of baguettes, (2) golden baked pretzel, (3) glazed cinnamon roll, (4) tied burlap flour sack, (5) wooden rolling pin, (6) lattice cherry pie, (7) glass milk bottle, (8) metal kitchen whisk.",
           "props": [

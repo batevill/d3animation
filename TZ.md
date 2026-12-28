@@ -15,7 +15,7 @@
 ```bash
 python3 -c 'import json; from collections import Counter; d=json.load(open("projects/spot-difference/data/themes_100.json")); ts=[t for c in d["categories"] for t in c["themes"]]; print(dict(Counter(t["status"] for t in ts))); print("bg_ready:", [t["id"] for t in ts if t["status"]=="bg_ready"]); print("next planned:", [t["id"] for t in ts if t["status"]=="planned"][:10])'
 ```
-*(2026-12-24 holatiga: `12` ta `ready`, `2` ta `bg_ready` (`garage`, `backyard` — faqat proplari kerak), `86` ta `planned` (`balcony`, `pizzeria`, `sushi_bar`, ...)).*
+*(2026-12-28 holatiga: `19` ta `ready`, `0` ta `bg_ready`, `81` ta `planned` (`cake_shop`, `farmers_market`, `street_food`, ...)).*
 
 ---
 

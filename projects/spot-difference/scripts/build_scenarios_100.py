@@ -101,7 +101,7 @@ CATEGORIES = [
                 "balcony",
                 "Gullar va ko'chatlar ekilgan balkon",
                 "Flowering Garden Balcony",
-                "planned",
+                "ready",
                 "Bright sunny apartment balcony with clean tiled floor, empty wooden balcony railing ledge, small empty bistro table, and city skyline view",
                 [
                     p("watering_can", "qizil sug'orgich", "red watering can", True, True, True),
@@ -169,7 +169,7 @@ CATEGORIES = [
                 "garage",
                 "Asbob-uskunalar terilgan garaj",
                 "Organized Tool Garage",
-                "bg_ready",
+                "ready",
                 "Clean bright home workshop garage with empty pegboard wall, wide empty sturdy wooden workbench across foreground, and concrete floor",
                 [
                     p("toolbox", "qizil asbob qutisi", "red metal toolbox", True, True, False),
@@ -186,7 +186,7 @@ CATEGORIES = [
                 "backyard",
                 "Hovlidagi oilaviy dam olish burchagi",
                 "Family Backyard Patio",
-                "bg_ready",
+                "ready",
                 "Sunny green backyard patio with wooden deck in foreground, empty outdoor round table, white garden fence, and leafy trees in background",
                 [
                     p("grill_kettle", "barbekyu mangali", "red kettle grill", False, True, False),
@@ -227,7 +227,7 @@ CATEGORIES = [
                 "pizzeria",
                 "Italiya pitsaxonasidagi pech oldi",
                 "Italian Pizzeria Oven",
-                "planned",
+                "ready",
                 "Warm rustic Italian pizzeria with glowing brick pizza oven in back, checkered red-white wall trim, and empty wooden prep counter in foreground",
                 [
                     p("pizza_whole", "pitsa tarelkasi", "pepperoni pizza on board", False, True, False),
@@ -244,7 +244,7 @@ CATEGORIES = [
                 "sushi_bar",
                 "Yapon sushi restorani peshtaxtasi",
                 "Japanese Sushi Counter",
-                "planned",
+                "ready",
                 "Clean warm Japanese sushi bar with light bamboo wooden counter across foreground, paper shoji screen and cherry blossom branch in background",
                 [
                     p("sushi_plate", "sushi to'plami", "wooden sushi boat plate", True, False, False),
@@ -261,7 +261,7 @@ CATEGORIES = [
                 "ice_cream_shop",
                 "Rang-barang muzqaymoq do'konchasi",
                 "Colorful Ice Cream Shop",
-                "planned",
+                "ready",
                 "Bright pastel ice cream parlor with striped awning overhead, clean pink-and-white counter across foreground, and empty display shelf in back",
                 [
                     p("cone_triple", "uch qavat muzqaymoq", "triple scoop waffle cone", False, True, True),
@@ -278,7 +278,7 @@ CATEGORIES = [
                 "bakery",
                 "Issiq non va bulochkalar yopiladigan novvoyxona",
                 "Warm Artisan Bakery",
-                "planned",
+                "ready",
                 "Cozy European artisan bakery with warm brick oven behind, empty wooden display racks on wall, and wide clean flour-dusted counter in foreground",
                 [
                     p("baguette_basket", "baget savati", "wicker basket of baguettes", True, False, False),

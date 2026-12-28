@@ -23,7 +23,7 @@
     ]
   },
   "en": {
-    "nextIndex": 26,
+    "nextIndex": 27,
     "completed": [
       {
         "num": 1,
@@ -180,6 +180,12 @@
         "iso3": "KEN",
         "uz": "Keniya",
         "fileStem": "026_KEN_kenya"
+      },
+      {
+        "num": 27,
+        "iso3": "MMR",
+        "uz": "Myanma",
+        "fileStem": "027_MMR_myanmar"
       }
     ]
   }
