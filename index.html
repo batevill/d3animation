@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -17,8 +17,44 @@
         padding: 32px;
       }
       .wrap { max-width: 860px; width: 100%; }
+      .hub-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 26px;
+        flex-wrap: wrap;
+      }
+      .hub-title-group { flex: 1 1 320px; }
       h1 { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
-      p { color: #94a3b8; margin-bottom: 28px; }
+      .hub-sub { color: #94a3b8; margin-bottom: 0; line-height: 1.45; }
+      .hub-lang-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 999px;
+        background: #1e293b;
+        border: 1px solid rgba(255,255,255,0.14);
+        flex-shrink: 0;
+      }
+      .lang-pill {
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 8px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .lang-pill:hover { color: #ffffff; }
+      .lang-pill.active {
+        background: #38bdf8;
+        color: #082f49;
+      }
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -70,89 +106,366 @@
       }
       h2 { font-size: 20px; margin-bottom: 8px; }
       .desc { font-size: 14px; color: #cbd5e1; line-height: 1.45; }
-      code {
-        display: block;
-        margin-top: 14px;
+      /* First-step Language Selection Gate */
+      .lang-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(8, 13, 27, 0.88);
+        backdrop-filter: blur(14px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .lang-gate.hidden { display: none; }
+      .lang-gate-box {
+        width: 100%;
+        max-width: 480px;
+        background: #1e293b;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 24px;
+        padding: 30px 26px;
+        text-align: center;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      }
+      .lang-gate-badge {
+        display: inline-block;
+        background: rgba(56, 189, 248, 0.16);
+        color: #38bdf8;
         font-size: 12px;
-        color: #fbbf24;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+        letter-spacing: 0.04em;
+      }
+      .lang-gate-box h2 {
+        font-size: 25px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+      .lang-gate-box p {
+        font-size: 14px;
+        color: #94a3b8;
+        line-height: 1.5;
+        margin-bottom: 22px;
+      }
+      .lang-gate-choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .lang-choice-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 18px 14px;
+        border-radius: 16px;
+        border: 2px solid rgba(255,255,255,0.14);
+        background: #0f172a;
+        color: #f8fafc;
+        font-family: inherit;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .lang-choice-btn:hover {
+        transform: translateY(-2px);
+        border-color: #38bdf8;
+      }
+      .lang-choice-btn.is-default {
+        border-color: #38bdf8;
+        background: rgba(56, 189, 248, 0.12);
+      }
+      .lang-choice-flag { font-size: 28px; line-height: 1; }
+      .lang-choice-title { font-size: 16px; font-weight: 900; }
+      .lang-choice-sub {
+        font-size: 12px;
+        font-weight: 700;
+        color: #38bdf8;
+      }
+      .lang-choice-btn:not(.is-default) .lang-choice-sub {
+        color: #94a3b8;
       }
     </style>
     <link rel="stylesheet" href="./shared/mobileLayout.css" />
   </head>
   <body class="studio-hub">
+    <div class="lang-gate hidden" id="lang-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div class="lang-gate-box">
+        <span class="lang-gate-badge">SHORTS ANIMATION STUDIO</span>
+        <h2 id="gate-title">Tilni tanlang / Choose Language</h2>
+        <p>Tanlangan til bo‘yicha barcha yo‘nalishlar va videolar moslashadi. Istalgan vaqtda yuqoridan o‘zgartirishingiz mumkin.</p>
+        <div class="lang-gate-choices">
+          <button type="button" class="lang-choice-btn is-default" data-pick-lang="uz">
+            <span class="lang-choice-flag">🇺🇿</span>
+            <span class="lang-choice-title">O‘zbekcha</span>
+            <span class="lang-choice-sub">Standart (UZ)</span>
+          </button>
+          <button type="button" class="lang-choice-btn" data-pick-lang="en">
+            <span class="lang-choice-flag">🇬🇧</span>
+            <span class="lang-choice-title">English</span>
+            <span class="lang-choice-sub">English (EN)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <main class="wrap">
-      <h1>Shorts Animation Studio</h1>
-      <p>Select a video direction to preview live in the browser:</p>
+      <header class="hub-header">
+        <div class="hub-title-group">
+          <h1 id="hub-title">Shorts Animation Studio</h1>
+          <p class="hub-sub" id="hub-sub">Brauzerda jonli ko‘rish va yaratish uchun video yo‘nalishini tanlang:</p>
+        </div>
+        <div class="hub-lang-bar" id="hub-lang-bar" role="group" aria-label="Til / Language">
+          <button type="button" class="lang-pill active" data-lang="uz">🇺🇿 O‘zbekcha</button>
+          <button type="button" class="lang-pill" data-lang="en">🇬🇧 English</button>
+        </div>
+      </header>
       <div class="grid">
-        <a class="card" href="/projects/counting-train/index.html">
-          <span class="tag">KIDS &amp; NUMBERS (UZ / EN)</span>
-          <h2>Counting Train (Dynamic Range)</h2>
-          <div class="desc">Enter Start &amp; End numbers and language (uz/en) with random voices, cloudy skies &amp; park train.</div>
-          <code>npm run render:counting -- 0 5 en</code>
+        <a class="card" data-card="counting" href="/projects/counting-train/index.html?lang=uz">
+          <span class="tag">BOLALAR VA SONLAR (UZ)</span>
+          <h2>Sonlar Poyezdi</h2>
+          <div class="desc">Boshlang‘ich va oxirgi sonni kiriting — tasodifiy ovozlar, bulutli osmon va poyezd fonida birga sanaymiz.</div>
         </a>
-        <a class="card" href="/projects/kids-quiz/index.html?topic=colors">
-          <span class="tag">KIDS &amp; COLORS (UZ / EN)</span>
-          <h2>Learn Colors (Random Quiz)</h2>
-          <div class="desc">Randomly picks main colors &amp; vector objects every run with 3-2-1 countdown, paint-wave fill &amp; bilingual pronunciation.</div>
-          <code>npm run render:colors 4 uz</code>
+        <a class="card" data-card="colors" href="/projects/kids-quiz/index.html?topic=colors&lang=uz">
+          <span class="tag">BOLALAR VA RANGLAR (UZ)</span>
+          <h2>Ranglarni O‘rganamiz</h2>
+          <div class="desc">Har safar asosiy ranglar va obyektlarni tasodifiy tanlab, 3-2-1 taymer va bo‘yoq effekti bilan o‘rgatadi.</div>
         </a>
-        <a class="card" href="/projects/kids-quiz/index.html?topic=animals">
-          <span class="tag">KIDS &amp; ANIMALS (34 ANIMALS)</span>
-          <h2>Learn Animals (Random Quiz)</h2>
-          <div class="desc">Mystery animal silhouettes, fun facts, sound cues &amp; 3-2-1 countdown across 34 animals and 5 animated nature scenes.</div>
-          <code>make animals</code>
+        <a class="card" data-card="animals" href="/projects/kids-quiz/index.html?topic=animals&lang=uz">
+          <span class="tag">BOLALAR VA HAYVONLAR (34 TA)</span>
+          <h2>Hayvonlarni O‘rganamiz</h2>
+          <div class="desc">Sirli hayvon soyalari, qiziqarli faktlar, ovozlar va 3-2-1 taymer — 34 ta hayvon va 5 ta tabiat sahnasi.</div>
         </a>
-        <a class="card" href="/projects/kids-quiz/index.html?topic=fruits">
-          <span class="tag">KIDS &amp; FRUITS (32 FRUITS + 1..N)</span>
-          <h2>Learn Fruits &amp; Count</h2>
-          <div class="desc">Guess fruit silhouettes in 3-2-1, reveal bright vector fruits &amp; practice counting 1..N with pop animations!</div>
-          <code>make fruits</code>
+        <a class="card" data-card="fruits" href="/projects/kids-quiz/index.html?topic=fruits&lang=uz">
+          <span class="tag">MEVALAR VA SANASH (32 TA)</span>
+          <h2>Mevalar va Sanash</h2>
+          <div class="desc">3-2-1 taymerda meva soyasini toping, yorqin mevalarni oching va 1..N gacha quvnoq sanang!</div>
         </a>
-        <a class="card" href="/projects/world-countries/index.html">
-          <span class="tag">WORLD COUNTRIES (195)</span>
-          <h2>Dunyo Davlatlari (Sequential)</h2>
-          <div class="desc">Automated 195-country Shorts series with real 3D globe zoom, capital, population, area stats &amp; fun facts.</div>
-          <code>npm run render:country</code>
+        <a class="card" data-card="countries" href="/projects/world-countries/index.html?lang=uz">
+          <span class="tag">DUNYO DAVLATLARI (195 TA)</span>
+          <h2>Dunyo Davlatlari</h2>
+          <div class="desc">3D globus yaqinlashuvi, poytaxt, aholi, maydon statistikasi va qiziqarli faktlar bilan 195 davlat seriyasi.</div>
         </a>
-        <a class="card" href="/projects/odd-one-out-3d/index.html">
-          <span class="tag">REALISTIC 3D PUZZLE</span>
-          <h2>Odd One Out (3D Studio)</h2>
-          <div class="desc">Language-free realistic 3D visual puzzle template (100 everyday items) with studio lighting, calm music &amp; reveal.</div>
-          <code>make odd3d</code>
+        <a class="card" data-card="odd3d" href="/projects/odd-one-out-3d/index.html?lang=uz">
+          <span class="tag">REALISTIK 3D BOSHQOTIRMA</span>
+          <h2>Farqlisini Top (3D Studiya)</h2>
+          <div class="desc">100 ta realistik 3D predmet, studiya yorug‘ligi, sokin musiqa va yakuniy javob animatsiyasi.</div>
         </a>
-        <a class="card" href="/projects/math-quiz/index.html">
-          <span class="tag">KIDS &amp; MATH (0..1000 • 9:16 / 16:9)</span>
-          <h2>Math Quiz (Multiple Choice)</h2>
-          <div class="desc">Multiple-choice +, -, ×, ÷ &amp; multi-op quizzes using 0..1000 voices (15s Shorts or 3+ min lessons, vertical or horizontal).</div>
-          <code>make math-short</code>
+        <a class="card" data-card="math" href="/projects/math-quiz/index.html?lang=uz">
+          <span class="tag">MATEMATIKA (0..1000 • 9:16 / 16:9)</span>
+          <h2>Matematika Viktorinasi</h2>
+          <div class="desc">0..1000 ovozlar bilan +, -, ×, ÷ va aralash variantli savollar (15s Shorts yoki 3+ min darslar).</div>
         </a>
-        <a class="card" href="/projects/spot-difference/index.html">
-          <span class="tag">2.5D VISUAL PUZZLE (15s)</span>
-          <h2>5 ta Farqni Top (Spot Diff)</h2>
-          <div class="desc">6 layered 2.5D illustrated scenes with 48 crisp props — find 5 differences in 15s (no answers revealed!).</div>
-          <code>make spot-next</code>
+        <a class="card" data-card="spot" href="/projects/spot-difference/index.html?lang=uz">
+          <span class="tag">2.5D VIZUAL TEST (15s)</span>
+          <h2>5 ta Farqni Top</h2>
+          <div class="desc">Boy 2.5D sahnalar va shaffof detallardan 15 soniyada 5 ta farqni toping (javoblar videoda yashirilgan!).</div>
         </a>
       </div>
     </main>
-    <script>
+    <script type="module">
+      import {
+        hasChosenStudioLang,
+        resolveStudioLang,
+        setStudioLang,
+        withLangParam,
+      } from "./shared/studioLang.js";
+
+      const HUB_COPY = {
+        uz: {
+          title: "Shorts Animation Studio",
+          sub: "Brauzerda jonli ko‘rish va yaratish uchun video yo‘nalishini tanlang:",
+          loading: "Ochilmoqda...",
+          cards: {
+            counting: {
+              href: "/projects/counting-train/index.html",
+              tag: "BOLALAR VA SONLAR (UZ)",
+              title: "Sonlar Poyezdi",
+              desc: "Boshlang‘ich va oxirgi sonni kiriting — tasodifiy ovozlar, bulutli osmon va poyezd fonida birga sanaymiz.",
+            },
+            colors: {
+              href: "/projects/kids-quiz/index.html?topic=colors",
+              tag: "BOLALAR VA RANGLAR (UZ)",
+              title: "Ranglarni O‘rganamiz",
+              desc: "Har safar asosiy ranglar va obyektlarni tasodifiy tanlab, 3-2-1 taymer va bo‘yoq effekti bilan o‘rgatadi.",
+            },
+            animals: {
+              href: "/projects/kids-quiz/index.html?topic=animals",
+              tag: "BOLALAR VA HAYVONLAR (34 TA)",
+              title: "Hayvonlarni O‘rganamiz",
+              desc: "Sirli hayvon soyalari, qiziqarli faktlar, ovozlar va 3-2-1 taymer — 34 ta hayvon va 5 ta tabiat sahnasi.",
+            },
+            fruits: {
+              href: "/projects/kids-quiz/index.html?topic=fruits",
+              tag: "MEVALAR VA SANASH (32 TA)",
+              title: "Mevalar va Sanash",
+              desc: "3-2-1 taymerda meva soyasini toping, yorqin mevalarni oching va 1..N gacha quvnoq sanang!",
+            },
+            countries: {
+              href: "/projects/world-countries/index.html",
+              tag: "DUNYO DAVLATLARI (195 TA)",
+              title: "Dunyo Davlatlari",
+              desc: "3D globus yaqinlashuvi, poytaxt, aholi, maydon statistikasi va qiziqarli faktlar bilan 195 davlat seriyasi.",
+            },
+            odd3d: {
+              href: "/projects/odd-one-out-3d/index.html",
+              tag: "REALISTIK 3D BOSHQOTIRMA",
+              title: "Farqlisini Top (3D Studiya)",
+              desc: "100 ta realistik 3D predmet, studiya yorug‘ligi, sokin musiqa va yakuniy javob animatsiyasi.",
+            },
+            math: {
+              href: "/projects/math-quiz/index.html",
+              tag: "MATEMATIKA (0..1000 • 9:16 / 16:9)",
+              title: "Matematika Viktorinasi",
+              desc: "0..1000 ovozlar bilan +, -, ×, ÷ va aralash variantli savollar (15s Shorts yoki 3+ min darslar).",
+            },
+            spot: {
+              href: "/projects/spot-difference/index.html",
+              tag: "2.5D VIZUAL TEST (15s)",
+              title: "5 ta Farqni Top",
+              desc: "Boy 2.5D sahnalar va shaffof detallardan 15 soniyada 5 ta farqni toping (javoblar videoda yashirilgan!).",
+            },
+          },
+        },
+        en: {
+          title: "Shorts Animation Studio",
+          sub: "Select a video direction to preview & generate live in the browser:",
+          loading: "Loading...",
+          cards: {
+            counting: {
+              href: "/projects/counting-train/index.html",
+              tag: "KIDS & NUMBERS (EN)",
+              title: "Counting Train (Dynamic Range)",
+              desc: "Enter Start & End numbers with English voices, cloudy skies & animated park train.",
+            },
+            colors: {
+              href: "/projects/kids-quiz/index.html?topic=colors",
+              tag: "KIDS & COLORS (EN)",
+              title: "Learn Colors (Random Quiz)",
+              desc: "Randomly picks main colors & vector objects every run with 3-2-1 countdown & paint-wave fill.",
+            },
+            animals: {
+              href: "/projects/kids-quiz/index.html?topic=animals",
+              tag: "KIDS & ANIMALS (34 ANIMALS)",
+              title: "Learn Animals (Random Quiz)",
+              desc: "Mystery animal silhouettes, fun facts, sound cues & 3-2-1 countdown across 34 animals and 5 nature scenes.",
+            },
+            fruits: {
+              href: "/projects/kids-quiz/index.html?topic=fruits",
+              tag: "KIDS & FRUITS (32 FRUITS + 1..N)",
+              title: "Learn Fruits & Count",
+              desc: "Guess fruit silhouettes in 3-2-1, reveal bright vector fruits & practice counting 1..N with pop animations!",
+            },
+            countries: {
+              href: "/projects/world-countries/index.html",
+              tag: "WORLD COUNTRIES (195)",
+              title: "World Countries (Sequential)",
+              desc: "Automated 195-country Shorts series with real 3D globe zoom, capital, population, area stats & fun facts.",
+            },
+            odd3d: {
+              href: "/projects/odd-one-out-3d/index.html",
+              tag: "REALISTIC 3D PUZZLE",
+              title: "Odd One Out (3D Studio)",
+              desc: "Realistic 3D visual puzzle template (100 everyday items) with studio lighting, calm music & reveal.",
+            },
+            math: {
+              href: "/projects/math-quiz/index.html",
+              tag: "KIDS & MATH (0..1000 • 9:16 / 16:9)",
+              title: "Math Quiz (Multiple Choice)",
+              desc: "Multiple-choice +, -, ×, ÷ & multi-op quizzes using 0..1000 voices (15s Shorts or 3+ min lessons).",
+            },
+            spot: {
+              href: "/projects/spot-difference/index.html",
+              tag: "2.5D VISUAL PUZZLE (15s)",
+              title: "Spot the Difference",
+              desc: "Rich layered 2.5D illustrated scenes with crisp props — find 5 differences in 15s (no answers revealed!).",
+            },
+          },
+        },
+      };
+
+      const gateEl = document.getElementById("lang-gate");
+      const titleEl = document.getElementById("hub-title");
+      const subEl = document.getElementById("hub-sub");
+      let activeLang = resolveStudioLang();
+
+      function applyHubLang(lang) {
+        activeLang = lang === "en" ? "en" : "uz";
+        document.documentElement.lang = activeLang;
+        const copy = HUB_COPY[activeLang];
+        titleEl.textContent = copy.title;
+        subEl.textContent = copy.sub;
+
+        document.querySelectorAll("#hub-lang-bar .lang-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === activeLang);
+        });
+
+        document.querySelectorAll("a.card[data-card]").forEach((card) => {
+          const spec = copy.cards[card.dataset.card];
+          if (!spec) return;
+          card.href = withLangParam(spec.href, activeLang);
+          const tagEl = card.querySelector(".tag");
+          const h2El = card.querySelector("h2");
+          const descEl = card.querySelector(".desc");
+          if (tagEl) tagEl.textContent = spec.tag;
+          if (h2El) h2El.textContent = spec.title;
+          if (descEl) descEl.textContent = spec.desc;
+        });
+      }
+
+      function selectLang(lang, closeGate = false) {
+        const clean = setStudioLang(lang, true);
+        applyHubLang(clean);
+        if (closeGate && gateEl) {
+          gateEl.classList.add("hidden");
+        }
+      }
+
+      applyHubLang(activeLang);
+
+      if (!hasChosenStudioLang() && gateEl) {
+        gateEl.classList.remove("hidden");
+      }
+
+      document.querySelectorAll("[data-pick-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => selectLang(btn.dataset.pickLang, true));
+      });
+
+      document.querySelectorAll("#hub-lang-bar .lang-pill").forEach((btn) => {
+        btn.addEventListener("click", () => selectLang(btn.dataset.lang, true));
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!gateEl || gateEl.classList.contains("hidden")) return;
+        if (e.key === "Enter" || e.key === "Escape") {
+          e.preventDefault();
+          selectLang(activeLang, true);
+        }
+      });
+
       window.addEventListener("pageshow", () => {
+        applyHubLang(resolveStudioLang());
         document.querySelectorAll("a.card.is-loading").forEach((c) => {
           c.classList.remove("is-loading");
           const p = c.querySelector(".card-loading-pill");
           if (p) p.remove();
         });
       });
+
       document.querySelectorAll("a.card").forEach((card) => {
         card.addEventListener("click", () => {
           if (card.classList.contains("is-loading")) return;
+          setStudioLang(activeLang, true);
           card.classList.add("is-loading");
           const pill = document.createElement("div");
           pill.className = "card-loading-pill";
-          pill.innerHTML = '<span class="card-spin"></span><span>Ochilmoqda... / Loading...</span>';
+          pill.innerHTML = `<span class="card-spin"></span><span>${HUB_COPY[activeLang].loading}</span>`;
           card.appendChild(pill);
         });
       });
     </script>
   </body>
 </html>
-

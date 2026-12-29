@@ -1,6 +1,7 @@
 import { renderCountryFrame } from "./worldScene.js";
 import db from "../data/countries.json" with { type: "json" };
 import { createProtectedAudioController, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
+import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -40,7 +41,7 @@ if (isExport) {
 }
 
 async function startLiveCountryPlayer() {
-  const lang = params.get("lang") === "en" ? "en" : "uz";
+  const lang = resolveStudioLang(params);
   let countryQuery = params.get("country") || "UZB";
 
   const overlay = document.getElementById("status-overlay");
@@ -53,6 +54,9 @@ async function startLiveCountryPlayer() {
   const hubBtn = document.getElementById("hub-btn");
   const backBtn = document.getElementById("back-btn");
 
+  if (backBtn) {
+    backBtn.href = `./index.html?lang=${lang}`;
+  }
   if (lang === "en") {
     if (hubBtn) hubBtn.textContent = "Categories";
     if (backBtn) backBtn.textContent = "← Countries";
@@ -60,6 +64,7 @@ async function startLiveCountryPlayer() {
     rerollBtn.textContent = "🎲 Random";
     manualPlayBtn.textContent = "▶ Play";
   }
+  mountPlayerLangSwitch(lang);
 
   const audio = createProtectedAudioController({ loop: false });
   const guard = installBrowserViewGuard({

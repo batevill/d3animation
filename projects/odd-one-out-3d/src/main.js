@@ -3,6 +3,7 @@ import catalog from "../data/catalog.json";
 import timelineData from "../assets/timeline.json";
 import audioUrl from "../assets/audio.mp3?url";
 import { bindPreviewStageFit, mountProtectedLoopHud } from "../../../shared/browserGuard.js";
+import { resolveStudioLang, setStudioLang } from "../../../shared/studioLang.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -25,7 +26,7 @@ const queryLang = params.get("lang");
 const queryText = params.get("text");
 
 if (!isExport) {
-  const lang = queryLang === "en" ? "en" : queryLang === "uz" ? "uz" : runtimeTimeline.lang || "uz";
+  const lang = resolveStudioLang(params);
   runtimeTimeline.lang = lang;
 
   const targetItem = queryItem && catalog.items[queryItem] ? queryItem : runtimeTimeline.item;
@@ -45,7 +46,7 @@ if (!isExport) {
 
   if (queryText !== null) {
     runtimeTimeline.revealLabel = queryText;
-  } else if (queryItem || queryDiff || queryLang) {
+  } else {
     const matched = itemSpec.diffs.find((d) => d.id === runtimeTimeline.diffType) || itemSpec.diffs[0];
     runtimeTimeline.revealLabel = matched[lang] || matched.en;
   }
@@ -77,12 +78,20 @@ if (isExport) {
   const itemSelect = document.getElementById("item-select");
   const diffSelect = document.getElementById("diff-select");
   const langSelect = document.getElementById("lang-select");
+  const isEn = runtimeTimeline.lang === "en";
+  const hubBackLink = document.querySelector("#hud a.hub-back");
+  const toggleBtn = document.getElementById("toggle-play");
+  const restartBtn = document.getElementById("restart");
+  if (hubBackLink) hubBackLink.textContent = isEn ? "← Categories" : "← Kategoriyalar";
+  if (toggleBtn) toggleBtn.textContent = isEn ? "Play with Audio" : "Ovoz bilan ijro";
+  if (restartBtn) restartBtn.textContent = isEn ? "Restart" : "Qayta";
 
   if (itemSelect && diffSelect && langSelect) {
     Object.entries(catalog.items).forEach(([id, spec], idx) => {
       const opt = document.createElement("option");
       opt.value = id;
-      opt.textContent = `${idx + 1}. ${spec.nameUz || id} (${id})`;
+      const label = isEn ? spec.nameEn || id : spec.nameUz || id;
+      opt.textContent = `${idx + 1}. ${label} (${id})`;
       if (id === runtimeTimeline.item) opt.selected = true;
       itemSelect.appendChild(opt);
     });
@@ -99,6 +108,7 @@ if (isExport) {
     langSelect.value = runtimeTimeline.lang === "en" ? "en" : "uz";
 
     const navigateSelection = (nextItem, nextDiff, nextLang) => {
+      setStudioLang(nextLang);
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("item", nextItem);
       if (nextDiff) nextUrl.searchParams.set("diff", nextDiff);
@@ -130,6 +140,7 @@ if (isExport) {
     mountProtectedLoopHud({
       audioUrl,
       sessionLabel: "ODD3D",
+      lang: runtimeTimeline.lang,
       duration: runtimeTimeline.duration,
       updateAt: (t) => sceneCtrl.renderAt(t),
     });

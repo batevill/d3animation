@@ -301,22 +301,22 @@ export const WILD_SAFARI = {
     ctx.stroke();
 
     if (!isSil) {
-      // Iconic PURPLE tongue!
-      ctx.fillStyle = "#a855f7";
-      ctx.strokeStyle = sc;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(26, -108, 7, 14, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
       drawEyes(ctx, -148, 14, s.blink, 6.5, "#0f172a", false, 8);
       ctx.fillStyle = spot;
       ctx.beginPath();
-      ctx.arc(8, -126, 3.5, 0, Math.PI * 2);
-      ctx.arc(22, -126, 3.5, 0, Math.PI * 2);
+      ctx.arc(8, -128, 3.5, 0, Math.PI * 2);
+      ctx.arc(22, -128, 3.5, 0, Math.PI * 2);
       ctx.fill();
-      drawSmile(ctx, 14, -118, 9);
+      // Happy smile with tiny tongue neatly tucked inside mouth
+      ctx.fillStyle = "#881337";
+      ctx.beginPath();
+      ctx.arc(15, -118, 8.5, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#c084fc";
+      ctx.beginPath();
+      ctx.ellipse(16, -114, 5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   },
@@ -509,7 +509,7 @@ export const WILD_SAFARI = {
     ctx.fill();
     ctx.stroke();
 
-    // Neck
+    // Neck blending smoothly into chest
     const traceZebraNeck = () => {
       ctx.beginPath();
       ctx.moveTo(16, 22);
@@ -531,7 +531,11 @@ export const WILD_SAFARI = {
       }
       ctx.restore();
     }
-    traceZebraNeck();
+    ctx.beginPath();
+    ctx.moveTo(16, 22);
+    ctx.lineTo(34, -76);
+    ctx.moveTo(72, -66);
+    ctx.lineTo(60, 34);
     ctx.stroke();
 
     // Ears

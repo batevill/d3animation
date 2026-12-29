@@ -75,6 +75,7 @@
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         text-align: left;
+        align-items: end;
       }
       .full-col {
         grid-column: 1 / -1;
@@ -82,16 +83,28 @@
       label {
         display: flex;
         flex-direction: column;
+        justify-content: flex-end;
         gap: 6px;
+        min-width: 0;
+        height: 100%;
         font-size: 13px;
         font-weight: 800;
         color: #334155;
       }
+      label > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       select, input[type="number"] {
         width: 100%;
-        padding: 11px 14px;
+        min-width: 0;
+        height: 48px;
+        padding: 0 14px;
+        font-family: inherit;
         font-size: 15px;
         font-weight: 800;
+        line-height: 1.2;
         border-radius: 14px;
         border: 2px solid #cbd5e1;
         background: #f8fafc;
@@ -100,29 +113,34 @@
       }
       .btn-row {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: 1fr 1.7fr;
         gap: 10px;
         margin-top: 4px;
+        align-items: stretch;
       }
-      .shuffle-btn {
-        padding: 15px 18px;
-        border: 2px solid #cbd5e1;
-        border-radius: 18px;
-        background: #f1f5f9;
-        color: #0f172a;
-        font-size: 15px;
+      .shuffle-btn, .submit-btn {
+        height: 52px;
+        padding: 0 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        font-family: inherit;
+        border-radius: 16px;
         font-weight: 900;
         cursor: pointer;
       }
+      .shuffle-btn {
+        border: 2px solid #cbd5e1;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-size: 16px;
+      }
       .submit-btn {
-        padding: 15px 22px;
         border: none;
-        border-radius: 18px;
         background: linear-gradient(135deg, #2563eb, #22c55e);
         color: #ffffff;
         font-size: 18px;
-        font-weight: 900;
-        cursor: pointer;
         box-shadow: 0 10px 24px rgba(34, 197, 94, 0.28);
       }
       .hub-back {
@@ -157,33 +175,40 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-wrap">
-      <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+      <div class="hub-nav">
+        <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+        <select id="lang-select" class="hub-lang-select" aria-label="Language">
+          <option value="uz">🇺🇿 O‘zbekcha (UZ)</option>
+          <option value="en">🇬🇧 English (EN)</option>
+        </select>
+      </div>
       <div class="card">
-        <span class="badge">0..1000 OVOZ BANKI • VARIANTLI SAVOL-JAVOB</span>
-        <h1>Matematika Viktorinasi</h1>
-        <p class="sub">
+        <span class="badge" id="form-badge">0..1000 OVOZ BANKI • VARIANTLI SAVOL-JAVOB</span>
+        <h1 id="form-title">Matematika Viktorinasi</h1>
+        <p class="sub" id="form-sub">
           Bolalar uchun qo‘shish, ayirish, ko‘paytirish va bo‘lish bo‘yicha 15 soniyalik Shorts yoki 3+ minutlik dars videolarini yarating.
         </p>
 
         <form id="math-form" action="./player.html" method="GET">
           <input type="hidden" id="seed-input" name="seed" value="" />
+          <input type="hidden" id="lang-input" name="lang" value="uz" />
           <div class="inputs-grid">
             <label>
-              <span>Rejim (Mode)</span>
+              <span id="mode-label">Rejim (Mode)</span>
               <select id="mode-select" name="mode">
                 <option value="short" selected>15s Bitta Amal (Short)</option>
                 <option value="long">3+ Min Ko‘p Misol (Long)</option>
               </select>
             </label>
             <label>
-              <span>Orientatsiya (Aspect)</span>
+              <span id="aspect-label">Orientatsiya (Aspect)</span>
               <select id="aspect-select" name="aspect">
                 <option value="9:16" selected>Vertikal (9:16 • 1080×1920)</option>
                 <option value="16:9">Gorizontal (16:9 • 1920×1080)</option>
               </select>
             </label>
-            <label>
-              <span>Amal (Operations)</span>
+            <label class="full-col">
+              <span id="ops-label">Amal (Operations)</span>
               <select id="ops-select" name="ops">
                 <option value="mixed" selected>Aralash (+, -, ×, ÷)</option>
                 <option value="add">Qo‘shish (+)</option>
@@ -195,7 +220,7 @@
               </select>
             </label>
             <label>
-              <span>Qiyinlik (Level)</span>
+              <span id="level-label">Qiyinlik (Level)</span>
               <select id="level-select" name="level">
                 <option value="easy">Oson (0..20 • Rasmli)</option>
                 <option value="medium" selected>O‘rta (0..100)</option>
@@ -203,25 +228,18 @@
               </select>
             </label>
             <label>
-              <span>Variantlar (Choices)</span>
+              <span id="choices-label">Variantlar (Choices)</span>
               <select id="choices-select" name="choicesCount">
                 <option value="3" selected>3 ta variant (A / B / C)</option>
                 <option value="4">4 ta variant (A / B / C / D)</option>
               </select>
             </label>
-            <label>
-              <span>Til (Language)</span>
-              <select id="lang-select" name="lang">
-                <option value="uz" selected>O‘zbekcha (uz)</option>
-                <option value="en">English (en)</option>
-              </select>
-            </label>
             <label id="min-dur-wrap" style="display:none;">
-              <span>Minimal davomiylik (s)</span>
+              <span id="min-dur-label">Minimal davomiylik (s)</span>
               <input id="min-dur-input" name="minDuration" type="number" min="30" max="600" value="180" />
             </label>
             <label id="read-opt-wrap" style="display:none;">
-              <span>Variantlarni o‘qish</span>
+              <span id="read-opt-label">Variantlarni o‘qish</span>
               <select id="read-opt-select" name="readOptions">
                 <option value="0" selected>Yo‘q (faqat misol)</option>
                 <option value="1">Ha (A, B, C ni o‘qish)</option>
@@ -234,8 +252,6 @@
             <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
           </div>
         </form>
-
-        <div class="note" id="cli-note">Make: make math-short ASPECT=9:16 OPS=mixed L=uz</div>
       </div>
     </div>
 

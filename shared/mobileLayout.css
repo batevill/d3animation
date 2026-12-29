@@ -56,9 +56,107 @@ body.studio-hub {
     font-size: 11px;
     overflow-wrap: anywhere;
   }
+  body.studio-hub .hub-header {
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  body.studio-hub .hub-lang-bar {
+    width: 100%;
+    justify-content: center;
+  }
+  body.studio-hub .lang-pill {
+    flex: 1;
+    text-align: center;
+  }
+  body.studio-hub .lang-gate-box {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+  body.studio-hub .lang-gate-choices {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* --- 2. Form Pages (counting-train, kids-quiz, math-quiz, world-countries, spot-difference) --- */
+body.studio-form .hub-nav {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+body.studio-form .hub-nav .hub-back {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+}
+
+body.studio-form .hub-nav .hub-back:hover {
+  transform: translateY(-1px);
+  background: #0f172a;
+}
+
+body.studio-form .hub-nav .hub-lang-select {
+  width: auto;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  outline: none;
+}
+
+body.studio-form .hub-nav .hub-lang-select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+body.studio-player .top-bar .bar-group > .btn,
+body.studio-player .top-bar .bar-group > .player-lang-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  line-height: 1;
+  font-family: inherit;
+}
+
+body.studio-player .player-lang-select {
+  width: auto;
+  font-weight: 800;
+  cursor: pointer;
+  outline: none;
+}
+
+body.studio-player .player-lang-select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
 html:has(body.studio-form),
 body.studio-form {
   height: 100%;
@@ -92,12 +190,32 @@ body.studio-form-card {
     padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
       max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
+  body.studio-form .hub-nav {
+    position: static;
+    align-self: flex-start;
+    flex-shrink: 0;
+    gap: 6px;
+    max-width: 100%;
+  }
+  body.studio-form .hub-nav .hub-back,
   body.studio-form .hub-back {
     position: static;
     align-self: flex-start;
     flex-shrink: 0;
-    padding: 9px 14px;
+    height: 38px;
+    padding: 0 14px;
     font-size: 13px;
+  }
+  body.studio-form .hub-nav .hub-lang-select {
+    font-size: 16px;
+    height: 38px;
+    padding: 0 12px;
+  }
+  body.studio-form-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
   }
   body.studio-form .card,
   body.studio-form-card .card {
@@ -214,10 +332,12 @@ body.studio-player:not(.export-mode) {
   body.studio-player-fluid:not(.export-mode) .bar-group::-webkit-scrollbar {
     display: none;
   }
-  body.studio-player-fluid:not(.export-mode) .btn {
-    padding: 6px 11px;
+  body.studio-player-fluid:not(.export-mode) .btn,
+  body.studio-player-fluid:not(.export-mode) .player-lang-select {
+    padding: 0 11px;
     font-size: 12px;
     border-width: 1.5px;
+    height: 34px;
     min-height: 34px;
     white-space: nowrap;
     flex-shrink: 0;

@@ -520,39 +520,107 @@ function drawBearInBoat(ctx, x, y, sc, t) {
   ctx.restore();
 }
 
-function drawWoodenBridge(ctx, x, y, sc) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(sc, sc);
-  ctx.strokeStyle = "#451a03";
-  ctx.lineWidth = 3;
+function evalCubic1D(p0, p1, p2, p3, u) {
+  const inv = 1 - u;
+  return inv * inv * inv * p0 + 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u * p3;
+}
 
-  ctx.fillStyle = "#78350f";
-  for (const px of [-66, -24, 24, 66]) {
+function findCubicXAtY(x0, y0, x1, y1, x2, y2, x3, y3, targetY) {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) * 0.5;
+    if (evalCubic1D(y0, y1, y2, y3, mid) < targetY) lo = mid;
+    else hi = mid;
+  }
+  return evalCubic1D(x0, x1, x2, x3, (lo + hi) * 0.5);
+}
+
+function drawWoodenBridge(ctx, leftX, rightX, bankY, sc) {
+  const cx = (leftX + rightX) * 0.5;
+  const hw = Math.max(68 * sc, (rightX - leftX) * 0.5);
+  const arch = Math.min(28 * sc, Math.max(16 * sc, hw * 0.22));
+  const archY = (f) => -arch * (1 - f * f);
+
+  ctx.save();
+  ctx.translate(cx, bankY);
+  ctx.strokeStyle = "#451a03";
+  ctx.lineWidth = Math.max(2, 2.6 * sc);
+  ctx.lineJoin = "round";
+
+  // Bank abutment stones grounding both ends on shore
+  for (const dir of [-1, 1]) {
+    ctx.fillStyle = "#94a3b8";
     ctx.beginPath();
-    ctx.roundRect(px - 5, -34, 10, 40, 3);
+    ctx.ellipse(dir * (hw - 4 * sc), 9 * sc, 16 * sc, 7 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.moveTo(-70, -28);
-  ctx.quadraticCurveTo(0, -48, 70, -28);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#92400e";
-  ctx.stroke();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = "#451a03";
-  ctx.stroke();
 
+  // Handrail posts along arch (outer posts planted down onto shore abutments)
+  const postFracs = [-0.88, -0.44, 0, 0.44, 0.88];
+  const postW = 9 * sc;
+  const railLift = 27 * sc;
+  ctx.fillStyle = "#78350f";
+  for (const f of postFracs) {
+    const px = f * hw;
+    const deckTop = archY(f);
+    const baseBot = Math.abs(f) > 0.7 ? 11 * sc : deckTop + 10 * sc;
+    const postTop = deckTop - railLift;
+    ctx.beginPath();
+    ctx.roundRect(px - postW * 0.5, postTop, postW, baseBot - postTop, 3 * sc);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Upper & lower curved wooden handrails
+  for (const [offsetY, woodCol, thick] of [
+    [railLift - 13 * sc, "#92400e", 3.6 * sc],
+    [railLift - 2 * sc, "#92400e", 5.5 * sc],
+  ]) {
+    const edgeF = 0.92;
+    const rx = edgeF * hw;
+    const endY = archY(edgeF) - offsetY;
+    const cpY = -2 * arch - offsetY;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-rx, endY);
+    ctx.quadraticCurveTo(0, cpY, rx, endY);
+    ctx.lineWidth = thick + 3 * sc;
+    ctx.strokeStyle = "#451a03";
+    ctx.stroke();
+    ctx.lineWidth = thick;
+    ctx.strokeStyle = woodCol;
+    ctx.stroke();
+  }
+
+  // Arched wooden bridge deck spanning bank-to-bank
+  const deckH = 14 * sc;
   ctx.fillStyle = "#b45309";
+  ctx.strokeStyle = "#451a03";
+  ctx.lineWidth = Math.max(2, 2.6 * sc);
   ctx.beginPath();
-  ctx.moveTo(-78, 4);
-  ctx.quadraticCurveTo(0, -22, 78, 4);
-  ctx.lineTo(78, 18);
-  ctx.quadraticCurveTo(0, -8, -78, 18);
+  ctx.moveTo(-hw, 0);
+  ctx.quadraticCurveTo(0, -2 * arch, hw, 0);
+  ctx.lineTo(hw, deckH);
+  ctx.quadraticCurveTo(0, -2 * arch + deckH, -hw, deckH);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  // Plank grain dividers
+  ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  for (let i = -3; i <= 3; i++) {
+    const f = i * 0.22;
+    const px = f * hw;
+    const py = archY(f);
+    ctx.beginPath();
+    ctx.moveTo(px, py + 1.5 * sc);
+    ctx.lineTo(px, py + deckH - 1.5 * sc);
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
 
@@ -1024,13 +1092,21 @@ export function renderNatureScene(ctx, t, sceneId = "mountain_river", accentHex 
     drawPineTree(ctx, W * tx, horizonY + 10 * sc, sc * ts);
   }
 
+  // River curve control points shared for banks, water ripples & bridge anchors
+  const riverTopY = horizonY - 8 * sc;
+  const riverH = H - horizonY;
+  const lSand = [W * 0.40, riverTopY, W * 0.32, horizonY + riverH * 0.40, W * 0.54, horizonY + riverH * 0.62, W * 0.25, H];
+  const rSand = [W * 0.50, riverTopY, W * 0.50, horizonY + riverH * 0.36, W * 0.75, horizonY + riverH * 0.56, W * 0.71, H];
+  const lWater = [W * 0.42, riverTopY, W * 0.34, horizonY + riverH * 0.40, W * 0.56, horizonY + riverH * 0.62, W * 0.28, H];
+  const rWater = [W * 0.48, riverTopY, W * 0.48, horizonY + riverH * 0.36, W * 0.72, horizonY + riverH * 0.56, W * 0.68, H];
+
   // Sandy riverbanks
   ctx.fillStyle = "#fde68a";
   ctx.beginPath();
-  ctx.moveTo(W * 0.40, horizonY - 8 * sc);
-  ctx.bezierCurveTo(W * 0.32, horizonY + (H - horizonY) * 0.40, W * 0.54, horizonY + (H - horizonY) * 0.62, W * 0.25, H);
-  ctx.lineTo(W * 0.71, H);
-  ctx.bezierCurveTo(W * 0.75, horizonY + (H - horizonY) * 0.56, W * 0.50, horizonY + (H - horizonY) * 0.36, W * 0.50, horizonY - 8 * sc);
+  ctx.moveTo(lSand[0], lSand[1]);
+  ctx.bezierCurveTo(lSand[2], lSand[3], lSand[4], lSand[5], lSand[6], lSand[7]);
+  ctx.lineTo(rSand[6], rSand[7]);
+  ctx.bezierCurveTo(rSand[4], rSand[5], rSand[2], rSand[3], rSand[0], rSand[1]);
   ctx.closePath();
   ctx.fill();
 
@@ -1039,10 +1115,10 @@ export function renderNatureScene(ctx, t, sceneId = "mountain_river", accentHex 
   rGrad.addColorStop(1, "#0284c7");
   ctx.fillStyle = rGrad;
   ctx.beginPath();
-  ctx.moveTo(W * 0.42, horizonY - 8 * sc);
-  ctx.bezierCurveTo(W * 0.34, horizonY + (H - horizonY) * 0.40, W * 0.56, horizonY + (H - horizonY) * 0.62, W * 0.28, H);
-  ctx.lineTo(W * 0.68, H);
-  ctx.bezierCurveTo(W * 0.72, horizonY + (H - horizonY) * 0.56, W * 0.48, horizonY + (H - horizonY) * 0.36, W * 0.48, horizonY - 8 * sc);
+  ctx.moveTo(lWater[0], lWater[1]);
+  ctx.bezierCurveTo(lWater[2], lWater[3], lWater[4], lWater[5], lWater[6], lWater[7]);
+  ctx.lineTo(rWater[6], rWater[7]);
+  ctx.bezierCurveTo(rWater[4], rWater[5], rWater[2], rWater[3], rWater[0], rWater[1]);
   ctx.closePath();
   ctx.fill();
 
@@ -1050,19 +1126,23 @@ export function renderNatureScene(ctx, t, sceneId = "mountain_river", accentHex 
   ctx.lineCap = "round";
   for (let i = 0; i < 8; i++) {
     const u = (t * 0.46 + i * 0.125) % 1;
-    const lane = ((i % 3) - 1) * 0.055;
-    const centerFrac = 0.45 + Math.sin(u * Math.PI) * 0.06 + lane * (0.4 + u * 1.4);
-    const rx = W * centerFrac;
-    const ry = horizonY + u * (H - horizonY);
-    const segLen = (10 + u * 26) * sc;
+    const ry = horizonY + u * riverH;
+    const wl = findCubicXAtY(...lWater, ry);
+    const wr = findCubicXAtY(...rWater, ry);
+    const lane = ((i % 3) - 1) * 0.42;
+    const rx = (wl + wr) * 0.5 + lane * (wr - wl) * 0.5;
+    const segLen = (10 + u * 24) * sc;
     ctx.lineWidth = (2 + u * 2.5) * sc;
     ctx.beginPath();
     ctx.moveTo(rx, ry);
-    ctx.lineTo(rx - 4 * sc, ry + segLen);
+    ctx.lineTo(rx - 3 * sc, ry + segLen);
     ctx.stroke();
   }
 
-  drawWoodenBridge(ctx, W * 0.50, horizonY + (H - horizonY) * 0.36, sc * 1.05);
+  const bridgeY = horizonY + riverH * 0.36;
+  const bridgeLeftX = findCubicXAtY(...lSand, bridgeY) - 10 * sc;
+  const bridgeRightX = findCubicXAtY(...rSand, bridgeY) + 10 * sc;
+  drawWoodenBridge(ctx, bridgeLeftX, bridgeRightX, bridgeY, sc);
   drawRock(ctx, W * 0.34, horizonY + (H - horizonY) * 0.60, 19 * sc, 11 * sc);
   drawReedCluster(ctx, W * 0.68, horizonY + (H - horizonY) * 0.56, sc, t);
 

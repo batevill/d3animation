@@ -1,6 +1,7 @@
 import { renderCountingFrame, renderScenicBackdrop } from "./drawWorld.js";
 import fallbackTimeline from "../assets/timeline.json";
 import { fetchProtectedBlob, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
+import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -103,7 +104,7 @@ async function startDirectFolderPlayer() {
   const fromParam = params.get("from");
   const toParam = params.get("to");
   const voiceParam = params.get("voice") || "random";
-  const lang = params.get("lang") === "en" ? "en" : "uz";
+  const lang = resolveStudioLang(params);
   const speedParam = parseFloat(params.get("speed") || "0.84");
   const gapParam = parseFloat(params.get("gap") || "0.55");
   const minBeatParam = parseFloat(params.get("minBeat") || "1.40");
@@ -113,7 +114,7 @@ async function startDirectFolderPlayer() {
   const minBeatMs = Number.isFinite(minBeatParam) ? Math.max(400, minBeatParam * 1000) : 1400;
 
   const fromNum = fromParam !== null ? parseInt(fromParam, 10) : 0;
-  const toNum = toParam !== null ? parseInt(toParam, 10) : 5;
+  const toNum = toParam !== null ? parseInt(toParam, 10) : 100;
   const stepRaw = parseInt(params.get("step") || "1", 10);
   const stepMag = Number.isNaN(stepRaw) || stepRaw === 0 ? 1 : Math.abs(stepRaw);
 
@@ -126,12 +127,16 @@ async function startDirectFolderPlayer() {
   const backBtn = document.getElementById("back-btn") || document.querySelector(".top-bar a.btn");
   const hubBtn = document.getElementById("hub-btn");
 
+  if (backBtn) {
+    backBtn.href = `./index.html?lang=${lang}`;
+  }
   if (lang === "en") {
     if (hubBtn) hubBtn.textContent = "Categories";
     if (backBtn) backBtn.textContent = "← Back";
     replayBtn.textContent = "Replay";
     manualPlayBtn.textContent = "▶ Play";
   }
+  mountPlayerLangSwitch(lang);
 
   const dir = toNum >= fromNum ? 1 : -1;
   const step = dir * stepMag;
@@ -148,6 +153,9 @@ async function startDirectFolderPlayer() {
   let lastNow = performance.now();
   let isPlaying = false;
   let pauseTimer = null;
+  let finishRedirectTimer = null;
+  const estimatedBeatSec = Math.max(minBeatMs / 1000, numGapMs / 1000 + 0.52 / numSpeed);
+  const formReturnUrl = `./index.html?lang=${lang}`;
 
   const sessionId = (crypto.randomUUID?.() || Math.random().toString(36).slice(2, 10)).replace(/-/g, "").slice(0, 8);
   const blobCache = new Map();
@@ -263,11 +271,21 @@ async function startDirectFolderPlayer() {
         end: i === currentIndex ? bgClock + 10 : (p.appearedAt ?? 0) - 0.001,
       });
     }
+    const introItem = playlist[0];
+    const introDur = introItem?.actualDurSec ?? 3.2;
+    const outroDur = 1.6;
+    const estDuration = introDur + numbers.length * estimatedBeatSec + outroDur;
     return {
+      liveMode: true,
       lang,
       from: fromNum,
       to: toNum,
       numbers,
+      totalNumbers: numbers.length,
+      beatSec: estimatedBeatSec,
+      introSec: introDur,
+      outroSec: outroDur,
+      duration: estDuration,
       items,
     };
   }
@@ -307,6 +325,10 @@ async function startDirectFolderPlayer() {
       clearTimeout(pauseTimer);
       pauseTimer = null;
     }
+    if (finishRedirectTimer) {
+      clearTimeout(finishRedirectTimer);
+      finishRedirectTimer = null;
+    }
     speechAudio.onended = null;
     speechAudio.pause();
     bgMusic.pause();
@@ -332,10 +354,14 @@ async function startDirectFolderPlayer() {
   }
 
   async function playStep(idx) {
-    if (!isPlaying || idx >= playlist.length) {
+    if (!isPlaying) return;
+    if (idx >= playlist.length) {
       isPlaying = false;
       resumeIndex = 0;
       bgMusic.pause();
+      finishRedirectTimer = setTimeout(() => {
+        window.location.assign(formReturnUrl);
+      }, 750);
       return;
     }
     currentIndex = idx;
@@ -361,6 +387,9 @@ async function startDirectFolderPlayer() {
     speechAudio.onended = () => {
       if (!isPlaying) return;
       const playedMs = Number.isFinite(speechAudio.duration) ? (speechAudio.duration / (speechAudio.playbackRate || 1)) * 1000 : 400;
+      if (item.kind === "intro") {
+        item.actualDurSec = playedMs / 1000 + item.gapMs / 1000;
+      }
       const waitMs = item.kind === "number" ? Math.max(item.gapMs, minBeatMs - playedMs) : item.gapMs;
       pauseTimer = setTimeout(() => {
         playStep(idx + 1).catch(console.error);

@@ -448,81 +448,166 @@ export const PETS_AND_FARM = {
 
   sheep(ctx, isSil, s) {
     const wool = pickCol(isSil, "#ffffff");
-    const face = pickCol(isSil, "#fde68a");
+    const woolAccent = pickCol(isSil, "#cbd5e1");
+    const face = pickCol(isSil, "#fef3c7");
+    const legCol = pickCol(isSil, "#fde68a");
+    const backLegCol = pickCol(isSil, "#e2c48d");
     const hoof = pickCol(isSil, "#334155");
     const sc = strokeCol(isSil);
+    const earBob = Math.sin(s.t * 3.5) * 0.05;
 
     ctx.strokeStyle = sc;
-    ctx.lineWidth = 5.5;
+    ctx.lineWidth = 5;
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    // Legs
-    ctx.fillStyle = hoof;
-    for (const fx of [-44, 44]) {
+    // Back legs
+    for (const fx of [-50, 50]) {
+      ctx.fillStyle = backLegCol;
       ctx.beginPath();
-      ctx.roundRect(fx - 13, 72, 26, 52, 12);
+      ctx.roundRect(fx - 9, 64, 18, 44, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hoof;
+      ctx.beginPath();
+      ctx.roundRect(fx - 10, 98, 20, 18, 8);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Fluffy ears
-    for (const dir of [-1, 1]) {
-      ctx.fillStyle = face;
+    // Front legs & hooves
+    for (const fx of [-25, 25]) {
+      ctx.fillStyle = legCol;
       ctx.beginPath();
-      ctx.ellipse(dir * 70, -14, 24, 13, dir * 0.35, 0, Math.PI * 2);
+      ctx.roundRect(fx - 10, 68, 20, 48, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hoof;
+      ctx.beginPath();
+      ctx.roundRect(fx - 11, 106, 22, 20, 8);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Wool puffs
+    // Fluffy tail
     ctx.fillStyle = wool;
-    const puffs = [
-      [-56, -24, 46],
-      [56, -24, 46],
-      [-72, 26, 46],
-      [72, 26, 46],
-      [-36, 58, 44],
-      [36, 58, 44],
-      [0, -48, 48],
-      [0, 12, 58],
+    ctx.beginPath();
+    ctx.arc(90, 20, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Wool body puffs
+    const bodyPuffs = [
+      [-66, 0, 34],
+      [-80, 26, 32],
+      [-56, 52, 34],
+      [-20, 60, 34],
+      [22, 60, 34],
+      [58, 50, 34],
+      [78, 24, 32],
+      [64, -2, 34],
+      [0, -20, 40],
+      [0, 24, 54],
     ];
-    for (const [px, py, pr] of puffs) {
+    ctx.fillStyle = wool;
+    for (const [px, py, pr] of bodyPuffs) {
       ctx.beginPath();
       ctx.arc(px, py, pr, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
     ctx.beginPath();
-    for (const [px, py, pr] of puffs) {
+    for (const [px, py, pr] of bodyPuffs) {
       ctx.moveTo(px + pr, py);
       ctx.arc(px, py, pr, 0, Math.PI * 2);
     }
     ctx.fill();
 
-    // Face
+    if (!isSil) {
+      ctx.strokeStyle = woolAccent;
+      ctx.lineWidth = 3.2;
+      for (const [cx, cy, r] of [[-46, 30, 12], [48, 28, 12], [0, 52, 13]]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = sc;
+      ctx.lineWidth = 5;
+    }
+
+    // Floppy lamb ears
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dir * 38, -50);
+      ctx.rotate(dir * (0.42 + earBob));
+      ctx.fillStyle = face;
+      ctx.beginPath();
+      ctx.ellipse(dir * 27, 6, 29, 13.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (!isSil) {
+        ctx.fillStyle = "#fda4af";
+        ctx.beginPath();
+        ctx.ellipse(dir * 27, 7, 18, 6.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Tapered cute lamb face
     ctx.fillStyle = face;
     ctx.beginPath();
-    ctx.ellipse(0, 6, 44, 48, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, -82);
+    ctx.bezierCurveTo(46, -82, 48, -36, 34, -10);
+    ctx.quadraticCurveTo(18, 12, 0, 12);
+    ctx.quadraticCurveTo(-18, 12, -34, -10);
+    ctx.bezierCurveTo(-48, -36, -46, -82, 0, -82);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Top wool curl (stroke outer first, then fill smoothly so curls don't cross inside)
+    // Wool forehead curls
+    const headTuft = [
+      [-20, -78, 18],
+      [0, -84, 22],
+      [20, -78, 18],
+    ];
     ctx.fillStyle = wool;
-    for (const wx of [-14, 14]) {
+    for (const [tx, ty, tr] of headTuft) {
       ctx.beginPath();
-      ctx.arc(wx, -40, 22, 0, Math.PI * 2);
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.arc(-14, -40, 20, 0, Math.PI * 2);
-    ctx.arc(14, -40, 20, 0, Math.PI * 2);
+    for (const [tx, ty, tr] of headTuft) {
+      ctx.moveTo(tx + tr, ty);
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+    }
     ctx.fill();
 
     if (!isSil) {
-      drawEyes(ctx, -4, 18, s.blink, 7);
-      drawCheeks(ctx, 14, 28);
-      drawSmile(ctx, 0, 14, 10);
+      drawEyes(ctx, -40, 18, s.blink, 6.8);
+      drawCheeks(ctx, -24, 26);
+
+      ctx.strokeStyle = sc;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(0, -11);
+      ctx.stroke();
+      drawWSmile(ctx, 0, -17, 12, sc);
+
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.moveTo(-8, -26);
+      ctx.quadraticCurveTo(0, -30, 8, -26);
+      ctx.quadraticCurveTo(4, -18, 0, -18);
+      ctx.quadraticCurveTo(-4, -18, -8, -26);
+      ctx.closePath();
+      ctx.fill();
     }
   },
 
@@ -588,7 +673,7 @@ export const PETS_AND_FARM = {
     ctx.fill();
     ctx.stroke();
 
-    // Neck
+    // Neck blending seamlessly into body without a hard shoulder seam
     ctx.fillStyle = coat;
     ctx.beginPath();
     ctx.moveTo(16, 24);
@@ -597,6 +682,11 @@ export const PETS_AND_FARM = {
     ctx.lineTo(62, 34);
     ctx.closePath();
     ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(16, 24);
+    ctx.lineTo(36, -78);
+    ctx.moveTo(74, -68);
+    ctx.lineTo(62, 34);
     ctx.stroke();
 
     // Upright equine ears

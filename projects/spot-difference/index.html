@@ -75,14 +75,21 @@
     <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
   <body class="studio-form studio-form-card">
+    <div class="hub-nav">
+      <a class="hub-back" href="../../index.html" id="hub-back-link">← Kategoriyalar</a>
+      <select id="lang-select" class="hub-lang-select" aria-label="Language">
+        <option value="uz">🇺🇿 O‘zbekcha (UZ)</option>
+        <option value="en">🇬🇧 English (EN)</option>
+      </select>
+    </div>
     <main class="card">
-      <span class="badge">2.5D LAYERED PUZZLE • 15s SHORTS</span>
-      <h1>5 ta Farqni Top (Studio)</h1>
+      <span class="badge" id="form-badge">2.5D LAYERED PUZZLE • 15s SHORTS</span>
+      <h1 id="form-title">5 ta Farqni Top (Studio)</h1>
       <p id="studio-desc">Boy 2.5D sahnalar va shaffof detallardan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.</p>
       <form id="spot-form">
         <div class="grid">
           <label class="full">
-            Sahna (Theme)
+            <span id="scene-label">Sahna (Theme)</span>
             <select name="scene" id="scene-select">
               <option value="random">Tasodifiy (Random)</option>
               <option value="kitchen">Quyoshli oshxona (Kitchen)</option>
@@ -94,55 +101,109 @@
               <option value="camping">Kechki gulxan va chodir (Camping)</option>
             </select>
           </label>
-          <label>
-            Til (Language)
-            <select name="lang">
-              <option value="uz">O‘zbekcha (UZ)</option>
-              <option value="en">English (EN)</option>
-            </select>
-          </label>
-          <label>
-            Seed (ixtiyoriy)
-            <input type="number" name="seed" placeholder="Random" min="1" max="999999" />
+          <label class="full">
+            <span id="seed-label">Seed (ixtiyoriy)</span>
+            <input type="number" name="seed" id="seed-input" placeholder="Random" min="1" max="999999" />
           </label>
         </div>
         <div class="actions">
-          <a class="back" href="/index.html">← Hub</a>
-          <button type="submit">Videoni Yaratish →</button>
+          <button type="submit" id="submit-btn">Videoni Yaratish →</button>
         </div>
       </form>
     </main>
-    <script>
+    <script type="module">
+      import { bindFormSubmitLoading } from "../../shared/browserGuard.js";
+      import { resolveStudioLang, setStudioLang } from "../../shared/studioLang.js";
+
+      const langSelect = document.getElementById("lang-select");
+      const sceneSelect = document.getElementById("scene-select");
+      const submitBtn = document.getElementById("submit-btn");
+      const form = document.getElementById("spot-form");
+      let loadedCatalog = null;
+
+      langSelect.value = resolveStudioLang(new URLSearchParams(window.location.search));
+
+      function renderSceneOptions() {
+        const isEn = langSelect.value === "en";
+        const prev = sceneSelect.value || "random";
+        if (loadedCatalog && Array.isArray(loadedCatalog.scenes)) {
+          sceneSelect.innerHTML = `<option value="random">${isEn ? "Random Scene" : "Tasodifiy (Random)"}</option>`;
+          for (const s of loadedCatalog.scenes) {
+            const opt = document.createElement("option");
+            opt.value = s.id;
+            opt.textContent = isEn
+              ? `${s.title?.en || s.id}`
+              : `${s.title?.uz || s.id} (${s.title?.en || s.id})`;
+            sceneSelect.appendChild(opt);
+          }
+          if ([...sceneSelect.options].some((o) => o.value === prev)) {
+            sceneSelect.value = prev;
+          }
+        } else if (sceneSelect.options[0]) {
+          sceneSelect.options[0].textContent = isEn ? "Random Scene" : "Tasodifiy (Random)";
+        }
+      }
+
+      function syncFormLang() {
+        const isEn = langSelect.value === "en";
+        document.getElementById("form-title").textContent = isEn
+          ? "Spot the Difference (Studio)"
+          : "5 ta Farqni Top (Studio)";
+        document.getElementById("scene-label").textContent = isEn ? "Scene (Theme)" : "Sahna (Theme)";
+        document.getElementById("seed-label").textContent = isEn ? "Seed (optional)" : "Seed (ixtiyoriy)";
+        document.getElementById("hub-back-link").textContent = isEn ? "← Categories" : "← Kategoriyalar";
+        submitBtn.textContent = isEn ? "Generate Video →" : "Videoni Yaratish →";
+
+        const desc = document.getElementById("studio-desc");
+        if (desc) {
+          if (loadedCatalog && Array.isArray(loadedCatalog.scenes)) {
+            const propCount = Object.keys(loadedCatalog.props || {}).length;
+            desc.textContent = isEn
+              ? `Generate a 15-second vertical 5-difference Shorts video from ${loadedCatalog.scenes.length} layered 2.5D scenes and ${propCount} props.`
+              : `${loadedCatalog.scenes.length} ta boy 2.5D sahna va ${propCount} ta detaldan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.`;
+          } else {
+            desc.textContent = isEn
+              ? "Generate a random 15-second vertical 5-difference Shorts video from layered 2.5D scenes."
+              : "Boy 2.5D sahnalar va shaffof detallardan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.";
+          }
+        }
+        renderSceneOptions();
+      }
+
+      langSelect.addEventListener("change", () => {
+        setStudioLang(langSelect.value);
+        syncFormLang();
+      });
+
+      syncFormLang();
+
       fetch("/projects/spot-difference/data/catalog.json")
         .then((r) => (r.ok ? r.json() : null))
         .then((cat) => {
           if (!cat || !Array.isArray(cat.scenes)) return;
-          const sel = document.getElementById("scene-select");
-          sel.innerHTML = '<option value="random">Tasodifiy (Random)</option>';
-          for (const s of cat.scenes) {
-            const opt = document.createElement("option");
-            opt.value = s.id;
-            opt.textContent = `${s.title?.uz || s.id} (${s.title?.en || s.id})`;
-            sel.appendChild(opt);
-          }
-          const desc = document.getElementById("studio-desc");
-          if (desc) {
-            const propCount = Object.keys(cat.props || {}).length;
-            desc.textContent = `${cat.scenes.length} ta boy 2.5D sahna va ${propCount} ta detaldan tasodifiy 5 ta farqli 15 soniyalik vertikal Shorts videoni jonli ko‘ring.`;
-          }
+          loadedCatalog = cat;
+          syncFormLang();
         })
         .catch(() => {});
 
-      document.getElementById("spot-form").addEventListener("submit", (e) => {
+      form.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const lang = langSelect.value === "en" ? "en" : "uz";
+        setStudioLang(lang);
         const params = new URLSearchParams();
         params.set("scene", fd.get("scene") || "random");
-        params.set("lang", fd.get("lang") || "uz");
+        params.set("lang", lang);
         const seed = String(fd.get("seed") || "").trim();
         if (seed) params.set("seed", seed);
         window.location.href = `/projects/spot-difference/player.html?${params.toString()}`;
       });
+
+      bindFormSubmitLoading(
+        form,
+        submitBtn,
+        () => (langSelect.value === "en" ? "Generating..." : "Tayyorlanmoqda...")
+      );
     </script>
   </body>
 </html>

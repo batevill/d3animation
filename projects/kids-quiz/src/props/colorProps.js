@@ -443,66 +443,127 @@ const PROP_PAINTERS = {
 
   whale(ctx, pal, isColored, s) {
     const bodyCol = isColored ? pal.fill : "#f8fafc";
+    const finCol = isColored ? pal.shade : "#e2e8f0";
     const bellyCol = isColored ? "#e0f2fe" : "#e2e8f0";
-    const spoutCol = isColored ? "#7dd3fc" : "#cbd5e1";
+    const spoutCol = isColored ? "#7dd3fc" : "#e2e8f0";
+    const grooveCol = isColored ? "#93c5fd" : "#cbd5e1";
 
     ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 5.5;
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    // Water spout & animated droplets
-    ctx.fillStyle = spoutCol;
+    // Natural curved blowhole water fountain plumes & splash drops
+    const sprayRise = Math.sin(s.t * 4) * 3;
     for (const dir of [-1, 1]) {
+      ctx.fillStyle = spoutCol;
+      ctx.strokeStyle = isColored ? "#0284c7" : OUTLINE_COLOR;
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
-      ctx.moveTo(0, -82);
-      ctx.quadraticCurveTo(dir * 18, -138, dir * 48, -118);
-      ctx.quadraticCurveTo(dir * 26, -108, dir * 10, -80);
+      ctx.moveTo(-40, -54);
+      ctx.quadraticCurveTo(-40 + dir * 8, -96 + sprayRise, -40 + dir * 32, -104 + sprayRise);
+      ctx.arc(-40 + dir * 34, -96 + sprayRise, 9, -Math.PI * 0.45, Math.PI * 0.55, dir < 0);
+      ctx.quadraticCurveTo(-40 + dir * 12, -88 + sprayRise, -40 + dir * 4, -54);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      if (isColored) {
-        const dropOffset = ((s.t * 2.2) % 1) * 16;
-        ctx.beginPath();
-        ctx.arc(dir * 54, -124 - dropOffset, 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+
+      // Animated rising water droplets
+      const dropPhase = (s.t * 1.8 + (dir > 0 ? 0.35 : 0)) % 1;
+      const dropY = -108 - dropPhase * 22;
+      ctx.fillStyle = isColored ? "#bae6fd" : "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(-40 + dir * (44 + dropPhase * 10), dropY, 4.5 * (1 - dropPhase * 0.35), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
 
-    // Tail fluke
+    // Back pectoral fin hint & sleek twin-lobe crescent tail fluke (zero self-crossing)
+    ctx.strokeStyle = OUTLINE_COLOR;
+    ctx.lineWidth = 5.5;
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.moveTo(96, 18);
-    ctx.quadraticCurveTo(148, -18, 146, -54);
-    ctx.quadraticCurveTo(118, -42, 104, -12);
-    ctx.quadraticCurveTo(132, -8, 148, 18);
-    ctx.quadraticCurveTo(118, 42, 86, 36);
+    ctx.moveTo(86, -8);
+    ctx.bezierCurveTo(106, -34, 126, -62, 144, -56);
+    ctx.bezierCurveTo(148, -40, 134, -18, 118, -1);
+    ctx.bezierCurveTo(136, 12, 148, 30, 142, 46);
+    ctx.bezierCurveTo(122, 50, 102, 24, 86, 12);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Whale body
+    // Plump rounded whale body tapering cleanly to tail peduncle
+    const traceWhaleBody = () => {
+      ctx.beginPath();
+      ctx.moveTo(-116, 16);
+      ctx.bezierCurveTo(-116, -48, -54, -64, 4, -50);
+      ctx.bezierCurveTo(44, -40, 72, -16, 92, -10);
+      ctx.lineTo(92, 12);
+      ctx.bezierCurveTo(64, 24, 38, 78, -28, 78);
+      ctx.bezierCurveTo(-84, 78, -116, 52, -116, 16);
+      ctx.closePath();
+    };
     ctx.fillStyle = bodyCol;
-    ctx.beginPath();
-    ctx.ellipse(-14, 16, 114, 78, 0, 0, Math.PI * 2);
+    traceWhaleBody();
     ctx.fill();
 
-    // Belly ridges
+    // Pale belly + subtle whale ventral grooves clipped cleanly inside body
     ctx.save();
+    traceWhaleBody();
     ctx.clip();
     ctx.fillStyle = bellyCol;
     ctx.beginPath();
-    ctx.ellipse(-28, 76, 98, 46, 0, 0, Math.PI * 2);
+    ctx.moveTo(-122, 26);
+    ctx.quadraticCurveTo(-48, 32, 46, 52);
+    ctx.lineTo(80, 96);
+    ctx.lineTo(-124, 96);
+    ctx.closePath();
     ctx.fill();
+
+    ctx.strokeStyle = grooveCol;
+    ctx.lineWidth = 3;
+    for (const [gx1, gy1, gx2, gy2] of [
+      [-94, 42, -12, 52],
+      [-86, 56, -6, 65],
+      [-74, 68, 4, 74],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(gx1, gy1);
+      ctx.quadraticCurveTo((gx1 + gx2) * 0.5, gy1 + 7, gx2, gy2);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    ctx.beginPath();
-    ctx.ellipse(-14, 16, 114, 78, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = OUTLINE_COLOR;
+    ctx.lineWidth = 5.5;
+    traceWhaleBody();
     ctx.stroke();
 
-    if (isColored) drawGloss(ctx, -64, -30, 26, 12, -0.4, 0.35);
-    drawCuteEyes(ctx, 4, 24, s.blink, 7.5);
-    drawCheeks(ctx, 22, 48, isColored);
-    drawCuteSmile(ctx, -18, 22, 14);
+    // Small blowhole dimple
+    ctx.fillStyle = finCol;
+    ctx.beginPath();
+    ctx.ellipse(-40, -52, 8, 3.2, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute side pectoral flipper
+    ctx.fillStyle = finCol;
+    ctx.beginPath();
+    ctx.moveTo(10, 32);
+    ctx.bezierCurveTo(38, 36, 46, 68, 24, 84);
+    ctx.bezierCurveTo(4, 82, -2, 54, 10, 32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (isColored) drawGloss(ctx, -72, -24, 24, 11, -0.45, 0.36);
+
+    // Aligned face centered on friendly forehead
+    ctx.save();
+    ctx.translate(-52, 0);
+    drawCuteEyes(ctx, 0, 22, s.blink, 7.5);
+    drawCheeks(ctx, 18, 36, isColored);
+    drawCuteSmile(ctx, 0, 14, 13);
+    ctx.restore();
   },
 
   sky_cloud(ctx, pal, isColored, s) {
@@ -632,42 +693,58 @@ const PROP_PAINTERS = {
     ctx.lineWidth = 5.5;
     ctx.lineJoin = "round";
 
-    // Trunk
+    // Sturdy trunk with gentle root flare
     ctx.fillStyle = trunkCol;
     ctx.beginPath();
-    ctx.roundRect(-24, 34, 48, 98, 12);
+    ctx.moveTo(-22, 36);
+    ctx.lineTo(22, 36);
+    ctx.quadraticCurveTo(24, 98, 34, 128);
+    ctx.quadraticCurveTo(0, 134, -34, 128);
+    ctx.quadraticCurveTo(-24, 98, -22, 36);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Canopy puffs
-    ctx.fillStyle = leafCol;
-    const puffs = [[0, -56, 74], [-58, -10, 56], [58, -10, 56], [-36, 26, 48], [36, 26, 48]];
-    ctx.beginPath();
-    for (const [px, py, pr] of puffs) {
-      ctx.moveTo(px + pr, py);
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-    }
-    ctx.fill();
-    for (const [px, py, pr] of puffs) {
+    if (isColored) {
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.moveTo(-6, 62);
+      ctx.lineTo(-6, 108);
+      ctx.moveTo(8, 76);
+      ctx.lineTo(10, 114);
       ctx.stroke();
+      ctx.strokeStyle = OUTLINE_COLOR;
+      ctx.lineWidth = 5.5;
     }
-    ctx.fill(); // smooth interior overlap
+
+    // Unified scalloped leafy canopy perimeter (zero internal Venn seams)
+    ctx.fillStyle = leafCol;
+    ctx.beginPath();
+    ctx.moveTo(-58, 46);
+    ctx.bezierCurveTo(-110, 48, -124, -10, -86, -34);
+    ctx.bezierCurveTo(-96, -86, -42, -124, 0, -118);
+    ctx.bezierCurveTo(42, -124, 96, -86, 86, -34);
+    ctx.bezierCurveTo(124, -10, 110, 48, 58, 46);
+    ctx.bezierCurveTo(32, 62, -32, 62, -58, 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
     if (isColored) {
       ctx.fillStyle = hiCol;
-      ctx.globalAlpha = 0.25;
+      ctx.globalAlpha = 0.24;
       ctx.beginPath();
-      ctx.arc(28, -28, 42, 0, Math.PI * 2);
+      ctx.arc(38, -28, 36, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
-      drawGloss(ctx, -40, -68, 24, 12, -0.5, 0.3);
+      drawGloss(ctx, -40, -76, 24, 11, -0.45, 0.32);
     }
 
-    drawCuteEyes(ctx, -18, 24, s.blink, 7);
-    drawCheeks(ctx, -2, 42, isColored);
-    drawCuteSmile(ctx, 0, -4, 12);
+    drawCuteEyes(ctx, -26, 24, s.blink, 7);
+    drawCheeks(ctx, -10, 42, isColored);
+    drawCuteSmile(ctx, 0, -12, 12);
   },
 
   frog(ctx, pal, isColored, s) {
@@ -834,18 +911,23 @@ const PROP_PAINTERS = {
     ctx.fill();
     ctx.stroke();
 
-    // Texture lines
+    // Subtle carrot grooves placed cleanly below the face
+    ctx.save();
+    ctx.strokeStyle = isColored ? "#c2410c" : "#cbd5e1";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-48, -18);
-    ctx.lineTo(-16, -18);
-    ctx.moveTo(18, 28);
-    ctx.lineTo(44, 28);
+    ctx.moveTo(-36, 36);
+    ctx.lineTo(-8, 36);
+    ctx.moveTo(8, 72);
+    ctx.lineTo(30, 72);
     ctx.stroke();
+    ctx.restore();
 
-    if (isColored) drawGloss(ctx, -32, -28, 10, 26, 0.15, 0.35);
-    drawCuteEyes(ctx, -28, 22, s.blink, 7);
-    drawCheeks(ctx, -10, 38, isColored);
-    drawCuteSmile(ctx, 0, -14, 11);
+    if (isColored) drawGloss(ctx, -34, -22, 9, 24, 0.14, 0.35);
+    drawCuteEyes(ctx, -30, 22, s.blink, 7);
+    drawCheeks(ctx, -12, 38, isColored);
+    drawCuteSmile(ctx, 0, -16, 11);
   },
 
   pumpkin(ctx, pal, isColored, s) {
@@ -936,16 +1018,24 @@ const PROP_PAINTERS = {
     ctx.lineWidth = 5.5;
     ctx.lineJoin = "round";
 
-    // 6 visible wiggly tentacles tucked cleanly beneath head
+    // 6 playfully splayed wavy tentacles tucked cleanly beneath head
     ctx.fillStyle = bodyCol;
-    for (let i = 0; i < 6; i++) {
-      const x = -55 + i * 22;
-      const sway = Math.sin(s.t * 5 + i) * 9;
+    const armConfigs = [
+      { bx: -54, tx: -84, ty: 108, phase: 0 },
+      { bx: -34, tx: -52, ty: 120, phase: 1.0 },
+      { bx: -12, tx: -18, ty: 124, phase: 2.0 },
+      { bx: 12, tx: 18, ty: 124, phase: 3.0 },
+      { bx: 34, tx: 52, ty: 120, phase: 4.0 },
+      { bx: 54, tx: 84, ty: 108, phase: 5.0 },
+    ];
+    for (const arm of armConfigs) {
+      const sway = Math.sin(s.t * 4.5 + arm.phase) * 8;
+      const tipX = arm.tx + sway;
       ctx.beginPath();
-      ctx.moveTo(x - 10, 16);
-      ctx.quadraticCurveTo(x + sway, 84, x - 5 + sway, 118);
-      ctx.arc(x + sway, 118, 10, Math.PI, 0, true);
-      ctx.quadraticCurveTo(x + 10 + sway, 84, x + 10, 16);
+      ctx.moveTo(arm.bx - 9, 24);
+      ctx.quadraticCurveTo((arm.bx + tipX) * 0.5 - 10, 74, tipX - 9, arm.ty);
+      ctx.arc(tipX, arm.ty, 9, Math.PI, 0, true);
+      ctx.quadraticCurveTo((arm.bx + tipX) * 0.5 + 10, 74, arm.bx + 9, 24);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -1127,17 +1217,43 @@ const PROP_PAINTERS = {
       ctx.fill();
     }
 
+    // Cute rounded bear arms
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dir * 70, 50);
+      ctx.rotate(dir * 0.45);
+      ctx.fillStyle = furCol;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Chubby body
     ctx.fillStyle = furCol;
     ctx.beginPath();
-    ctx.ellipse(0, 62, 74, 68, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 62, 68, 62, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = muzCol;
     ctx.beginPath();
-    ctx.ellipse(0, 68, 44, 44, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 68, 40, 40, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Cute seated bear feet
+    for (const dir of [-1, 1]) {
+      ctx.fillStyle = furCol;
+      ctx.beginPath();
+      ctx.ellipse(dir * 42, 118, 22, 15, dir * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = muzCol;
+      ctx.beginPath();
+      ctx.ellipse(dir * 42, 120, 11, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Head
     ctx.fillStyle = furCol;
@@ -1367,46 +1483,172 @@ const PROP_PAINTERS = {
 
   sheep(ctx, pal, isColored, s) {
     const woolCol = isColored ? "#ffffff" : "#e2e8f0";
-    const faceCol = isColored ? "#fde68a" : "#cbd5e1";
+    const woolAccent = isColored ? "#cbd5e1" : "#94a3b8";
+    const faceCol = isColored ? "#fef3c7" : "#cbd5e1";
+    const legCol = isColored ? "#fde68a" : "#cbd5e1";
+    const hoofCol = isColored ? "#334155" : "#475569";
+    const earInnerCol = isColored ? "#fda4af" : "#94a3b8";
+    const noseCol = isColored ? "#fb7185" : "#64748b";
+    const outline = "#0f172a";
+    const earBob = isColored ? Math.sin(s.t * 3.5) * 0.05 : 0;
 
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 5;
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    // Feet
-    ctx.fillStyle = "#334155";
-    for (const fx of [-42, 42]) {
+    // Back legs (tucked slightly higher and shaded for depth)
+    for (const fx of [-50, 50]) {
+      ctx.fillStyle = isColored ? "#e2c48d" : "#94a3b8";
       ctx.beginPath();
-      ctx.roundRect(fx - 12, 74, 24, 48, 10);
+      ctx.roundRect(fx - 9, 64, 18, 44, 8);
       ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hoofCol;
+      ctx.beginPath();
+      ctx.roundRect(fx - 10, 98, 20, 18, 8);
+      ctx.fill();
+      ctx.stroke();
     }
 
-    // Fluffy wool cloud
+    // Front legs with cute dark hooves resting above shadow
+    for (const fx of [-25, 25]) {
+      ctx.fillStyle = legCol;
+      ctx.beginPath();
+      ctx.roundRect(fx - 10, 68, 20, 48, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hoofCol;
+      ctx.beginPath();
+      ctx.roundRect(fx - 11, 106, 22, 20, 8);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Cute fluffy wool tail peeking on the right
     ctx.fillStyle = woolCol;
-    const puffs = [[-56, -24, 46], [56, -24, 46], [-72, 26, 46], [72, 26, 46], [-36, 58, 44], [36, 58, 44], [0, -48, 48], [0, 12, 58]];
-    for (const [px, py, pr] of puffs) {
+    ctx.beginPath();
+    ctx.arc(90, 20, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fluffy oval wool body (stroked outer puffs first, then filled smoothly so internal seams disappear)
+    const bodyPuffs = [
+      [-66, 0, 34],
+      [-80, 26, 32],
+      [-56, 52, 34],
+      [-20, 60, 34],
+      [22, 60, 34],
+      [58, 50, 34],
+      [78, 24, 32],
+      [64, -2, 34],
+      [0, -20, 40],
+      [0, 24, 54],
+    ];
+    ctx.fillStyle = woolCol;
+    for (const [px, py, pr] of bodyPuffs) {
       ctx.beginPath();
       ctx.arc(px, py, pr, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
     ctx.beginPath();
-    for (const [px, py, pr] of puffs) {
+    for (const [px, py, pr] of bodyPuffs) {
       ctx.moveTo(px + pr, py);
       ctx.arc(px, py, pr, 0, Math.PI * 2);
     }
     ctx.fill();
 
-    // Cute sheep face
+    // Subtle fluffy wool texture curls on body
+    if (isColored) {
+      ctx.strokeStyle = woolAccent;
+      ctx.lineWidth = 3.2;
+      for (const [cx, cy, r] of [[-46, 30, 12], [48, 28, 12], [0, 52, 13]]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 5;
+    }
+
+    // Drooping floppy sheep ears (extending cleanly out past the wool for clear lamb silhouette)
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dir * 38, -50);
+      ctx.rotate(dir * (0.42 + earBob));
+      ctx.fillStyle = faceCol;
+      ctx.beginPath();
+      ctx.ellipse(dir * 27, 6, 29, 13.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = earInnerCol;
+      ctx.beginPath();
+      ctx.ellipse(dir * 27, 7, 18, 6.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Tapered cute lamb head (wider rounded cheeks, soft narrow chin)
     ctx.fillStyle = faceCol;
     ctx.beginPath();
-    ctx.ellipse(0, 6, 44, 48, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, -82);
+    ctx.bezierCurveTo(46, -82, 48, -36, 34, -10);
+    ctx.quadraticCurveTo(18, 12, 0, 12);
+    ctx.quadraticCurveTo(-18, 12, -34, -10);
+    ctx.bezierCurveTo(-48, -36, -46, -82, 0, -82);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    drawCuteEyes(ctx, -4, 18, s.blink, 6.5);
-    drawCheeks(ctx, 14, 28, isColored);
-    drawCuteSmile(ctx, 0, 14, 10);
+    // Soft wool crown tuft on top of forehead
+    const headTuft = [
+      [-20, -78, 18],
+      [0, -84, 22],
+      [20, -78, 18],
+    ];
+    ctx.fillStyle = woolCol;
+    for (const [tx, ty, tr] of headTuft) {
+      ctx.beginPath();
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    for (const [tx, ty, tr] of headTuft) {
+      ctx.moveTo(tx + tr, ty);
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // Face features: kawaii eyes, rosy cheeks, tiny pink lamb nose & Y-smile
+    drawCuteEyes(ctx, -40, 18, s.blink, 6.8, outline);
+    drawCheeks(ctx, -24, 26, isColored);
+
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, -11);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-6, -11, 6, 0.05 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(6, -11, 6, 0.1 * Math.PI, 0.95 * Math.PI);
+    ctx.stroke();
+
+    ctx.fillStyle = noseCol;
+    ctx.beginPath();
+    ctx.moveTo(-8, -26);
+    ctx.quadraticCurveTo(0, -30, 8, -26);
+    ctx.quadraticCurveTo(4, -18, 0, -18);
+    ctx.quadraticCurveTo(-4, -18, -8, -26);
+    ctx.closePath();
+    ctx.fill();
   },
 };
 

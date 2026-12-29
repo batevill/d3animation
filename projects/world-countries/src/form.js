@@ -1,16 +1,17 @@
 import db from "../data/countries.json" with { type: "json" };
 import { bindFormSubmitLoading, setButtonLoading } from "../../../shared/browserGuard.js";
+import { resolveStudioLang, setStudioLang } from "../../../shared/studioLang.js";
 
 const bgCanvas = document.getElementById("bg-canvas");
 const bgCtx = bgCanvas.getContext("2d");
 const langSelect = document.getElementById("lang-select");
+const langInput = document.getElementById("lang-input");
 const searchInput = document.getElementById("country-search");
 const countrySelect = document.getElementById("country-select");
 const randomBtn = document.getElementById("random-btn");
 const formBadge = document.getElementById("form-badge");
 const formTitle = document.getElementById("form-title");
 const formSub = document.getElementById("form-sub");
-const langLabel = document.getElementById("lang-label");
 const searchLabel = document.getElementById("search-label");
 const countryLabel = document.getElementById("country-label");
 const submitBtn = document.getElementById("submit-btn");
@@ -81,13 +82,13 @@ function populateCountries(filter = "") {
 
 function updateLabels() {
   const isEn = langSelect.value === "en";
+  if (langInput) langInput.value = langSelect.value;
   hubBackBtn.textContent = isEn ? "← Categories" : "← Kategoriyalar";
   formBadge.textContent = isEn ? "195 COUNTRIES • 3D GLOBE + AUDIO" : "195 DAVLAT • 3D GLOBUS + OVOZ";
   formTitle.textContent = isEn ? "World Countries" : "Dunyo Davlatlari";
   formSub.textContent = isEn
-    ? "Pick any country and language — watch its 3D globe location, capital, stats & world rank with voice narration."
-    : "Istalgan davlatni va tilni tanlang — 3D globus, poytaxt, aholi statistikasi va qiziqarli fakt ovoz bilan jonli ko‘rsatiladi.";
-  langLabel.textContent = isEn ? "Language" : "Til (Language)";
+    ? "Pick any country — watch its 3D globe location, capital, stats & world rank with voice narration."
+    : "Istalgan davlatni tanlang — 3D globus, poytaxt, aholi statistikasi va qiziqarli fakt ovoz bilan jonli ko‘rsatiladi.";
   searchLabel.textContent = isEn ? "Search country" : "Davlat qidirish";
   searchInput.placeholder = isEn ? "e.g. Uzbekistan, Japan, USA..." : "Masalan: O‘zbekiston, Japan, UZB...";
   countryLabel.textContent = isEn ? "Country (1–195)" : "Davlat (1–195)";
@@ -103,7 +104,12 @@ bindFormSubmitLoading(
   () => (langSelect.value === "en" ? "Generating..." : "Tayyorlanmoqda...")
 );
 
-langSelect.addEventListener("change", updateLabels);
+langSelect.value = resolveStudioLang(new URLSearchParams(window.location.search));
+
+langSelect.addEventListener("change", () => {
+  setStudioLang(langSelect.value);
+  updateLabels();
+});
 searchInput.addEventListener("input", () => populateCountries(searchInput.value));
 randomBtn.addEventListener("click", () => {
   const lang = langSelect.value === "en" ? "en" : "uz";

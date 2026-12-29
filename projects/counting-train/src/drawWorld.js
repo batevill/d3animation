@@ -783,7 +783,50 @@ function computeCelestialProgress(t, timeline) {
     return { sunP: (t % 32) / 32, moonP: 0 };
   }
   const numItems = timeline.items.filter((it) => it.kind === "number");
-  const totalDur = Math.max(8, timeline.duration || 14);
+  const totalNums = timeline.totalNumbers || timeline.numbers?.length || numItems.length;
+  const totalDur = Math.max(4, timeline.duration || 14);
+
+  if (timeline.liveMode) {
+    const spoken = numItems.filter((it) => t >= it.start);
+    const phase = spoken.length > 0 ? Math.floor((spoken.length - 1) / 10) : 0;
+    const cycleIdx = Math.floor(phase / BACKDROP_THEMES.length);
+    const beatSec = Math.max(0.8, timeline.beatSec || 1.4);
+    const introSec = timeline.introSec || 3.2;
+    const outroSec = timeline.outroSec || 1.5;
+
+    const dayStartIdx = cycleIdx * 40;
+    const dayStartT = dayStartIdx === 0 ? (timeline.items[0]?.start ?? 0) : (numItems[dayStartIdx]?.start ?? 0);
+    const dayEndCount = Math.max(1, Math.min(30, totalNums - dayStartIdx));
+    let dayEndT;
+    if (dayStartIdx + 30 < numItems.length) {
+      dayEndT = numItems[dayStartIdx + 30].start;
+    } else {
+      const includesTail = dayStartIdx + dayEndCount >= totalNums;
+      dayEndT =
+        dayStartT +
+        (dayStartIdx === 0 ? introSec : 0) +
+        dayEndCount * beatSec +
+        (includesTail ? outroSec : 0);
+    }
+    const sunP = clamp01((t - dayStartT) / Math.max(4, dayEndT - dayStartT));
+
+    let moonP = 0;
+    const nightStartIdx = cycleIdx * 40 + 30;
+    if (nightStartIdx < numItems.length) {
+      const nightStartT = numItems[nightStartIdx].start;
+      const nightEndCount = Math.max(1, Math.min(10, totalNums - nightStartIdx));
+      let nightEndT;
+      if (nightStartIdx + 10 < numItems.length) {
+        nightEndT = numItems[nightStartIdx + 10].start;
+      } else {
+        const includesTail = nightStartIdx + nightEndCount >= totalNums;
+        nightEndT = nightStartT + nightEndCount * beatSec + (includesTail ? outroSec : 0);
+      }
+      moonP = clamp01((t - nightStartT) / Math.max(4, nightEndT - nightStartT));
+    }
+    return { sunP, moonP };
+  }
+
   if (numItems.length <= 10) {
     return { sunP: clamp01(t / totalDur), moonP: 0 };
   }

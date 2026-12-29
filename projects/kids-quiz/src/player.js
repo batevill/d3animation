@@ -1,6 +1,7 @@
 import { renderCalmQuizBackdrop, renderQuizFrame } from "./quizScene.js";
 import fallbackTimeline from "../assets/timeline.json";
 import { fetchProtectedAudioBuffer, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
+import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -37,7 +38,7 @@ if (isExport) {
 async function startLiveQuizPlayer() {
   const rawTopic = params.get("topic") || "colors";
   const topic = ["animals", "fruits"].includes(rawTopic) ? rawTopic : "colors";
-  const lang = params.get("lang") === "en" ? "en" : "uz";
+  const lang = resolveStudioLang(params);
   const count = params.get("count") || (topic === "animals" ? "5" : "4");
   const pool = params.get("pool") || (topic === "colors" ? "core" : "all");
   const scene = params.get("scene") || "random";
@@ -55,7 +56,7 @@ async function startLiveQuizPlayer() {
   const hubBtn = document.getElementById("hub-btn");
 
   if (backBtn) {
-    backBtn.href = `./index.html?topic=${topic}`;
+    backBtn.href = `./index.html?topic=${topic}&lang=${lang}`;
   }
   if (lang === "en") {
     if (hubBtn) hubBtn.textContent = "Categories";
@@ -64,6 +65,7 @@ async function startLiveQuizPlayer() {
     rerollBtn.textContent = "New Random";
     manualPlayBtn.textContent = "▶ Play";
   }
+  mountPlayerLangSwitch(lang);
 
   let activeTimeline = null;
   let audioCtx = null;
@@ -208,8 +210,10 @@ async function startLiveQuizPlayer() {
     seed = String(activeTimeline.seed);
     guard.setSessionLabel(data.sessionId || activeTimeline.seed);
 
-    const names = activeTimeline.picks.map((p) => (lang === "en" ? p.en : p.uz)).join(" • ");
-    seedBadge.textContent = `${activeTimeline.sceneId || "nature"} • ${names}`;
+    if (seedBadge) {
+      const names = activeTimeline.picks.map((p) => (lang === "en" ? p.en : p.uz)).join(" • ");
+      seedBadge.textContent = `${activeTimeline.sceneId || "nature"} • ${names}`;
+    }
 
     const ctxAudio = ensureAudioCtx();
     decodedBuffer = await fetchProtectedAudioBuffer(ctxAudio, data.audioUrl, data.sessionId || "live");

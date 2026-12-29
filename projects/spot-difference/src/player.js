@@ -1,4 +1,5 @@
 import { renderSpotFrame } from "./spotScene.js";
+import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
 
 const canvas = document.getElementById("world-canvas");
 const ctx = canvas.getContext("2d");
@@ -7,11 +8,23 @@ const ovTitle = document.getElementById("ov-title");
 const playBtn = document.getElementById("play-btn");
 const replayBtn = document.getElementById("replay-btn");
 const infoPill = document.getElementById("info-pill");
+const backBtn = document.querySelector('.top-bar a.btn');
 
 const params = new URLSearchParams(window.location.search);
 const scene = params.get("scene") || "random";
-const lang = params.get("lang") === "en" ? "en" : "uz";
+const lang = resolveStudioLang(params);
+const isEn = lang === "en";
 const seed = params.get("seed") || "";
+
+if (backBtn) {
+  backBtn.href = `/projects/spot-difference/index.html?lang=${lang}`;
+  backBtn.textContent = isEn ? "← Settings" : "← Sozlamalar";
+}
+if (replayBtn) replayBtn.textContent = isEn ? "Replay" : "Qayta ko‘rish";
+if (infoPill) infoPill.textContent = isEn ? "Generating..." : "Tayyorlanmoqda...";
+if (ovTitle) ovTitle.textContent = isEn ? "Generating scene & audio..." : "Sahna va audio tayyorlanmoqda...";
+if (playBtn) playBtn.textContent = isEn ? "▶ Play" : "▶ Boshlash";
+mountPlayerLangSwitch(lang);
 
 let timeline = null;
 let audioEl = null;
@@ -57,7 +70,7 @@ async function init() {
 
   const res = await fetch(`/api/spot-build?${qs.toString()}`);
   if (!res.ok) {
-    ovTitle.textContent = "Xatolik yuz berdi!";
+    ovTitle.textContent = isEn ? "Error generating scene!" : "Xatolik yuz berdi!";
     return;
   }
   const data = await res.json();
@@ -71,7 +84,7 @@ async function init() {
   audioEl = new Audio(URL.createObjectURL(blob));
 
   drawAt(0);
-  ovTitle.textContent = "Video tayyor!";
+  ovTitle.textContent = isEn ? "Video ready!" : "Video tayyor!";
   playBtn.style.display = "inline-block";
   playBtn.onclick = startPlayback;
   replayBtn.onclick = startPlayback;

@@ -33,7 +33,7 @@
       .card {
         margin: auto;
         width: 100%;
-        max-width: 480px;
+        max-width: 620px;
         background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(12px);
         border: 4px solid #ffffff;
@@ -93,9 +93,10 @@
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         text-align: left;
+        align-items: end;
       }
       .inputs-grid.three {
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: 1.2fr 0.85fr 1.15fr;
       }
       .full-col {
         grid-column: 1 / -1;
@@ -103,16 +104,28 @@
       label {
         display: flex;
         flex-direction: column;
+        justify-content: flex-end;
         gap: 6px;
+        min-width: 0;
+        height: 100%;
         font-size: 13px;
         font-weight: 800;
         color: #334155;
       }
+      label > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       select, input[type="number"] {
         width: 100%;
-        padding: 11px 14px;
+        min-width: 0;
+        height: 48px;
+        padding: 0 14px;
+        font-family: inherit;
         font-size: 15px;
         font-weight: 800;
+        line-height: 1.2;
         border-radius: 14px;
         border: 2px solid #cbd5e1;
         background: #f8fafc;
@@ -121,29 +134,34 @@
       }
       .btn-row {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: 1fr 1.7fr;
         gap: 10px;
         margin-top: 4px;
+        align-items: stretch;
       }
-      .shuffle-btn {
-        padding: 15px 18px;
-        border: 2px solid #cbd5e1;
-        border-radius: 18px;
-        background: #f1f5f9;
-        color: #0f172a;
-        font-size: 15px;
+      .shuffle-btn, .submit-btn {
+        height: 52px;
+        padding: 0 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        font-family: inherit;
+        border-radius: 16px;
         font-weight: 900;
         cursor: pointer;
       }
+      .shuffle-btn {
+        border: 2px solid #cbd5e1;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-size: 16px;
+      }
       .submit-btn {
-        padding: 15px 22px;
         border: none;
-        border-radius: 18px;
         background: linear-gradient(135deg, #3b82f6, #22c55e);
         color: #ffffff;
         font-size: 18px;
-        font-weight: 900;
-        cursor: pointer;
         box-shadow: 0 10px 24px rgba(34, 197, 94, 0.30);
       }
       .hub-back {
@@ -178,7 +196,13 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-wrap">
-      <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+      <div class="hub-nav">
+        <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+        <select id="lang-select" class="hub-lang-select" aria-label="Language">
+          <option value="uz">🇺🇿 O‘zbekcha (UZ)</option>
+          <option value="en">🇬🇧 English (EN)</option>
+        </select>
+      </div>
       <div class="card">
         <span class="badge" id="form-badge">RANDOM ASOSIY RANGLAR • UZ + EN</span>
         <h1 id="form-title">Ranglarni o‘rganamiz!</h1>
@@ -188,20 +212,14 @@
 
         <form id="quiz-form" action="./player.html" method="GET">
           <input type="hidden" id="seed-input" name="seed" value="" />
-          <div class="inputs-grid">
+          <input type="hidden" id="lang-input" name="lang" value="uz" />
+          <div class="inputs-grid" id="quiz-inputs-grid">
             <label>
               <span id="topic-label">Mavzu (Topic)</span>
               <select id="topic-select" name="topic">
                 <option value="colors">Ranglar (Colors)</option>
                 <option value="animals">Hayvonlar (34 Animals)</option>
                 <option value="fruits">Mevalar va Sanash (32 Fruits)</option>
-              </select>
-            </label>
-            <label>
-              <span id="lang-label">Til (Language)</span>
-              <select id="lang-select" name="lang">
-                <option value="uz" selected>O‘zbekcha + EN (uz)</option>
-                <option value="en">English (en)</option>
               </select>
             </label>
             <label>
@@ -228,8 +246,6 @@
             <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
           </div>
         </form>
-
-        <div class="note" id="cli-note">CLI: npm run render:colors 4 uz</div>
       </div>
     </div>
 

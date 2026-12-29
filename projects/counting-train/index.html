@@ -161,13 +161,20 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-wrap">
-      <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+      <div class="hub-nav">
+        <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+        <select id="lang-select" class="hub-lang-select" aria-label="Language">
+          <option value="uz">🇺🇿 O‘zbekcha (UZ)</option>
+          <option value="en">🇬🇧 English (EN)</option>
+        </select>
+      </div>
       <div class="card">
         <span class="badge" id="form-badge">O‘ZBEKCHA / ENGLISH • HAR 2–4 SONDA RANDOM OVOZ</span>
         <h1 id="form-title">Sonlarni o‘rganamiz!</h1>
         <p class="sub" id="form-sub">Boshlang‘ich va oxirgi sonni kiriting (masalan 0 dan 99 gacha) — har 2–4 sonda ovoz almashib, poyezd fonida birga sanaymiz.</p>
 
         <form id="range-form" action="./player.html" method="GET">
+          <input type="hidden" id="lang-input" name="lang" value="uz" />
           <div class="inputs-grid">
             <label>
               <span id="from-label">1-son (Dan)</span>
@@ -175,17 +182,10 @@
             </label>
             <label>
               <span id="to-label">2-son (Gacha)</span>
-              <input id="to-input" name="to" type="number" value="5" required />
+              <input id="to-input" name="to" type="number" value="100" required />
             </label>
           </div>
           <div class="inputs-grid">
-            <label style="text-align: left;">
-              <span id="lang-label">Til (Language)</span>
-              <select id="lang-select" name="lang">
-                <option value="uz" selected>O‘zbekcha (uz)</option>
-                <option value="en">English (en)</option>
-              </select>
-            </label>
             <label style="text-align: left;">
               <span id="step-label">Qadam (Step)</span>
               <select id="step-select" name="step">
@@ -195,14 +195,14 @@
                 <option value="10">10 tadan (10s)</option>
               </select>
             </label>
+            <label style="text-align: left;">
+              <span id="animal-sfx-label">Hayvoncha ovozi</span>
+              <select id="animal-sfx-select" name="animalSfx">
+                <option value="1" selected>Yoqilgan</option>
+                <option value="0">O‘chirilgan</option>
+              </select>
+            </label>
           </div>
-          <label style="text-align: left;">
-            <span id="animal-sfx-label">Hayvoncha ovozi</span>
-            <select id="animal-sfx-select" name="animalSfx">
-              <option value="1" selected>Yoqilgan</option>
-              <option value="0">O‘chirilgan</option>
-            </select>
-          </label>
           <input type="hidden" name="voice" value="random" />
           <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
         </form>

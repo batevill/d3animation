@@ -336,12 +336,17 @@ export function bindPreviewStageFit(stage, stageWrap, isExport = false) {
 export function mountProtectedLoopHud({
   audioUrl,
   sessionLabel = "PREVIEW",
+  lang = "en",
   duration = 0,
   updateAt,
   toggleBtnId = "toggle-play",
   restartBtnId = "restart",
   timeLabelId = "time-label",
 } = {}) {
+  const isEn = lang === "en";
+  const playLabel = isEn ? "Play" : "Ijro etish";
+  const pauseLabel = isEn ? "Pause" : "Pauza";
+  const loadingLabel = isEn ? "Loading..." : "Yuklanmoqda...";
   const toggleBtn = document.getElementById(toggleBtnId);
   const restartBtn = document.getElementById(restartBtnId);
   const timeLabel = document.getElementById(timeLabelId);
@@ -362,20 +367,20 @@ export function mountProtectedLoopHud({
 
   const guard = installBrowserViewGuard({
     sessionLabel,
-    lang: "en",
+    lang,
     onFocusLost: () => {
       audio.pause();
-      setButtonLoading(toggleBtn, false, "Play");
+      setButtonLoading(toggleBtn, false, playLabel);
     },
     onResumeRequest: async () => {
-      setButtonLoading(toggleBtn, true, "Loading...");
+      setButtonLoading(toggleBtn, true, loadingLabel);
       try {
         await ensureAudioReady();
         await audio.start(audio.getPausedOffset());
-        setButtonLoading(toggleBtn, false, "Pause");
+        setButtonLoading(toggleBtn, false, pauseLabel);
       } catch (err) {
         console.error(err);
-        setButtonLoading(toggleBtn, false, "Play");
+        setButtonLoading(toggleBtn, false, playLabel);
       }
     },
   });
@@ -384,35 +389,35 @@ export function mountProtectedLoopHud({
 
   toggleBtn.addEventListener("click", async () => {
     if (!audio.isPlaying()) {
-      setButtonLoading(toggleBtn, true, "Loading...");
+      setButtonLoading(toggleBtn, true, loadingLabel);
       try {
         await ensureAudioReady();
         const started = await audio.start(audio.getPausedOffset());
-        setButtonLoading(toggleBtn, false, started ? "Pause" : "Play");
+        setButtonLoading(toggleBtn, false, started ? pauseLabel : playLabel);
         if (started) guard.hideShield();
       } catch (err) {
         console.error(err);
         timeLabel.textContent = `Audio error: ${err?.message || "load failed"}`;
-        setButtonLoading(toggleBtn, false, "Play");
+        setButtonLoading(toggleBtn, false, playLabel);
       }
     } else {
       audio.pause();
-      setButtonLoading(toggleBtn, false, "Play");
+      setButtonLoading(toggleBtn, false, playLabel);
     }
   });
 
   restartBtn.addEventListener("click", async () => {
-    setButtonLoading(restartBtn, true, "Loading...");
+    setButtonLoading(restartBtn, true, loadingLabel);
     try {
       await ensureAudioReady();
       const started = await audio.start(0);
       updateAt(0);
-      setButtonLoading(toggleBtn, false, started ? "Pause" : "Play");
+      setButtonLoading(toggleBtn, false, started ? pauseLabel : playLabel);
       if (started) guard.hideShield();
     } catch (err) {
       console.error(err);
       timeLabel.textContent = `Audio error: ${err?.message || "load failed"}`;
-      setButtonLoading(toggleBtn, false, "Play");
+      setButtonLoading(toggleBtn, false, playLabel);
     } finally {
       setButtonLoading(restartBtn, false);
     }

@@ -1,6 +1,7 @@
 import { renderMathBackdrop, renderMathFrame } from "./mathScene.js";
 import fallbackTimeline from "../assets/timeline.json";
 import { fetchProtectedAudioBuffer, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
+import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -40,7 +41,7 @@ async function startLiveMathPlayer() {
   const ops = params.get("ops") || "mixed";
   const level = params.get("level") || "medium";
   const choicesCount = params.get("choicesCount") === "4" ? "4" : "3";
-  const lang = params.get("lang") === "en" ? "en" : "uz";
+  const lang = resolveStudioLang(params);
   const minDuration = params.get("minDuration") || "180";
   const readOptions = params.get("readOptions") === "1" ? "1" : "0";
   let seed = params.get("seed") || "";
@@ -55,6 +56,9 @@ async function startLiveMathPlayer() {
   const backBtn = document.getElementById("back-btn");
   const hubBtn = document.getElementById("hub-btn");
 
+  if (backBtn) {
+    backBtn.href = `./index.html?lang=${lang}`;
+  }
   if (lang === "en") {
     if (hubBtn) hubBtn.textContent = "Categories";
     if (backBtn) backBtn.textContent = "← Back";
@@ -62,6 +66,7 @@ async function startLiveMathPlayer() {
     rerollBtn.textContent = "New Random";
     manualPlayBtn.textContent = "▶ Play";
   }
+  mountPlayerLangSwitch(lang);
 
   let activeTimeline = null;
   let audioCtx = null;

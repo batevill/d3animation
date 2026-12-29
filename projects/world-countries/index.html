@@ -82,7 +82,9 @@
       }
       input[type="search"], select {
         width: 100%;
-        padding: 12px 14px;
+        height: 48px;
+        padding: 0 14px;
+        font-family: inherit;
         font-size: 15px;
         font-weight: 700;
         border-radius: 14px;
@@ -96,29 +98,34 @@
       }
       .btn-row {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: 1fr 1.7fr;
         gap: 10px;
         margin-top: 6px;
+        align-items: stretch;
       }
-      .shuffle-btn {
-        padding: 15px 18px;
-        border: 2px solid rgba(148, 163, 184, 0.45);
-        border-radius: 18px;
-        background: rgba(30, 41, 59, 0.9);
-        color: #f8fafc;
-        font-size: 15px;
+      .shuffle-btn, .submit-btn {
+        height: 52px;
+        padding: 0 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        font-family: inherit;
+        border-radius: 16px;
         font-weight: 900;
         cursor: pointer;
       }
+      .shuffle-btn {
+        border: 2px solid rgba(148, 163, 184, 0.45);
+        background: rgba(30, 41, 59, 0.9);
+        color: #f8fafc;
+        font-size: 16px;
+      }
       .submit-btn {
-        padding: 15px 22px;
         border: none;
-        border-radius: 18px;
         background: linear-gradient(135deg, #38bdf8, #10b981);
         color: #0f172a;
         font-size: 18px;
-        font-weight: 900;
-        cursor: pointer;
         box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
       }
       .hub-back {
@@ -150,20 +157,20 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-wrap">
-      <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+      <div class="hub-nav">
+        <a class="hub-back" href="../../index.html" id="hub-back-btn">← Kategoriyalar</a>
+        <select id="lang-select" class="hub-lang-select" aria-label="Language">
+          <option value="uz">🇺🇿 O‘zbekcha (UZ)</option>
+          <option value="en">🇬🇧 English (EN)</option>
+        </select>
+      </div>
       <div class="card">
         <span class="badge" id="form-badge">195 DAVLAT • 3D GLOBUS + OVOZ</span>
         <h1 id="form-title">Dunyo Davlatlari</h1>
-        <p class="sub" id="form-sub">Istalgan davlatni va tilni tanlang — 3D globus, poytaxt, aholi statistikasi va qiziqarli fakt ovoz bilan jonli ko‘rsatiladi.</p>
+        <p class="sub" id="form-sub">Istalgan davlatni tanlang — 3D globus, poytaxt, aholi statistikasi va qiziqarli fakt ovoz bilan jonli ko‘rsatiladi.</p>
 
         <form id="country-form" action="./player.html" method="GET">
-          <label>
-            <span id="lang-label">Til (Language)</span>
-            <select id="lang-select" name="lang">
-              <option value="uz" selected>O‘zbekcha (uz)</option>
-              <option value="en">English (en)</option>
-            </select>
-          </label>
+          <input type="hidden" id="lang-input" name="lang" value="uz" />
           <label>
             <span id="search-label">Davlat qidirish</span>
             <input id="country-search" type="search" placeholder="Masalan: O‘zbekiston, Japan, UZB..." autocomplete="off" />
@@ -178,8 +185,6 @@
             <button type="submit" class="submit-btn" id="submit-btn">Boshlash →</button>
           </div>
         </form>
-
-        <div class="note">CLI: make country COUNTRY=UZB</div>
       </div>
     </div>
 
