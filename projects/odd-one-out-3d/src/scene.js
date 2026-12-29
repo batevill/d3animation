@@ -35,16 +35,21 @@ export function createOddOneOut3DScene({
   timeline,
   width = 1080,
   height = 1920,
+  pixelRatio = 1,
   hideProgressBar = false,
 }) {
+  let curW = Math.max(1, Math.round(width));
+  let curH = Math.max(1, Math.round(height));
+  let curDpr = Math.max(1, pixelRatio || 1);
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: "high-performance",
     preserveDrawingBuffer: true,
   });
-  renderer.setPixelRatio(1);
-  renderer.setSize(width, height, false);
+  renderer.setPixelRatio(curDpr);
+  renderer.setSize(curW, curH, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.94;
   renderer.shadowMap.enabled = true;
@@ -64,12 +69,25 @@ export function createOddOneOut3DScene({
   scene.environment = envMap;
   scene.environmentIntensity = 0.85;
 
-  // Macro overhead studio camera (34 deg FOV keeps proportions photographic & unwarped)
-  const camera = new THREE.PerspectiveCamera(34, width / height, 0.5, 60);
+  // Macro overhead studio camera (adapts gracefully to 16:9 TV & 9:16 mobile)
+  const camera = new THREE.PerspectiveCamera(34, curW / curH, 0.5, 60);
   const baseCamPos = new THREE.Vector3(0, 17.4, 4.35);
   const baseCamTarget = new THREE.Vector3(0, 0, 0.25);
-  camera.position.copy(baseCamPos);
-  camera.lookAt(baseCamTarget);
+  function syncCameraFraming(w, h) {
+    const aspect = w / Math.max(1, h);
+    camera.aspect = aspect;
+    if (aspect >= 1.1) {
+      baseCamPos.set(0, 14.8, 3.7);
+    } else if (aspect < 0.52) {
+      baseCamPos.set(0, 18.8, 4.7);
+    } else {
+      baseCamPos.set(0, 17.4, 4.35);
+    }
+    camera.position.copy(baseCamPos);
+    camera.lookAt(baseCamTarget);
+    camera.updateProjectionMatrix();
+  }
+  syncCameraFraming(curW, curH);
 
   // Studio 3-point lighting tuned for rich contact shadows & specular separation
   const hemi = new THREE.HemisphereLight(0xf8f3ea, 0x3b3228, 0.26);
@@ -120,7 +138,7 @@ export function createOddOneOut3DScene({
     metalness: 0.02,
     envMapIntensity: 0.35,
   });
-  const tableGeo = new THREE.PlaneGeometry(16, 26);
+  const tableGeo = new THREE.PlaneGeometry(28, 28);
   const tableMesh = new THREE.Mesh(tableGeo, tableMat);
   tableMesh.rotation.x = -Math.PI / 2;
   tableMesh.receiveShadow = true;
@@ -269,9 +287,10 @@ export function createOddOneOut3DScene({
 
   // Screen-space 2D UI overlay scene rendered directly into WebGL canvas during reveal
   const uiCanvas = document.createElement("canvas");
-  uiCanvas.width = width;
-  uiCanvas.height = height;
+  uiCanvas.width = Math.round(curW * curDpr);
+  uiCanvas.height = Math.round(curH * curDpr);
   const uiCtx = uiCanvas.getContext("2d");
+  uiCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
 
   const uiTex = new THREE.CanvasTexture(uiCanvas);
   uiTex.colorSpace = THREE.SRGBColorSpace;
@@ -280,7 +299,7 @@ export function createOddOneOut3DScene({
   uiTex.magFilter = THREE.LinearFilter;
 
   const uiScene = new THREE.Scene();
-  const uiCamera = new THREE.OrthographicCamera(0, width, height, 0, -10, 10);
+  const uiCamera = new THREE.OrthographicCamera(0, curW, curH, 0, -10, 10);
   const uiGeo = new THREE.PlaneGeometry(width, height);
   const uiMat = new THREE.MeshBasicMaterial({
     map: uiTex,
@@ -290,55 +309,60 @@ export function createOddOneOut3DScene({
     depthWrite: false,
   });
   const uiQuad = new THREE.Mesh(uiGeo, uiMat);
-  uiQuad.position.set(width / 2, height / 2, 0);
+  uiQuad.scale.set(curW / width, curH / height, 1);
+  uiQuad.position.set(curW / 2, curH / 2, 0);
   uiScene.add(uiQuad);
 
   const revealLabel = (timeline.revealLabel || "").trim();
   const projVec = new THREE.Vector3();
 
   function drawRevealCallout(alpha, slidePx) {
-    uiCtx.clearRect(0, 0, width, height);
+    uiCtx.clearRect(0, 0, curW, curH);
     if (!revealLabel || alpha <= 0.002) return;
 
     oddNode.pivot.updateWorldMatrix(true, false);
     projVec.set(0, 0.2, 0).applyMatrix4(oddNode.pivot.matrixWorld).project(camera);
-    const sx = (projVec.x * 0.5 + 0.5) * width;
-    const sy = (-projVec.y * 0.5 + 0.5) * height;
+    const sx = (projVec.x * 0.5 + 0.5) * curW;
+    const sy = (-projVec.y * 0.5 + 0.5) * curH;
 
-    const placeAbove = sy > height * 0.48;
+    const placeAbove = sy > curH * 0.48;
     const offsetDir = placeAbove ? -1 : 1;
+    const uiSc = Math.max(0.56, Math.min(1.05, Math.min(curW, curH) / 1080));
 
     uiCtx.save();
     uiCtx.globalAlpha = alpha;
-    let fontSize = 36;
+    let fontSize = Math.round(34 * uiSc);
     uiCtx.font = `800 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
     let textW = uiCtx.measureText(revealLabel).width;
-    while (textW > 780 && fontSize > 26) {
+    const maxTextW = Math.min(curW * 0.72, 780 * uiSc);
+    while (textW > maxTextW && fontSize > 18) {
       fontSize -= 2;
       uiCtx.font = `800 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
       textW = uiCtx.measureText(revealLabel).width;
     }
-    const pillW = Math.min(940, Math.max(320, textW + 108));
-    const pillH = 88;
-    const pillRadius = 44;
+    const pillW = Math.min(curW - 64, Math.max(220 * uiSc, textW + 96 * uiSc));
+    const pillH = Math.round(78 * uiSc);
+    const pillRadius = pillH / 2;
 
-    const pillCx = Math.max(pillW / 2 + 52, Math.min(width - pillW / 2 - 52, sx));
+    const pillCx = Math.max(pillW / 2 + 32, Math.min(curW - pillW / 2 - 32, sx));
+    const minY = Math.round(96 * uiSc);
+    const maxY = Math.round(curH - 96 * uiSc);
     const pillCy = Math.max(
-      210,
-      Math.min(1480, sy + offsetDir * 208 + offsetDir * -slidePx)
+      minY,
+      Math.min(maxY, sy + offsetDir * 188 * uiSc + offsetDir * -slidePx * uiSc)
     );
     const pillX = pillCx - pillW / 2;
     const pillY = pillCy - pillH / 2;
 
     // Leader line from pill edge straight to the highlighted odd object
     const lineStartY = placeAbove ? pillY + pillH : pillY;
-    const lineEndY = sy + offsetDir * 92;
+    const lineEndY = sy + offsetDir * 78 * uiSc;
 
     uiCtx.strokeStyle = "#f2b844";
-    uiCtx.lineWidth = 4.5;
+    uiCtx.lineWidth = Math.max(2.5, 4.2 * uiSc);
     uiCtx.lineCap = "round";
     uiCtx.shadowColor = "rgba(0, 0, 0, 0.45)";
-    uiCtx.shadowBlur = 10;
+    uiCtx.shadowBlur = 10 * uiSc;
     uiCtx.beginPath();
     uiCtx.moveTo(pillCx, lineStartY);
     uiCtx.lineTo(sx, lineEndY);
@@ -347,16 +371,16 @@ export function createOddOneOut3DScene({
     // Glowing gold pointer dot at target edge
     uiCtx.fillStyle = "#ffe08a";
     uiCtx.beginPath();
-    uiCtx.arc(sx, lineEndY, 8.5, 0, Math.PI * 2);
+    uiCtx.arc(sx, lineEndY, 7.5 * uiSc, 0, Math.PI * 2);
     uiCtx.fill();
-    uiCtx.lineWidth = 3;
+    uiCtx.lineWidth = 2.5 * uiSc;
     uiCtx.strokeStyle = "#181a20";
     uiCtx.stroke();
 
     // Dark luxury frosted badge pill
     uiCtx.shadowColor = "rgba(15, 18, 26, 0.42)";
-    uiCtx.shadowBlur = 28;
-    uiCtx.shadowOffsetY = 10;
+    uiCtx.shadowBlur = 24 * uiSc;
+    uiCtx.shadowOffsetY = 8 * uiSc;
     uiCtx.fillStyle = "rgba(22, 24, 30, 0.92)";
     uiCtx.beginPath();
     uiCtx.roundRect(pillX, pillY, pillW, pillH, pillRadius);
@@ -365,23 +389,41 @@ export function createOddOneOut3DScene({
     // Gold border trim
     uiCtx.shadowBlur = 0;
     uiCtx.shadowOffsetY = 0;
-    uiCtx.lineWidth = 3;
+    uiCtx.lineWidth = Math.max(2, 2.8 * uiSc);
     uiCtx.strokeStyle = "#e8ad38";
     uiCtx.stroke();
 
     // Gold accent indicator dot inside pill
-    const dotX = pillX + 40;
+    const dotX = pillX + 36 * uiSc;
     uiCtx.fillStyle = "#f2b844";
     uiCtx.beginPath();
-    uiCtx.arc(dotX, pillCy, 9, 0, Math.PI * 2);
+    uiCtx.arc(dotX, pillCy, 8 * uiSc, 0, Math.PI * 2);
     uiCtx.fill();
 
     // Crisp white label text
     uiCtx.fillStyle = "#f8f6f0";
     uiCtx.textBaseline = "middle";
     uiCtx.textAlign = "left";
-    uiCtx.fillText(revealLabel, dotX + 24, pillCy + 1);
+    uiCtx.fillText(revealLabel, dotX + 22 * uiSc, pillCy + 1);
     uiCtx.restore();
+  }
+
+  function resize(nextW, nextH, nextDpr = 1) {
+    curW = Math.max(1, Math.round(nextW));
+    curH = Math.max(1, Math.round(nextH));
+    curDpr = Math.max(1, nextDpr || 1);
+    renderer.setPixelRatio(curDpr);
+    renderer.setSize(curW, curH, false);
+    syncCameraFraming(curW, curH);
+
+    uiCanvas.width = Math.round(curW * curDpr);
+    uiCanvas.height = Math.round(curH * curDpr);
+    uiCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+    uiCamera.right = curW;
+    uiCamera.top = curH;
+    uiCamera.updateProjectionMatrix();
+    uiQuad.scale.set(curW / width, curH / height, 1);
+    uiQuad.position.set(curW / 2, curH / 2, 0);
   }
 
   const settleEnd = timeline.settleEnd ?? 0.65;
@@ -509,5 +551,5 @@ export function createOddOneOut3DScene({
     renderer.dispose();
   }
 
-  return { renderAt, dispose };
+  return { renderAt, resize, dispose };
 }

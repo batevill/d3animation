@@ -3,7 +3,7 @@
  * Features 2-tone sunlit/shaded mountains, volumetric clouds, sandy/pebble shorelines,
  * multi-layered flowing water, reflections, reeds, and lively wildlife.
  */
-import { lerpHex } from "../../../shared/canvasHelpers.js";
+import { getLogicalCanvasSize, lerpHex } from "../../../shared/canvasHelpers.js";
 
 export const NATURE_SCENE_IDS = [
   "lake_fishing",
@@ -782,8 +782,7 @@ function drawSkyAndSun(ctx, W, H, horizonY, sc, t, skyColors, sunColors, accentH
 }
 
 export function renderNatureScene(ctx, t, sceneId = "mountain_river", accentHex = null, tintStrength = 0) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
   const horizonY = H * 0.80;
 

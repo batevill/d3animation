@@ -11,6 +11,7 @@ import {
   drawOutlinedWordCard,
   drawWrappedPill,
   easeOutBack,
+  getLogicalCanvasSize,
   isLightHex,
 } from "../../../shared/canvasHelpers.js";
 import { drawColorProp } from "./props/colorProps.js";
@@ -742,8 +743,7 @@ function drawFinaleStage(ctx, W, H, layout, t, timeline, item) {
  * Main deterministic frame renderer for Kids Quiz videos (colors, animals & fruits).
  */
 export function renderQuizFrame(ctx, t, timeline) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const layout = computeQuizLayout(W, H, timeline);
   const { isWide, sc, bodyH, midY } = layout;
 

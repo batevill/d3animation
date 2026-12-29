@@ -463,10 +463,16 @@ body.studio-stage:not(.export-mode) #stage-wrap {
 
 body.studio-stage:not(.export-mode) #stage {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: -960px 0 0 -540px;
-  transform-origin: center center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+}
+
+body.studio-stage:not(.export-mode) #scene-canvas {
+  width: 100%;
+  height: 100%;
 }
 
 body.studio-stage:not(.export-mode) #hud {
@@ -532,6 +538,89 @@ body.studio-stage:not(.export-mode) #hud {
   body.studio-stage:not(.export-mode) #hud #time-label {
     font-size: 11px;
   }
+}
+
+/* --- 4. D-Pad Focus Visibility, TV Overscan Safe-Area & TV Steppers --- */
+body.dpad-active :focus,
+body.studio-tv :focus,
+:focus-visible {
+  outline: 4px solid #ffd43b !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.32);
+}
+
+a.card:focus-visible,
+body.dpad-active a.card:focus,
+body.studio-tv a.card:focus {
+  border-color: #ffd43b !important;
+  transform: translateY(-3px) scale(1.02);
+}
+
+.tv-num-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+.tv-num-wrap input[type="number"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.tv-step-btn {
+  flex: 0 0 42px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.studio-player:not(.export-mode) .top-bar,
+body.studio-player:not(.export-mode) #hud {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.studio-player:not(.export-mode) .top-bar.tv-hud-hidden,
+body.studio-player:not(.export-mode) #hud.tv-hud-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+}
+
+/* TV 16:9 Overscan Safe Margins (keep controls well inside 5% TV edge margin) */
+body.studio-tv.studio-hub {
+  padding: 36px 56px;
+}
+
+body.studio-tv.studio-form .center-wrap {
+  padding: 32px 56px;
+}
+
+body.studio-tv.studio-form .hub-nav {
+  top: 28px;
+  left: 56px;
+}
+
+body.studio-tv.studio-player:not(.export-mode) .top-bar {
+  top: 28px;
+  left: 56px;
+  right: 56px;
+}
+
+body.studio-tv.studio-stage:not(.export-mode) #hud {
+  top: 28px;
+  left: 56px;
 }
 
 /* Preserve pixel-exact export layout regardless of viewport */

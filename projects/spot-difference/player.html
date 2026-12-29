@@ -15,18 +15,20 @@
         font-family: "Inter", "DejaVu Sans", system-ui, sans-serif;
       }
       #stage {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       #world-canvas {
-        max-height: 100vh;
-        max-width: 100vw;
-        aspect-ratio: 9 / 16;
+        width: 100%;
+        height: 100%;
         display: block;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      }
+      body.export-mode #world-canvas {
+        width: 1080px;
+        height: 1920px;
       }
       .top-bar {
         position: fixed;
@@ -74,7 +76,7 @@
     </style>
     <link rel="stylesheet" href="../../shared/mobileLayout.css" />
   </head>
-  <body class="studio-player studio-player-boxed">
+  <body class="studio-player studio-player-fluid">
     <div class="top-bar">
       <div class="bar-group">
         <a class="btn" href="/projects/spot-difference/index.html">← Sozlamalar</a>

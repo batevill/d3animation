@@ -2,6 +2,7 @@ import { renderCountingFrame, renderScenicBackdrop } from "./drawWorld.js";
 import fallbackTimeline from "../assets/timeline.json";
 import { fetchProtectedBlob, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
+import { resizeCanvasHiDpi } from "../../../shared/tvMode.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -14,13 +15,7 @@ const canvas = document.getElementById("world-canvas");
 const ctx = canvas.getContext("2d", isExport ? { willReadFrequently: true } : undefined);
 
 function resize() {
-  if (isExport) {
-    canvas.width = 1080;
-    canvas.height = 1920;
-  } else {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+  resizeCanvasHiDpi(canvas, ctx, isExport, 1080, 1920);
 }
 resize();
 window.addEventListener("resize", resize);
@@ -340,6 +335,15 @@ async function startDirectFolderPlayer() {
     onFocusLost: stopCurrent,
     onResumeRequest: () => {
       if (playlist.length > 0 && overlay.classList.contains("hidden")) {
+        startSequence(resumeIndex).catch(() => {});
+      }
+    },
+    onPlayPause: () => {
+      if (!manualPlayBtn.classList.contains("hidden")) {
+        manualPlayBtn.click();
+      } else if (isPlaying) {
+        stopCurrent();
+      } else if (playlist.length > 0) {
         startSequence(resumeIndex).catch(() => {});
       }
     },

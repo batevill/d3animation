@@ -16,6 +16,7 @@ import {
   drawWrappedPill,
   easeInOutCubic,
   easeOutBack,
+  getLogicalCanvasSize,
   lerpNum,
 } from "../../../shared/canvasHelpers.js";
 
@@ -89,7 +90,7 @@ function drawBackdrop(ctx, W, H, t, palette) {
   ctx.restore();
 }
 
-function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
+function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123", isWide = false, safePad = 0) {
   ctx.save();
   const fontSize = Math.round(18 * sc);
   ctx.font = `900 ${fontSize}px ${FONT_FAMILY}`;
@@ -99,8 +100,8 @@ function drawChannelBadge(ctx, W, H, sc, label = "TinyMind123") {
   const gap = 8 * sc;
   const h = 36 * sc;
   const w = padX * 2 + starR * 2 + gap + textW;
-  const x = W / 2 - w / 2;
-  const cy = H * 0.062;
+  const x = isWide ? Math.max(24, safePad) : W / 2 - w / 2;
+  const cy = isWide ? H - h / 2 - 18 : H * 0.062;
   const y = cy - h / 2;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
@@ -400,12 +401,11 @@ function fitOutlinedTitle(ctx, text, cx, cy, maxW, maxFontSize, fill, stroke, sc
 }
 
 /**
- * Main deterministic frame renderer for 195 World Countries Shorts.
+ * Main deterministic frame renderer for 195 World Countries (16:9 TV/Desktop & 9:16 Mobile/Shorts).
  */
 export function renderCountryFrame(ctx, t, timeline) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
-  const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
+  const { W: rawW, H: rawH } = getLogicalCanvasSize(ctx);
+  const isWide = rawW >= rawH * 1.1;
 
   const country = timeline?.country || {
     num: 43,
@@ -435,7 +435,6 @@ export function renderCountryFrame(ctx, t, timeline) {
 
   const lang = timeline?.lang === "en" ? "en" : "uz";
   const palette = timeline?.palette || { bg1: "#1e1b4b", bg2: "#0f172a", accent: "#fbbf24", badge: "#f59e0b" };
-  const totalCountries = timeline?.totalCountries || 195;
   const countryFeat = getCountryFeatureCollection(country.worldId);
 
   const items = timeline?.items || [];
@@ -448,17 +447,211 @@ export function renderCountryFrame(ctx, t, timeline) {
   const dur = active ? Math.max(0.4, active.end - active.start) : 3;
   const p = clamp01(localT / dur);
 
-  drawBackdrop(ctx, W, H, t, palette);
-  drawChannelBadge(ctx, W, H, sc);
-
-  // Top category + ISO header pill (no ambiguous sequential numbering)
+  drawBackdrop(ctx, rawW, rawH, t, palette);
+  const displayName = (lang === "en" ? country.en : country.uz).toUpperCase();
   const headerText =
     lang === "en"
       ? `WORLD COUNTRIES  •  ${country.iso3}`
       : `DUNYO DAVLATLARI  •  ${country.iso3}`;
-  drawWrappedPill(ctx, W / 2, H * 0.125, headerText, "rgba(15, 23, 42, 0.78)", palette.accent, "#ffffff", Math.round(24 * sc), W * 0.82);
 
-  const displayName = (lang === "en" ? country.en : country.uz).toUpperCase();
+  if (isWide) {
+    const W = rawW;
+    const H = rawH;
+    const safeTop = typeof timeline?._safeTop === "number" && timeline._safeTop > 0 ? timeline._safeTop : 0;
+    const sc = Math.max(0.56, Math.min(1.06, Math.min(W / 1480, Math.max(380, H - safeTop) / 780)));
+    const safePad = Math.max(28, Math.round(W * 0.032));
+    const bodyTop = safeTop > 0 ? safeTop + 14 * sc : H * 0.075;
+    const bodyBot = H - 24 * sc;
+    const midY = bodyTop + (bodyBot - bodyTop) * 0.50;
+
+    drawChannelBadge(ctx, W, H, sc, "TinyMind123", true, safePad);
+    drawWrappedPill(ctx, W / 2, bodyTop + 16 * sc, headerText, "rgba(15, 23, 42, 0.78)", palette.accent, "#ffffff", Math.round(22 * sc), W * 0.55);
+
+    if (kind === "hook") {
+      const spinP = easeInOutCubic(clamp01(p * 1.45));
+      const rotOffset = lerpNum(-55, 0, spinP);
+      const globeScale = lerpNum(0.88, 1.05, easeOutBack(clamp01(p * 1.6)));
+      const globeR = Math.round(Math.min(255 * sc, (bodyBot - bodyTop) * 0.36) * globeScale);
+      drawGlobe(ctx, W * 0.33, midY + 12 * sc, globeR, country.center || [0, 20], rotOffset, t, countryFeat, palette.accent);
+
+      const nameScale = easeOutBack(clamp01((localT - 0.12) / 0.35));
+      fitOutlinedTitle(ctx, displayName, W * 0.72, midY - 34 * sc, W * 0.44, Math.round(74 * sc), palette.accent, "#0f172a", nameScale);
+
+      const subText = lang === "en" ? `${country.continentEn.toUpperCase()} • LET'S EXPLORE!` : `${country.continentUz.toUpperCase()} • SAYOHAT BOSHLANDI!`;
+      drawWrappedPill(ctx, W * 0.72, midY + 74 * sc, subText, "#0f172a", "#ffffff", palette.accent, Math.round(25 * sc), W * 0.44, "star", t * 1.2);
+      return;
+    }
+
+    if (kind === "location") {
+      const enter = easeOutBack(clamp01(localT / 0.32));
+      const mapW = Math.min(W * 0.44, 620 * sc);
+      const mapH = Math.min((bodyBot - bodyTop) * 0.68, 440 * sc);
+      ctx.save();
+      ctx.translate(W * 0.30, midY + 14 * sc);
+      ctx.scale(enter, enter);
+      drawZoomMapCard(ctx, -mapW / 2, -mapH / 2, mapW, mapH, country, countryFeat, t, palette.accent);
+      ctx.restore();
+
+      const cardW = Math.min(W * 0.42, 540 * sc);
+      const cardH = Math.round(146 * sc);
+      const cardX = W * 0.73;
+
+      const card1Pop = easeOutBack(clamp01((localT - 0.10) / 0.30));
+      const regionEn = country.regionEn || country.continentEn;
+      ctx.save();
+      ctx.translate(cardX, midY - 76 * sc);
+      ctx.scale(card1Pop, card1Pop);
+      drawGlassCard(ctx, -cardW / 2, -cardH / 2, cardW, cardH, "#38bdf8");
+      const locTitle = lang === "en" ? "CONTINENT & REGION" : "QIT’A VA MINTAQA";
+      const locVal =
+        lang === "en"
+          ? (regionEn.toLowerCase() === country.continentEn.toLowerCase()
+              ? country.continentEn
+              : `${country.continentEn} • ${regionEn}`)
+          : `${country.continentUz} • ${country.regionUz}`;
+      drawOutlinedText(ctx, locTitle, 0, -cardH * 0.24, Math.round(20 * sc), "#38bdf8", "#0f172a");
+      drawWrappedTextBox(ctx, locVal, 0, cardH * 0.14, cardW * 0.90, cardH * 0.48, Math.round(30 * sc), "#ffffff");
+      ctx.restore();
+
+      const card2Pop = easeOutBack(clamp01((localT - 0.25) / 0.30));
+      const capDisplay = lang === "en" ? (country.capitalEn || country.capitalUz) : country.capitalUz;
+      ctx.save();
+      ctx.translate(cardX, midY + 98 * sc);
+      ctx.scale(card2Pop, card2Pop);
+      drawGlassCard(ctx, -cardW / 2, -cardH / 2, cardW, cardH, palette.accent);
+      const capTitle = lang === "en" ? "CAPITAL CITY" : "POYTAXTI";
+      drawOutlinedText(ctx, capTitle, 0, -cardH * 0.24, Math.round(20 * sc), palette.accent, "#0f172a");
+      drawWrappedTextBox(ctx, capDisplay, 0, cardH * 0.14, cardW * 0.90, cardH * 0.48, Math.round(34 * sc), "#ffffff");
+      ctx.restore();
+      return;
+    }
+
+    if (kind === "stats") {
+      const titleY = bodyTop + 88 * sc;
+      fitOutlinedTitle(ctx, displayName, W * 0.5, titleY, W * 0.80, Math.round(50 * sc), "#ffffff", "#0f172a");
+
+      const countP = easeInOutCubic(clamp01(localT / Math.min(1.6, dur * 0.55)));
+      const animPop = Math.round(country.pop * countP);
+      const animArea = country.area * countP;
+
+      const cardW = Math.min(W * 0.41, 560 * sc);
+      const cardH = Math.min(264 * sc, (bodyBot - titleY) * 0.56);
+      const yTop = titleY + 52 * sc;
+      const leftX = W * 0.5 - cardW - 22 * sc;
+      const rightX = W * 0.5 + 22 * sc;
+
+      // Left Card: Population
+      drawGlassCard(ctx, leftX, yTop, cardW, cardH, palette.accent);
+      const popTitle = lang === "en" ? "POPULATION" : "AHOLI SONI";
+      const popRankLbl = lang === "en" ? `#${country.popRank} IN WORLD` : `DUNYODA #${country.popRank}-O‘RIN`;
+      drawOutlinedText(ctx, popTitle, leftX + cardW * 0.28, yTop + 38 * sc, Math.round(22 * sc), palette.accent, "#0f172a");
+      drawWrappedPill(ctx, leftX + cardW * 0.72, yTop + 38 * sc, popRankLbl, palette.accent, "#0f172a", "#ffffff", Math.round(16 * sc), cardW * 0.42);
+      const popSuffix = lang === "en" ? "" : " kishi";
+      fitOutlinedTitle(ctx, `${formatInt(animPop)}${popSuffix}`, leftX + cardW * 0.5, yTop + cardH * 0.44, cardW * 0.88, Math.round(50 * sc), "#ffffff", "#0f172a");
+
+      const barW = cardW * 0.84;
+      const barX1 = leftX + (cardW - barW) / 2;
+      const barY = yTop + cardH * 0.67;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.beginPath();
+      ctx.roundRect(barX1, barY, barW, 18 * sc, 9 * sc);
+      ctx.fill();
+      ctx.fillStyle = palette.accent;
+      ctx.beginPath();
+      ctx.roundRect(barX1, barY, barW * Math.max(0.03, Math.min(1, (country.worldPopSharePct / 20) * countP)), 18 * sc, 9 * sc);
+      ctx.fill();
+      const shareTxt = lang === "en" ? `${country.worldPopSharePct}% of world population` : `Dunyo aholisining ${country.worldPopSharePct}% qismi`;
+      drawWrappedTextBox(ctx, shareTxt, leftX + cardW * 0.5, yTop + cardH * 0.84, barW, 34 * sc, Math.round(19 * sc), "#cbd5e1");
+
+      // Right Card: Area
+      drawGlassCard(ctx, rightX, yTop, cardW, cardH, "#38bdf8");
+      const areaTitle = lang === "en" ? "TOTAL AREA" : "UMUMIY MAYDONI";
+      const areaRankLbl = lang === "en" ? `#${country.areaRank} IN WORLD` : `DUNYODA #${country.areaRank}-O‘RIN`;
+      drawOutlinedText(ctx, areaTitle, rightX + cardW * 0.28, yTop + 38 * sc, Math.round(22 * sc), "#38bdf8", "#0f172a");
+      drawWrappedPill(ctx, rightX + cardW * 0.72, yTop + 38 * sc, areaRankLbl, "#38bdf8", "#0f172a", "#ffffff", Math.round(16 * sc), cardW * 0.42);
+      fitOutlinedTitle(ctx, `${formatArea(animArea)} km²`, rightX + cardW * 0.5, yTop + cardH * 0.44, cardW * 0.88, Math.round(48 * sc), "#ffffff", "#0f172a");
+
+      const barX2 = rightX + (cardW - barW) / 2;
+      const landRatio = country.area > 0 ? clamp01(country.land / country.area) : 1;
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath();
+      ctx.roundRect(barX2, barY, barW, 18 * sc, 9 * sc);
+      ctx.fill();
+      ctx.fillStyle = "#4ade80";
+      ctx.beginPath();
+      ctx.roundRect(barX2, barY, Math.max(16 * sc, barW * landRatio * countP), 18 * sc, 9 * sc);
+      ctx.fill();
+      const lwText =
+        lang === "en"
+          ? `Land: ${formatArea(country.land)} km²  •  Water: ${formatArea(country.water)} km²`
+          : `Quruqlik: ${formatArea(country.land)} km²  •  Suv: ${formatArea(country.water)} km²`;
+      drawWrappedTextBox(ctx, lwText, rightX + cardW * 0.5, yTop + cardH * 0.84, barW, 34 * sc, Math.round(18 * sc), "#cbd5e1");
+
+      const densText =
+        lang === "en"
+          ? `LAND DENSITY: ${country.density}/km²  •  RANK #${country.densityRank}`
+          : `ZICHLIK (QURUQLIK): ${country.density}/km²  •  #${country.densityRank}-O‘RIN`;
+      drawWrappedPill(ctx, W * 0.5, Math.min(bodyBot - 36 * sc, yTop + cardH + 58 * sc), densText, "#0f172a", "#ffffff", "#4ade80", Math.round(23 * sc), W * 0.72);
+      return;
+    }
+
+    if (kind === "fact") {
+      const pop = easeOutBack(clamp01(localT / 0.35));
+      const badgeLbl = lang === "en" ? "FUN FACT!" : "QIZIQARLI FAKT!";
+      const mapSize = Math.round(Math.min(360 * sc, (bodyBot - bodyTop) * 0.56));
+      ctx.save();
+      ctx.translate(W * 0.28, midY - 12 * sc);
+      ctx.scale(pop, pop);
+      drawZoomMapCard(ctx, -mapSize / 2, -mapSize / 2, mapSize, mapSize, country, countryFeat, t, palette.accent);
+      ctx.restore();
+      fitOutlinedTitle(ctx, displayName, W * 0.28, midY + mapSize / 2 + 44 * sc, W * 0.42, Math.round(48 * sc), palette.accent, "#0f172a");
+
+      const factW = Math.min(W * 0.46, 620 * sc);
+      const factH = Math.round(Math.min(310 * sc, (bodyBot - bodyTop) * 0.56));
+      drawWrappedPill(ctx, W * 0.72, midY - factH / 2 - 42 * sc, badgeLbl, palette.accent, "#0f172a", "#ffffff", Math.round(30 * sc), factW, "star", t * 1.4);
+      const factText =
+        lang === "en"
+          ? (country.factEn || `${country.en} ranks #${country.popRank} in population (${formatInt(country.pop)}) and #${country.areaRank} in area (${formatArea(country.area)} km²).`)
+          : country.factUz;
+      drawGlassCard(ctx, W * 0.72 - factW / 2, midY - factH / 2 + 24 * sc, factW, factH, palette.accent, "rgba(15, 23, 42, 0.86)");
+      drawWrappedTextBox(ctx, factText, W * 0.72, midY + 24 * sc, factW * 0.88, factH * 0.82, Math.round(34 * sc), "#ffffff");
+      return;
+    }
+
+    // Outro (16:9)
+    drawCelebrationBurst(ctx, W * 0.33, midY, sc, localT, palette.accent);
+    const outroPop = easeOutBack(clamp01(localT / 0.35));
+    ctx.save();
+    ctx.translate(W * 0.33, midY + 12 * sc);
+    ctx.scale(outroPop, outroPop);
+    drawGlobe(ctx, 0, 0, Math.round(215 * sc), country.center || [0, 20], 0, t, countryFeat, palette.accent);
+    ctx.restore();
+
+    fitOutlinedTitle(ctx, displayName, W * 0.72, midY - 76 * sc, W * 0.44, Math.round(56 * sc), palette.accent, "#0f172a");
+    const capOutro = lang === "en" ? (country.capitalEn || country.capitalUz) : country.capitalUz;
+    const summary =
+      lang === "en"
+        ? `${capOutro}  •  ${formatInt(country.pop)}  •  ${formatArea(country.area)} km²`
+        : `${capOutro}  •  ${formatInt(country.pop)} kishi  •  ${formatArea(country.area)} km²`;
+    drawWrappedPill(ctx, W * 0.72, midY + 20 * sc, summary, "#0f172a", "#ffffff", "#38bdf8", Math.round(23 * sc), W * 0.44);
+    const cta = lang === "en" ? "NEXT COUNTRY COMING UP!" : "KEYINGI DAVLATNI KUTING!";
+    drawWrappedPill(ctx, W * 0.72, midY + 116 * sc, cta, "#22c55e", "#ffffff", "#ffffff", Math.round(30 * sc), W * 0.44, "party");
+    return;
+  }
+
+  // Portrait (9:16): uniform fit into normalized 1080x1920 logical canvas
+  const W = 1080;
+  const H = 1920;
+  const sc = 1.0;
+  const fitScale = Math.min(rawW / W, rawH / H);
+  ctx.save();
+  ctx.translate((rawW - W * fitScale) / 2, (rawH - H * fitScale) / 2);
+  ctx.scale(fitScale, fitScale);
+
+  drawChannelBadge(ctx, W, H, sc);
+
+  // Top category + ISO header pill (no ambiguous sequential numbering)
+  drawWrappedPill(ctx, W / 2, H * 0.125, headerText, "rgba(15, 23, 42, 0.78)", palette.accent, "#ffffff", Math.round(24 * sc), W * 0.82);
 
   if (kind === "hook") {
     const spinP = easeInOutCubic(clamp01(p * 1.45));
@@ -472,6 +665,7 @@ export function renderCountryFrame(ctx, t, timeline) {
 
     const subText = lang === "en" ? `${country.continentEn.toUpperCase()} • LET'S EXPLORE!` : `${country.continentUz.toUpperCase()} • SAYOHAT BOSHLANDI!`;
     drawWrappedPill(ctx, W / 2, H * 0.768, subText, "#0f172a", "#ffffff", palette.accent, Math.round(26 * sc), W * 0.80, "star", t * 1.2);
+    ctx.restore();
     return;
   }
 
@@ -509,6 +703,7 @@ export function renderCountryFrame(ctx, t, timeline) {
     const capTitle = lang === "en" ? "CAPITAL CITY" : "POYTAXTI";
     drawOutlinedText(ctx, capTitle, 0, -32, Math.round(21 * sc), palette.accent, "#0f172a");
     drawWrappedTextBox(ctx, capDisplay, 0, 18, 790, 64, Math.round(36 * sc), "#ffffff");
+    ctx.restore();
     ctx.restore();
     return;
   }
@@ -585,6 +780,7 @@ export function renderCountryFrame(ctx, t, timeline) {
         ? `LAND DENSITY: ${country.density}/km²  •  RANK #${country.densityRank}`
         : `ZICHLIK (QURUQLIK): ${country.density}/km²  •  #${country.densityRank}-O‘RIN`;
     drawWrappedPill(ctx, W / 2, H * 0.768, densText, "#0f172a", "#ffffff", "#4ade80", Math.round(24 * sc), W - 140);
+    ctx.restore();
     return;
   }
 
@@ -609,6 +805,7 @@ export function renderCountryFrame(ctx, t, timeline) {
         : country.factUz;
     drawGlassCard(ctx, 85, H * 0.590, W - 170, 330, palette.accent, "rgba(15, 23, 42, 0.86)");
     drawWrappedTextBox(ctx, factText, W / 2, H * 0.590 + 165, W - 250, 260, Math.round(38 * sc), "#ffffff");
+    ctx.restore();
     return;
   }
 
@@ -632,4 +829,5 @@ export function renderCountryFrame(ctx, t, timeline) {
 
   const cta = lang === "en" ? "NEXT COUNTRY COMING UP!" : "KEYINGI DAVLATNI KUTING!";
   drawWrappedPill(ctx, W / 2, H * 0.745, cta, "#22c55e", "#ffffff", "#ffffff", Math.round(32 * sc), W * 0.82, "party");
+  ctx.restore();
 }

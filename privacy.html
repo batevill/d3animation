@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <title>Maxfiylik siyosati / Privacy Policy — TinyMind Studio</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: #0b1120;
+        color: #e2e8f0;
+        font-family: "Inter", system-ui, sans-serif;
+        line-height: 1.65;
+        padding: 36px 24px 60px;
+      }
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+        background: #1e293b;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 22px;
+        padding: 32px 28px;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: #0f172a;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        margin-bottom: 20px;
+      }
+      h1 { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+      h2 { font-size: 18px; font-weight: 800; color: #38bdf8; margin: 22px 0 8px; }
+      p, li { font-size: 14.5px; color: #cbd5e1; margin-bottom: 10px; }
+      ul { padding-left: 20px; }
+      hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 26px 0; }
+    </style>
+    <link rel="stylesheet" href="./shared/mobileLayout.css" />
+  </head>
+  <body class="studio-form">
+    <div class="wrap">
+      <a class="back" href="/" id="back-btn">← Kategoriyalar</a>
+      <h1>Maxfiylik siyosati (TinyMind Studio)</h1>
+      <p><strong>Oxirgi yangilanish:</strong> 2026-yil</p>
+
+      <h2>1. Ma’lumot yig‘maslik</h2>
+      <p>TinyMind Studio bolalar va oilalar uchun mo‘ljallangan ta’limiy ilova bo‘lib, foydalanuvchilarning shaxsiy ma’lumotlarini (ism, telefon raqami, email, joylashuv, kamera, mikrofon) <strong>yig‘maydi va saqlamaydi</strong>.</p>
+
+      <h2>2. Reklama va kuzatuv tizimlari yo‘qligi</h2>
+      <ul>
+        <li>Ilovada uchinchi tomon reklama SDK lari yo‘q.</li>
+        <li>Foydalanuvchi harakatlarini kuzatuvchi (tracking) yoki reklama identifikatorlari (AAID) ishlatilmaydi.</li>
+        <li>Faqat tanlangan interfeys tili (`uz` / `en`) qurilmaning mahalliy xotirasida (`localStorage`) saqlanadi.</li>
+      </ul>
+
+      <h2>3. Tarmoq so‘rovlari</h2>
+      <p>Ilova faqat interaktiv dars audio/xarita resurslarini yuklash uchun rasmiy serverga murojaat qiladi va hech qanday shaxsiy profil yaratmaydi.</p>
+
+      <h2>4. Aloqa</h2>
+      <p>Savol va takliflar uchun: <code>support@your-domain.com</code></p>
+
+      <hr />
+
+      <h1>Privacy Policy (English)</h1>
+      <p><strong>TinyMind Studio</strong> is a family-friendly educational application designed for children and families.</p>
+      <ul>
+        <li><strong>No Personal Data Collected:</strong> We do not collect, store, or share names, emails, phone numbers, precise location, camera, microphone, or contacts.</li>
+        <li><strong>No Ads or Third-Party Tracking:</strong> The app contains zero advertising SDKs and zero behavioral analytics/tracking SDKs (Google Play Families Policy compliant).</li>
+        <li><strong>Local Storage Only:</strong> Only your chosen display language (`uz` / `en`) is stored locally on your device.</li>
+      </ul>
+      <p>Contact: <code>support@your-domain.com</code></p>
+    </div>
+    <script type="module">
+      import { initStudioTvSupport } from "./shared/tvMode.js";
+      initStudioTvSupport({ isPlayer: false });
+    </script>
+  </body>
+</html>

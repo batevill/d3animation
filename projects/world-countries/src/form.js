@@ -1,6 +1,7 @@
 import db from "../data/countries.json" with { type: "json" };
 import { bindFormSubmitLoading, setButtonLoading } from "../../../shared/browserGuard.js";
 import { resolveStudioLang, setStudioLang } from "../../../shared/studioLang.js";
+import { initStudioTvSupport, resizeCanvasHiDpi } from "../../../shared/tvMode.js";
 
 const bgCanvas = document.getElementById("bg-canvas");
 const bgCtx = bgCanvas.getContext("2d");
@@ -18,17 +19,17 @@ const submitBtn = document.getElementById("submit-btn");
 const hubBackBtn = document.getElementById("hub-back-btn");
 
 function resizeBg() {
-  bgCanvas.width = window.innerWidth;
-  bgCanvas.height = window.innerHeight;
+  resizeCanvasHiDpi(bgCanvas, bgCtx, false);
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
+initStudioTvSupport({ isPlayer: false });
 
 let t = 0;
 function drawBg() {
   t += 0.016;
-  const W = bgCanvas.width;
-  const H = bgCanvas.height;
+  const W = bgCtx._logicalW || bgCanvas.width;
+  const H = bgCtx._logicalH || bgCanvas.height;
   const g = bgCtx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
   g.addColorStop(0, "#1e1b4b");
   g.addColorStop(1, "#020617");

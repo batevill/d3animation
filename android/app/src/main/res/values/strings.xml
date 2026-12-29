@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">TinyMind Studio</string>
+    <string name="loading_text">Yuklanmoqda…</string>
+    <string name="offline_title">Internet aloqasi yo‘q</string>
+    <string name="offline_desc">Darslar va videolarni ko‘rish uchun internetga ulanganingizni tekshiring.</string>
+    <string name="retry_btn">Qayta urinish</string>
+</resources>

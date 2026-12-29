@@ -34,6 +34,16 @@ venv/
 .env.*
 !bot/.env.example
 
+# Android Studio local build outputs & signing secrets
+android/.gradle/
+android/.idea/
+android/app/build/
+android/build/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
 # Telegram local bot runtime state & logs
 bot/outbox/
 bot/state/

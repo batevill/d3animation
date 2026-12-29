@@ -2,6 +2,7 @@ import { renderMathBackdrop, renderMathFrame } from "./mathScene.js";
 import fallbackTimeline from "../assets/timeline.json";
 import { fetchProtectedAudioBuffer, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
+import { resizeCanvasHiDpi } from "../../../shared/tvMode.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -14,13 +15,13 @@ const canvas = document.getElementById("world-canvas");
 const ctx = canvas.getContext("2d", isExport ? { willReadFrequently: true } : undefined);
 
 function resize() {
-  if (isExport) {
-    canvas.width = fallbackTimeline.width || 1080;
-    canvas.height = fallbackTimeline.height || 1920;
-  } else {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+  resizeCanvasHiDpi(
+    canvas,
+    ctx,
+    isExport,
+    fallbackTimeline.width || 1080,
+    fallbackTimeline.height || 1920
+  );
 }
 resize();
 window.addEventListener("resize", resize);
@@ -146,6 +147,15 @@ async function startLiveMathPlayer() {
     onResumeRequest: () => {
       if (decodedBuffer && overlay.classList.contains("hidden")) {
         startAudioAt(pausedOffset).catch(() => {});
+      }
+    },
+    onPlayPause: () => {
+      if (!manualPlayBtn.classList.contains("hidden")) {
+        manualPlayBtn.click();
+      } else if (isPlayingAudio) {
+        pauseAudio();
+      } else if (decodedBuffer) {
+        startAudioAt(pausedOffset || 0).catch(() => {});
       }
     },
   });

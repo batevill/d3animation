@@ -4,6 +4,13 @@
 
 export const FONT_FAMILY = '"Ubuntu Sans", "Noto Sans", "DejaVu Sans", system-ui, sans-serif';
 
+export function getLogicalCanvasSize(ctx) {
+  return {
+    W: ctx._logicalW || ctx.canvas.width,
+    H: ctx._logicalH || ctx.canvas.height,
+  };
+}
+
 export function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }

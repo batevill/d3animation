@@ -1,0 +1,21 @@
+[Unit]
+Description=Shorts Animation Studio (TinyMind Studio Web & Audio API)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/d3animation
+Environment=NODE_ENV=production
+Environment=VITE_ALLOWED_HOSTS=studio.example.com
+Environment=MAX_BUILD_WORKERS=3
+ExecStart=/usr/bin/npx vite preview --host 127.0.0.1 --port 5173
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

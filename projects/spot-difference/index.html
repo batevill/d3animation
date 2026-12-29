@@ -114,12 +114,16 @@
     <script type="module">
       import { bindFormSubmitLoading } from "../../shared/browserGuard.js";
       import { resolveStudioLang, setStudioLang } from "../../shared/studioLang.js";
+      import { initStudioTvSupport } from "../../shared/tvMode.js";
+      import catalog from "./data/catalog.json";
+
+      initStudioTvSupport({ isPlayer: false });
 
       const langSelect = document.getElementById("lang-select");
       const sceneSelect = document.getElementById("scene-select");
       const submitBtn = document.getElementById("submit-btn");
       const form = document.getElementById("spot-form");
-      let loadedCatalog = null;
+      let loadedCatalog = catalog && Array.isArray(catalog.scenes) ? catalog : null;
 
       langSelect.value = resolveStudioLang(new URLSearchParams(window.location.search));
 
@@ -176,15 +180,6 @@
       });
 
       syncFormLang();
-
-      fetch("/projects/spot-difference/data/catalog.json")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((cat) => {
-          if (!cat || !Array.isArray(cat.scenes)) return;
-          loadedCatalog = cat;
-          syncFormLang();
-        })
-        .catch(() => {});
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();

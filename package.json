@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite --port 5173",
     "build": "vite build",
+    "start": "vite preview --host 0.0.0.0 --port 5173",
     "render:counting": "node projects/counting-train/scripts/render.mjs",
     "render:colors": "node projects/kids-quiz/scripts/render.mjs",
     "render:animals": "node projects/kids-quiz/scripts/render.mjs --topic animals",

@@ -2,6 +2,7 @@
  * Client-side view-only playback helpers for browser preview pages.
  * NEVER imported/activated during `?export=1` or Node Skia CLI exports.
  */
+import { initStudioTvSupport, isAppMode } from "./tvMode.js";
 
 export async function fetchProtectedBlob(url, sessionId = "live") {
   const resp = await fetch(url, {
@@ -28,8 +29,13 @@ export function installBrowserViewGuard({
   lang = "uz",
   onFocusLost = null,
   onResumeRequest = null,
+  onPlayPause = null,
+  isPlayer = true,
 } = {}) {
   const isEn = lang === "en";
+  const appOrTv = isAppMode();
+  initStudioTvSupport({ isPlayer, onPlayPause });
+
   const blockEvent = (e) => e.preventDefault();
   document.addEventListener("contextmenu", blockEvent);
   document.addEventListener("dragstart", blockEvent);
@@ -37,7 +43,7 @@ export function installBrowserViewGuard({
   document.body.style.userSelect = "none";
   document.body.style.webkitUserSelect = "none";
 
-  // Privacy shield pauses and blurs preview when tab/window loses focus
+  // Privacy shield pauses and blurs preview when tab/window loses focus (web browser only)
   const shield = document.createElement("div");
   shield.id = "view-privacy-shield";
   shield.style.cssText = [
@@ -63,40 +69,48 @@ export function installBrowserViewGuard({
   shield.append(msg, resumeBtn);
   document.body.appendChild(shield);
 
-  // Subtle drifting session watermark overlay (DOM-only, never alters exported canvas frames)
-  const wm = document.createElement("div");
-  wm.id = "view-watermark";
-  wm.style.cssText = [
-    "position:fixed", "z-index:15", "pointer-events:none",
-    "color:rgba(255,255,255,0.28)", "text-shadow:0 1px 2px rgba(15,23,42,0.45)",
-    "font-size:13px", "font-weight:900", "letter-spacing:0.06em",
-    "padding:4px 10px", "border-radius:999px",
-    "transition:left 1.8s ease, top 1.8s ease",
-    "left:14%", "top:80%",
-  ].join(";");
+  let wm = null;
+  let wmTimer = null;
   const setSessionLabel = (sid) => {
+    if (!wm) return;
     const shortId = String(sid || sessionLabel).slice(0, 8).toUpperCase();
     wm.textContent = `VIEW ONLY • ${shortId}`;
   };
-  setSessionLabel(sessionLabel);
-  document.body.appendChild(wm);
 
-  let wmStep = 0;
-  const wmTimer = setInterval(() => {
-    wmStep = (wmStep + 1) % 4;
-    const positions = [
-      ["14%", "80%"],
-      ["62%", "78%"],
-      ["60%", "18%"],
-      ["16%", "20%"],
-    ];
-    wm.style.left = positions[wmStep][0];
-    wm.style.top = positions[wmStep][1];
-  }, 4000);
+  if (!appOrTv) {
+    // Subtle drifting session watermark overlay (browser preview only, hidden in TV/APK app mode)
+    wm = document.createElement("div");
+    wm.id = "view-watermark";
+    wm.style.cssText = [
+      "position:fixed", "z-index:15", "pointer-events:none",
+      "color:rgba(255,255,255,0.28)", "text-shadow:0 1px 2px rgba(15,23,42,0.45)",
+      "font-size:13px", "font-weight:900", "letter-spacing:0.06em",
+      "padding:4px 10px", "border-radius:999px",
+      "transition:left 1.8s ease, top 1.8s ease",
+      "left:14%", "top:80%",
+    ].join(";");
+    setSessionLabel(sessionLabel);
+    document.body.appendChild(wm);
 
-  function showShield() {
-    shield.style.display = "flex";
+    let wmStep = 0;
+    wmTimer = setInterval(() => {
+      wmStep = (wmStep + 1) % 4;
+      const positions = [
+        ["14%", "80%"],
+        ["62%", "78%"],
+        ["60%", "18%"],
+        ["16%", "20%"],
+      ];
+      wm.style.left = positions[wmStep][0];
+      wm.style.top = positions[wmStep][1];
+    }, 4000);
+  }
+
+  function showShield({ pauseOnly = false } = {}) {
     if (onFocusLost) onFocusLost();
+    if (pauseOnly) return;
+    shield.style.display = "flex";
+    resumeBtn.focus({ preventScroll: true });
   }
 
   resumeBtn.addEventListener("click", () => {
@@ -105,9 +119,11 @@ export function installBrowserViewGuard({
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) showShield();
+    if (document.hidden) showShield({ pauseOnly: appOrTv });
   });
-  window.addEventListener("blur", showShield);
+  if (!appOrTv) {
+    window.addEventListener("blur", () => showShield());
+  }
 
   document.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
@@ -383,6 +399,7 @@ export function mountProtectedLoopHud({
         setButtonLoading(toggleBtn, false, playLabel);
       }
     },
+    onPlayPause: () => toggleBtn?.click(),
   });
 
   updateAt(0);

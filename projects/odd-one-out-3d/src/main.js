@@ -17,7 +17,13 @@ const stageWrap = document.getElementById("stage-wrap");
 const stage = document.getElementById("stage");
 const canvas = document.getElementById("scene-canvas");
 
-bindPreviewStageFit(stage, stageWrap, isExport);
+if (isExport) {
+  bindPreviewStageFit(stage, stageWrap, true);
+}
+
+const initW = isExport ? 1080 : Math.max(1, stageWrap?.clientWidth || window.innerWidth);
+const initH = isExport ? 1920 : Math.max(1, stageWrap?.clientHeight || window.innerHeight);
+const initDpr = isExport ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
 const runtimeTimeline = { ...timelineData };
 const queryItem = params.get("item");
@@ -58,8 +64,9 @@ try {
   sceneCtrl = createOddOneOut3DScene({
     canvas,
     timeline: runtimeTimeline,
-    width: 1080,
-    height: 1920,
+    width: initW,
+    height: initH,
+    pixelRatio: initDpr,
     hideProgressBar: isKeyframes,
   });
 } catch (err) {
@@ -137,12 +144,29 @@ if (isExport) {
     errBox.textContent = `3D WebGL error: ${sceneError.message || sceneError}`;
     stage.appendChild(errBox);
   } else {
+    let lastT = 0;
+    const syncViewportSize = () => {
+      if (!sceneCtrl) return;
+      const w = Math.max(1, stageWrap?.clientWidth || window.innerWidth);
+      const h = Math.max(1, stageWrap?.clientHeight || window.innerHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sceneCtrl.resize(w, h, dpr);
+      sceneCtrl.renderAt(lastT);
+    };
+    window.addEventListener("resize", syncViewportSize);
+    if (stageWrap && typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(syncViewportSize).observe(stageWrap);
+    }
+
     mountProtectedLoopHud({
       audioUrl,
       sessionLabel: "ODD3D",
       lang: runtimeTimeline.lang,
       duration: runtimeTimeline.duration,
-      updateAt: (t) => sceneCtrl.renderAt(t),
+      updateAt: (t) => {
+        lastT = t;
+        sceneCtrl.renderAt(t);
+      },
     });
   }
 }

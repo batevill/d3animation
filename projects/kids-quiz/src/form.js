@@ -6,16 +6,17 @@ import { getFruitPoolForPreset, selectFruits } from "./topics/fruits.js";
 import { isLightHex } from "../../../shared/canvasHelpers.js";
 import { bindFormSubmitLoading } from "../../../shared/browserGuard.js";
 import { resolveStudioLang, setStudioLang } from "../../../shared/studioLang.js";
+import { initStudioTvSupport, resizeCanvasHiDpi } from "../../../shared/tvMode.js";
 
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
 
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  resizeCanvasHiDpi(canvas, ctx, false);
 }
 resize();
 window.addEventListener("resize", resize);
+initStudioTvSupport({ isPlayer: false });
 
 const params = new URLSearchParams(window.location.search);
 const form = document.getElementById("quiz-form");

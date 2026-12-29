@@ -3,19 +3,18 @@
  */
 import {
   SIL_FILL,
-  drawClippedShade,
   drawDrupeCluster,
   drawFace,
   drawGloss,
   drawTeardropSeeds,
+  drawVeinedLeaf,
+  fillFruitGradient,
   pickCol,
   strokeCol,
 } from "./shared.js";
 
 export const BERRIES_FRUITS = {
   strawberry(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#f43f5e");
-    const shadeCol = pickCol(isSil, "#e11d48");
     const leafCol = pickCol(isSil, "#22c55e");
     const seedCol = pickCol(isSil, "#fde047");
     const st = strokeCol(isSil);
@@ -29,35 +28,39 @@ export const BERRIES_FRUITS = {
       ctx.bezierCurveTo(-120, -14, -96, -88, 0, -84);
       ctx.closePath();
     };
-    ctx.fillStyle = bodyCol;
+    fillFruitGradient(ctx, trace, isSil, "#f43f5e", "#fda4af", "#f43f5e", "#be123c", -36, -24, 152);
+
+    if (!isSil) {
+      drawTeardropSeeds(
+        ctx,
+        [[-54, -22, 0.15], [54, -22, -0.15], [-64, 26, 0.2], [64, 26, -0.2], [-36, 72, 0.12], [36, 72, -0.12], [0, 96, 0]],
+        seedCol,
+        4.6,
+        7.5
+      );
+      drawGloss(ctx, -56, -34, 12, 26, 0.32, 0.42);
+    }
+
     ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
     trace();
+    ctx.stroke();
+
+    // Lush curved calyx crown + short top stem
+    ctx.fillStyle = pickCol(isSil, "#15803d");
+    ctx.beginPath();
+    ctx.roundRect(-7, -124, 14, 34, 6);
     ctx.fill();
-
-    if (!isSil) {
-      drawClippedShade(ctx, trace, shadeCol, 0.35, 38, 76, 86, 68);
-      drawTeardropSeeds(
-        ctx,
-        [[-54, -22], [54, -22], [-64, 26], [64, 26], [-36, 72], [36, 72], [0, 96]],
-        seedCol,
-        5,
-        8
-      );
-      drawGloss(ctx, -56, -34, 12, 26, 0.32, 0.36);
-    }
-
-    trace();
     ctx.stroke();
 
     ctx.fillStyle = leafCol;
     ctx.beginPath();
-    ctx.moveTo(-72, -78);
-    ctx.quadraticCurveTo(-46, -128, -16, -88);
-    ctx.quadraticCurveTo(0, -140, 16, -88);
-    ctx.quadraticCurveTo(46, -128, 72, -78);
-    ctx.quadraticCurveTo(34, -52, 0, -64);
-    ctx.quadraticCurveTo(-34, -52, -72, -78);
+    ctx.moveTo(-76, -78);
+    ctx.quadraticCurveTo(-48, -116, -16, -86);
+    ctx.quadraticCurveTo(0, -116, 16, -86);
+    ctx.quadraticCurveTo(48, -116, 76, -78);
+    ctx.quadraticCurveTo(36, -48, 0, -64);
+    ctx.quadraticCurveTo(-36, -48, -76, -78);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -65,9 +68,7 @@ export const BERRIES_FRUITS = {
     drawFace(ctx, 10, 28, isSil, blink, 7.5, 24, 11, 28);
   },
 
-  grapes(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#a855f7");
-    const leafCol = pickCol(isSil, "#22c55e");
+  grapes(ctx, isSil, { t, blink }) {
     const stemCol = pickCol(isSil, "#78350f");
     const st = strokeCol(isSil);
 
@@ -82,160 +83,177 @@ export const BERRIES_FRUITS = {
     ctx.fill();
     ctx.stroke();
 
+    // Curly vine tendril
     ctx.beginPath();
     ctx.moveTo(-8, -112);
-    ctx.bezierCurveTo(-42, -132, -54, -92, -32, -88);
+    ctx.bezierCurveTo(-44, -134, -56, -92, -32, -88);
     ctx.stroke();
 
-    ctx.fillStyle = leafCol;
+    drawVeinedLeaf(ctx, 6, -104, 68, 22, -0.35, isSil, "#22c55e", "#15803d", t, 1);
+
+    // Solid inner cluster backing prevents any silhouette gaps
+    ctx.fillStyle = isSil ? SIL_FILL : "#7e22ce";
     ctx.beginPath();
-    ctx.ellipse(34, -106, 36, 17, -0.35, 0, Math.PI * 2);
+    ctx.moveTo(-48, -50);
+    ctx.lineTo(48, -50);
+    ctx.lineTo(58, 0);
+    ctx.lineTo(0, 114);
+    ctx.lineTo(-58, 0);
+    ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
     const coords = [
-      [-46, -54], [0, -54], [46, -54],
-      [-58, -10], [58, -10], [-28, -12], [28, -12],
-      [-38, 36], [38, 36],
-      [-20, 80], [20, 80],
-      [0, 114],
+      [-48, -50], [0, -54], [48, -50],
+      [-58, -8], [58, -8], [-24, -12], [24, -12],
+      [-40, 34], [40, 34], [0, 38],
+      [-20, 78], [20, 78],
+      [0, 112],
     ];
-    drawDrupeCluster(ctx, coords, 29, bodyCol, isSil, 0.4);
+    drawDrupeCluster(ctx, coords, 27, "#c084fc", isSil, 0.45, "#7e22ce");
 
-    ctx.fillStyle = bodyCol;
+    // Soft smooth center berry crest without bulging over neighbors
+    ctx.fillStyle = isSil ? SIL_FILL : "#a855f7";
     ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
-    ctx.arc(0, 6, 36, 0, Math.PI * 2);
+    ctx.arc(0, 8, 30, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    if (!isSil) drawGloss(ctx, -12, -10, 8, 5.5, -0.5, 0.42);
-    drawFace(ctx, 2, 16, isSil, blink, 5.8, 13, 8.5, 16);
+    if (!isSil) drawGloss(ctx, -11, -8, 7.5, 5, -0.5, 0.48);
+    drawFace(ctx, 4, 15, isSil, blink, 5.6, 15, 8.2, 18);
   },
 
   raspberry(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#e11d48");
     const leafCol = pickCol(isSil, "#22c55e");
     const st = strokeCol(isSil);
 
+    // Solid berry backing ensures clean silhouette with zero holes
+    ctx.fillStyle = isSil ? SIL_FILL : "#be123c";
+    ctx.beginPath();
+    ctx.moveTo(-64, -36);
+    ctx.quadraticCurveTo(0, -60, 64, -36);
+    ctx.bezierCurveTo(80, 46, 36, 116, 0, 120);
+    ctx.bezierCurveTo(-36, 116, -80, 46, -64, -36);
+    ctx.closePath();
+    ctx.fill();
+
     const coords = [
-      [-58, -34], [-18, -38], [18, -38], [58, -34],
-      [-64, 6], [64, 6],
-      [-50, 48], [50, 48],
+      [-54, -34], [-18, -40], [18, -40], [54, -34],
+      [-62, 6], [62, 6], [-22, 6], [22, 6],
+      [-48, 48], [48, 48], [-16, 52], [16, 52],
       [-26, 86], [26, 86],
       [0, 108],
     ];
-    drawDrupeCluster(ctx, coords, 28, bodyCol, isSil, 0.35);
+    drawDrupeCluster(ctx, coords, 26, "#fb7185", isSil, 0.4, "#be123c");
 
-    ctx.fillStyle = bodyCol;
+    // Soft center face drupelet cluster crest
+    ctx.fillStyle = isSil ? SIL_FILL : "#f43f5e";
     ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
-    ctx.arc(0, 26, 44, 0, Math.PI * 2);
+    ctx.ellipse(0, 24, 34, 30, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    if (!isSil) drawGloss(ctx, -16, 4, 9, 6, -0.5, 0.36);
+    if (!isSil) drawGloss(ctx, -12, 8, 8, 5, -0.4, 0.42);
 
-    // Flared berry calyx leaves
+    // Flared berry calyx leaves + stem
+    ctx.fillStyle = pickCol(isSil, "#15803d");
+    ctx.beginPath();
+    ctx.roundRect(-6, -122, 12, 36, 5);
+    ctx.fill();
+    ctx.stroke();
+
     ctx.fillStyle = leafCol;
     ctx.beginPath();
-    ctx.moveTo(-66, -64);
-    ctx.quadraticCurveTo(-24, -108, 0, -76);
-    ctx.quadraticCurveTo(0, -130, 0, -130);
-    ctx.quadraticCurveTo(18, -100, 66, -64);
-    ctx.quadraticCurveTo(22, -46, 0, -56);
-    ctx.quadraticCurveTo(-22, -46, -66, -64);
+    ctx.moveTo(-68, -62);
+    ctx.quadraticCurveTo(-36, -106, -10, -76);
+    ctx.quadraticCurveTo(0, -104, 10, -76);
+    ctx.quadraticCurveTo(36, -106, 68, -62);
+    ctx.quadraticCurveTo(28, -44, 0, -56);
+    ctx.quadraticCurveTo(-28, -44, -68, -62);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    drawFace(ctx, 20, 20, isSil, blink, 6.2, 32, 9.5, 34);
+    drawFace(ctx, 18, 17, isSil, blink, 5.8, 29, 8.8, 32);
   },
 
   blackberry(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#312e81");
     const leafCol = pickCol(isSil, "#15803d");
     const st = strokeCol(isSil);
 
-    const coords = [
-      [-44, -44], [0, -52], [44, -44],
-      [-52, -4], [52, -4],
-      [-46, 38], [46, 38],
-      [-30, 78], [30, 78],
-      [0, 112],
-    ];
-    drawDrupeCluster(ctx, coords, 26, bodyCol, isSil, 0.42);
-
-    ctx.fillStyle = bodyCol;
-    ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
+    // Solid dark inner backing completely eliminates silhouette holes!
+    ctx.fillStyle = isSil ? SIL_FILL : "#1e1b4b";
     ctx.beginPath();
-    ctx.ellipse(0, 32, 42, 46, 0, 0, Math.PI * 2);
+    ctx.moveTo(-48, -46);
+    ctx.quadraticCurveTo(0, -64, 48, -46);
+    ctx.bezierCurveTo(68, 24, 42, 110, 0, 118);
+    ctx.bezierCurveTo(-42, 110, -68, 24, -48, -46);
+    ctx.closePath();
+    ctx.fill();
+
+    const coords = [
+      [-42, -42], [0, -50], [42, -42],
+      [-50, -2], [50, -2], [-18, -8], [18, -8],
+      [-44, 38], [44, 38], [-16, 40], [16, 40],
+      [-28, 78], [28, 78],
+      [0, 110],
+    ];
+    drawDrupeCluster(ctx, coords, 25, "#4338ca", isSil, 0.45, "#1e1b4b");
+
+    // Soft face berry center
+    ctx.fillStyle = isSil ? SIL_FILL : "#3730a3";
+    ctx.strokeStyle = st;
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 32, 30, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    if (!isSil) drawGloss(ctx, -14, 12, 8, 6, -0.4, 0.45);
+    if (!isSil) drawGloss(ctx, -11, 14, 7.5, 5, -0.4, 0.48);
 
     ctx.fillStyle = leafCol;
     ctx.beginPath();
-    ctx.moveTo(-64, -74);
-    ctx.lineTo(-26, -124);
-    ctx.lineTo(-4, -90);
-    ctx.lineTo(14, -130);
-    ctx.lineTo(30, -90);
-    ctx.lineTo(66, -74);
-    ctx.quadraticCurveTo(0, -56, -64, -74);
+    ctx.moveTo(-64, -72);
+    ctx.quadraticCurveTo(-36, -118, -8, -86);
+    ctx.quadraticCurveTo(10, -126, 26, -86);
+    ctx.quadraticCurveTo(48, -112, 64, -72);
+    ctx.quadraticCurveTo(0, -54, -64, -72);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    drawFace(ctx, 26, 18, isSil, blink, 6, 38, 9, 42);
+    drawFace(ctx, 22, 16, isSil, blink, 5.6, 33, 8.5, 36);
   },
 
   blueberry(ctx, isSil, { t, blink }) {
-    const bodyCol = pickCol(isSil, "#2563eb");
-    const shadeCol = pickCol(isSil, "#1d4ed8");
     const cupCol = pickCol(isSil, "#1e3a8a");
-    const leafCol = pickCol(isSil, "#22c55e");
     const st = strokeCol(isSil);
 
-    // Leaf peeking left of blueberry crown
-    ctx.save();
-    ctx.translate(-34, -84);
-    ctx.rotate(-0.4 + Math.sin(t * 3) * 0.05);
-    ctx.fillStyle = leafCol;
-    ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.ellipse(-28, -4, 34, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    drawVeinedLeaf(ctx, -28, -80, 68, 20, -2.55, isSil, "#22c55e", "#15803d", t, 1);
 
     const trace = () => {
       ctx.beginPath();
       ctx.arc(0, 16, 102, 0, Math.PI * 2);
     };
-    ctx.fillStyle = bodyCol;
+    fillFruitGradient(ctx, trace, isSil, "#2563eb", "#60a5fa", "#2563eb", "#1e3a8a", -40, -28, 138);
+    if (!isSil) {
+      drawGloss(ctx, -46, -34, 18, 12, -0.5, 0.48);
+    }
     ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
     trace();
-    ctx.fill();
-    if (!isSil) {
-      drawClippedShade(ctx, trace, shadeCol, 0.36, 36, 74, 92, 62);
-      drawGloss(ctx, -46, -34, 18, 12, -0.5, 0.45);
-    }
-    trace();
     ctx.stroke();
 
-    // Signature flared 5-point zigzag blueberry crown cup on top
+    // Signature flared 5-point blueberry crown cup
     ctx.fillStyle = cupCol;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(-34, -76);
-    ctx.lineTo(-44, -112);
+    ctx.lineTo(-42, -112);
     ctx.lineTo(-16, -94);
     ctx.lineTo(0, -118);
     ctx.lineTo(16, -94);
-    ctx.lineTo(44, -112);
+    ctx.lineTo(42, -112);
     ctx.lineTo(34, -76);
     ctx.closePath();
     ctx.fill();
@@ -245,25 +263,11 @@ export const BERRIES_FRUITS = {
   },
 
   mulberry(ctx, isSil, { t, blink }) {
-    const bodyCol = pickCol(isSil, "#f1f5f9");
-    const leafCol = pickCol(isSil, "#22c55e");
     const st = strokeCol(isSil);
-
-    // Heart-shaped mulberry leaf behind top
-    ctx.save();
-    ctx.translate(42, -74);
-    ctx.rotate(-0.3 + Math.sin(t * 2.5) * 0.04);
-    ctx.fillStyle = leafCol;
-    ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 42, 26, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    drawVeinedLeaf(ctx, 26, -78, 72, 24, -0.32, isSil, "#22c55e", "#15803d", t, 1);
 
     ctx.save();
-    ctx.rotate(0.18);
+    ctx.rotate(0.16);
     ctx.strokeStyle = isSil ? SIL_FILL : "#78350f";
     ctx.lineWidth = 7;
     ctx.lineCap = "round";
@@ -272,23 +276,30 @@ export const BERRIES_FRUITS = {
     ctx.lineTo(0, -74);
     ctx.stroke();
 
-    const coords = [
-      [-22, -62], [22, -62],
-      [-32, -26], [32, -26],
-      [-34, 14], [34, 14],
-      [-28, 54], [28, 54],
-      [-14, 92], [14, 92],
-    ];
-    drawDrupeCluster(ctx, coords, 24, bodyCol, isSil, 0);
-
-    ctx.fillStyle = bodyCol;
-    ctx.strokeStyle = st;
-    ctx.lineWidth = 5;
+    // Solid white-cream cluster core so no gaps show
+    ctx.fillStyle = isSil ? SIL_FILL : "#e2e8f0";
     ctx.beginPath();
-    ctx.ellipse(0, 16, 36, 76, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 14, 34, 80, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const coords = [
+      [-20, -62], [20, -62], [0, -74],
+      [-30, -26], [30, -26],
+      [-32, 14], [32, 14],
+      [-26, 54], [26, 54],
+      [-14, 90], [14, 90], [0, 102],
+    ];
+    drawDrupeCluster(ctx, coords, 21, "#ffffff", isSil, 0.25, "#cbd5e1");
+
+    ctx.fillStyle = isSil ? SIL_FILL : "#f8fafc";
+    ctx.strokeStyle = st;
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 16, 28, 42, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    drawFace(ctx, 14, 17, isSil, blink, 5.5, 26, 8.5, 28);
+
+    drawFace(ctx, 10, 15, isSil, blink, 5.4, 22, 8, 24);
     ctx.restore();
   },
 };

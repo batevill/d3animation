@@ -6,6 +6,7 @@
  * - Cute modular 3-second animated animals inside 3x3 safe zones
  * - Vibrant bouncy outlined numbers + word cards
  */
+import { getLogicalCanvasSize } from "../../../shared/canvasHelpers.js";
 import { drawFeaturedAnimals } from "./animals.js";
 
 const NUM_COLORS = [
@@ -857,8 +858,7 @@ function computeCelestialProgress(t, timeline) {
  * Used on both the Input Form page and the Player page!
  */
 export function renderScenicBackdrop(ctx, t, themeState = { prevIdx: 0, idx: 0, blend: 1 }, trainInfo = null, celestial = { sunP: (t % 32) / 32, moonP: 0 }) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
   const trackY = H * 0.80;
   const th = blendTheme(themeState);
@@ -1075,8 +1075,7 @@ function drawChannelBadge(ctx, W, H, sc, safeTop = 0, label = "TinyMind123") {
  * Full player frame renderer (dynamic scenic background + 2 animals + header + confetti + hero number).
  */
 export function renderCountingFrame(ctx, t, timeline) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const safeTop = typeof timeline?._safeTop === "number" ? timeline._safeTop : 0;
   const isWide = W >= H * 1.1;
   const sc = isWide

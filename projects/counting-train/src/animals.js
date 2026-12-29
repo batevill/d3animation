@@ -12,6 +12,8 @@
  * tc & mc are marked safe:false so animals never cover the hero number, beads, or top number strip.
  */
 
+import { getLogicalCanvasSize } from "../../../shared/canvasHelpers.js";
+
 export const SLOT_DURATION_SEC = 3.0;
 
 export const GRID_3X3 = {
@@ -1102,8 +1104,7 @@ function getSpawnAtSlot(spawnSlot) {
  * - After t=1.5s, 2 distinct animals in distinct safe 3x3 zones are continuously on screen!
  */
 export function drawFeaturedAnimals(ctx, t) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const sc = Math.max(0.55, Math.min(1.15, Math.min(W, H) / 920));
 
   const latestSlot = Math.max(0, Math.floor(t / STAGGER_STEP_SEC));

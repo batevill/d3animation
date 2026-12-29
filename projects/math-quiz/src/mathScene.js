@@ -12,6 +12,7 @@ import {
   drawPartyCone,
   drawWrappedPill,
   easeOutBack,
+  getLogicalCanvasSize,
 } from "../../../shared/canvasHelpers.js";
 
 const PALETTES = [
@@ -106,8 +107,7 @@ function drawCloud(ctx, x, y, sc, alpha = 0.86) {
 }
 
 export function renderMathBackdrop(ctx, t, paletteIdx = 0) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const isWide = W >= H * 1.1;
   const pal = PALETTES[Math.abs(paletteIdx) % PALETTES.length];
 
@@ -851,8 +851,7 @@ function drawSplashCard(ctx, W, H, sc, title, subtitle, t, itemStart, accent = "
 }
 
 export function renderMathFrame(ctx, t, timeline) {
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
+  const { W, H } = getLogicalCanvasSize(ctx);
   const isWide = W >= H * 1.1;
   const safeTop = typeof timeline?._safeTop === "number" ? timeline._safeTop : 0;
   const sc = isWide

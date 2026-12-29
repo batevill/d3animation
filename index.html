@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b1120" />
     <title>Shorts Animation Studio — Projects</title>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -265,6 +268,9 @@
           <div class="desc">Boy 2.5D sahnalar va shaffof detallardan 15 soniyada 5 ta farqni toping (javoblar videoda yashirilgan!).</div>
         </a>
       </div>
+      <footer style="margin-top:22px;display:flex;justify-content:center;gap:16px;font-size:13px;color:#64748b;">
+        <a id="privacy-link" href="/privacy.html" style="color:#94a3b8;text-decoration:none;padding:6px 12px;border-radius:999px;">Maxfiylik siyosati</a>
+      </footer>
     </main>
     <script type="module">
       import {
@@ -273,6 +279,7 @@
         setStudioLang,
         withLangParam,
       } from "./shared/studioLang.js";
+      import { initStudioTvSupport } from "./shared/tvMode.js";
 
       const HUB_COPY = {
         uz: {
@@ -398,6 +405,8 @@
         const copy = HUB_COPY[activeLang];
         titleEl.textContent = copy.title;
         subEl.textContent = copy.sub;
+        const privEl = document.getElementById("privacy-link");
+        if (privEl) privEl.textContent = activeLang === "en" ? "Privacy Policy" : "Maxfiylik siyosati";
 
         document.querySelectorAll("#hub-lang-bar .lang-pill").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.lang === activeLang);
@@ -416,11 +425,16 @@
         });
       }
 
+      const { tv } = initStudioTvSupport({ isPlayer: false });
+
       function selectLang(lang, closeGate = false) {
         const clean = setStudioLang(lang, true);
         applyHubLang(clean);
         if (closeGate && gateEl) {
           gateEl.classList.add("hidden");
+          if (tv || document.body.classList.contains("dpad-active")) {
+            document.querySelector("a.card[data-card]")?.focus({ preventScroll: true });
+          }
         }
       }
 

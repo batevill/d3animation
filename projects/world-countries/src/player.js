@@ -2,6 +2,7 @@ import { renderCountryFrame } from "./worldScene.js";
 import db from "../data/countries.json" with { type: "json" };
 import { createProtectedAudioController, installBrowserViewGuard, setButtonLoading } from "../../../shared/browserGuard.js";
 import { mountPlayerLangSwitch, resolveStudioLang } from "../../../shared/studioLang.js";
+import { resizeCanvasHiDpi } from "../../../shared/tvMode.js";
 
 const params = new URLSearchParams(window.location.search);
 const isExport = params.get("export") === "1";
@@ -12,6 +13,12 @@ if (isExport) {
 
 const canvas = document.getElementById("world-canvas");
 const ctx = canvas.getContext("2d", isExport ? { willReadFrequently: true } : undefined);
+
+function resize() {
+  resizeCanvasHiDpi(canvas, ctx, isExport, 1080, 1920);
+}
+resize();
+window.addEventListener("resize", resize);
 
 function buildFallbackTimeline(country = db.countries[42], lang = "uz") {
   return {
@@ -76,8 +83,18 @@ async function startLiveCountryPlayer() {
         audio.start(audio.getPausedOffset()).catch(() => {});
       }
     },
+    onPlayPause: () => {
+      if (!manualPlayBtn.classList.contains("hidden")) {
+        manualPlayBtn.click();
+      } else if (audio.isPlaying()) {
+        audio.pause();
+      } else if (audio.isLoaded()) {
+        audio.start(audio.getPausedOffset()).catch(() => {});
+      }
+    },
   });
 
+  const topBar = document.querySelector(".top-bar");
   let activeTimeline = null;
   let loadSeq = 0;
   let idleClock = 0;
@@ -88,10 +105,13 @@ async function startLiveCountryPlayer() {
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     idleClock += dt;
+    const safeTop = topBar ? topBar.getBoundingClientRect().bottom : 0;
 
     if (activeTimeline && audio.isLoaded()) {
+      activeTimeline._safeTop = safeTop;
       renderCountryFrame(ctx, audio.getTime(), activeTimeline);
     } else {
+      previewTimeline._safeTop = safeTop;
       renderCountryFrame(ctx, idleClock % previewTimeline.duration, previewTimeline);
     }
     requestAnimationFrame(frameLoop);

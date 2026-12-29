@@ -2,19 +2,17 @@
  * 8 Tropical Fruit Painters (logical box [-160..160]).
  */
 import {
-  OUTLINE,
-  drawClippedShade,
+  SIL_FILL,
   drawFace,
   drawGloss,
   drawStemAndLeaf,
+  fillFruitGradient,
   pickCol,
   strokeCol,
 } from "./shared.js";
 
 export const TROPICAL_FRUITS = {
   banana(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#facc15");
-    const shadeCol = pickCol(isSil, "#eab308");
     const tipCol = pickCol(isSil, "#78350f");
     const st = strokeCol(isSil);
 
@@ -32,13 +30,26 @@ export const TROPICAL_FRUITS = {
       ctx.quadraticCurveTo(-96, -122, -98, -66);
       ctx.closePath();
     };
-    ctx.fillStyle = bodyCol;
-    trace();
-    ctx.fill();
+    fillFruitGradient(ctx, trace, isSil, "#facc15", "#fef08a", "#facc15", "#ca8a04", -48, -28, 165);
     if (!isSil) {
-      drawClippedShade(ctx, trace, shadeCol, 0.36, 10, 86, 128, 44);
-      drawGloss(ctx, -54, -22, 10, 32, -0.45, 0.44);
+      // Curved peel ridge line for 3D banana volume
+      ctx.strokeStyle = "#ca8a04";
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-76, -64);
+      ctx.bezierCurveTo(-84, 34, -12, 92, 96, 70);
+      ctx.stroke();
+
+      // Tiny dark brown blossom end cap
+      ctx.fillStyle = tipCol;
+      ctx.beginPath();
+      ctx.ellipse(110, 62, 6, 11, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawGloss(ctx, -56, -24, 10, 30, -0.45, 0.45);
     }
+    ctx.strokeStyle = st;
+    ctx.lineWidth = 5.5;
     trace();
     ctx.stroke();
 
@@ -51,27 +62,27 @@ export const TROPICAL_FRUITS = {
   },
 
   pineapple(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#eab308");
-    const shadeCol = pickCol(isSil, "#ca8a04");
     const leafCol = pickCol(isSil, "#16a34a");
     const st = strokeCol(isSil);
 
     ctx.strokeStyle = st;
     ctx.lineWidth = 5;
     ctx.lineJoin = "round";
-    ctx.fillStyle = leafCol;
+
+    // Curving lush palm fronds
     const fronds = [
-      [-46, -54, -84, -118, -18, -68],
-      [46, -54, 84, -118, 18, -68],
-      [-28, -60, -48, -134, 0, -72],
-      [28, -60, 48, -134, 0, -72],
-      [-16, -64, 0, -140, 16, -64],
+      [-34, -52, -92, -108, -14, -68, -68, -76],
+      [34, -52, 92, -108, 14, -68, 68, -76],
+      [-24, -58, -56, -134, -4, -72, -32, -96],
+      [24, -58, 56, -134, 4, -72, 32, -96],
+      [-16, -62, 0, -144, 16, -62, 0, -106],
     ];
-    for (const [x1, y1, tx, ty, x2, y2] of fronds) {
+    for (const [x1, y1, tx, ty, x2, y2, cxp, cyp] of fronds) {
+      ctx.fillStyle = leafCol;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(x2, y2);
+      ctx.quadraticCurveTo(cxp, cyp, tx, ty);
+      ctx.quadraticCurveTo((tx + x2) * 0.5, (ty + y2) * 0.5 - 8, x2, y2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -81,15 +92,13 @@ export const TROPICAL_FRUITS = {
       ctx.beginPath();
       ctx.ellipse(0, 32, 86, 98, 0, 0, Math.PI * 2);
     };
-    ctx.fillStyle = bodyCol;
-    trace();
-    ctx.fill();
+    fillFruitGradient(ctx, trace, isSil, "#eab308", "#fde047", "#eab308", "#b45309", -32, -12, 138);
     if (!isSil) {
       ctx.save();
       trace();
       ctx.clip();
-      ctx.strokeStyle = shadeCol;
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 3.6;
       for (let d = -120; d <= 120; d += 44) {
         ctx.beginPath();
         ctx.moveTo(d - 90, -70);
@@ -99,20 +108,18 @@ export const TROPICAL_FRUITS = {
         ctx.stroke();
       }
       ctx.restore();
-      drawGloss(ctx, -40, -18, 14, 34, 0.25, 0.36);
+      drawGloss(ctx, -40, -18, 14, 34, 0.25, 0.4);
     }
-    trace();
+    ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
+    trace();
     ctx.stroke();
     drawFace(ctx, 26, 28, isSil, blink, 7.5, 42, 12, 46);
   },
 
   mango(ctx, isSil, { t, blink }) {
-    const bodyCol = pickCol(isSil, "#fb923c");
-    const goldCol = pickCol(isSil, "#facc15");
     const st = strokeCol(isSil);
-
-    drawStemAndLeaf(ctx, isSil, t, { stemX: -2, stemY: -86, stemH: 40, leafX: 8, leafY: -108, leafRx: 38, leafRy: 14 });
+    drawStemAndLeaf(ctx, isSil, t, { stemX: -2, stemY: -86, stemH: 40, leafX: 10, leafY: -106, leafRx: 36, leafRy: 14 });
 
     const trace = () => {
       ctx.beginPath();
@@ -123,11 +130,8 @@ export const TROPICAL_FRUITS = {
       ctx.bezierCurveTo(-84, -66, -48, -88, -6, -88);
       ctx.closePath();
     };
-    ctx.fillStyle = bodyCol;
-    trace();
-    ctx.fill();
+    fillFruitGradient(ctx, trace, isSil, "#fb923c", "#f43f5e", "#fb923c", "#facc15", -38, -36, 160);
     if (!isSil) {
-      drawClippedShade(ctx, trace, goldCol, 0.55, -20, 74, 88, 62);
       drawGloss(ctx, -46, -24, 14, 34, 0.35, 0.42);
     }
     ctx.strokeStyle = st;
@@ -138,36 +142,63 @@ export const TROPICAL_FRUITS = {
   },
 
   kiwi(ctx, isSil, { blink }) {
-    const skinCol = pickCol(isSil, "#78350f");
-    const fleshCol = pickCol(isSil, "#84cc16");
-    const coreCol = pickCol(isSil, "#ecfccb");
     const st = strokeCol(isSil);
 
     // Back whole fuzzy kiwi
-    ctx.fillStyle = skinCol;
+    const traceOuter = () => {
+      ctx.beginPath();
+      ctx.ellipse(-34, -18, 74, 88, -0.25, 0, Math.PI * 2);
+    };
+    fillFruitGradient(ctx, traceOuter, isSil, "#78350f", "#a16207", "#78350f", "#451a03", -56, -54, 118);
     ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
-    ctx.beginPath();
-    ctx.ellipse(-34, -18, 74, 88, -0.25, 0, Math.PI * 2);
-    ctx.fill();
+    traceOuter();
     ctx.stroke();
+    if (!isSil) {
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      for (const [fx, fy] of [[-78, -58], [-86, -22], [-74, 24], [-58, -74]]) {
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx - 7, fy - 4);
+        ctx.stroke();
+      }
+    }
 
     // Front sliced emerald kiwi oval showing sunburst core + black seeds
-    ctx.fillStyle = skinCol;
-    ctx.beginPath();
-    ctx.ellipse(36, 22, 76, 90, 0.12, 0, Math.PI * 2);
+    const traceCut = () => {
+      ctx.beginPath();
+      ctx.ellipse(36, 22, 76, 90, 0.12, 0, Math.PI * 2);
+    };
+    ctx.fillStyle = isSil ? SIL_FILL : "#78350f";
+    traceCut();
     ctx.fill();
     ctx.stroke();
 
     if (!isSil) {
-      ctx.fillStyle = fleshCol;
+      const fleshGrad = ctx.createRadialGradient(36, 22, 16, 36, 22, 82);
+      fleshGrad.addColorStop(0, "#bef264");
+      fleshGrad.addColorStop(1, "#65a30d");
+      ctx.fillStyle = fleshGrad;
       ctx.beginPath();
       ctx.ellipse(36, 22, 66, 80, 0.12, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = coreCol;
+      // Sunburst cream rays around core
+      ctx.strokeStyle = "rgba(254, 249, 195, 0.72)";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.12;
+        ctx.beginPath();
+        ctx.moveTo(36, 22);
+        ctx.lineTo(36 + Math.cos(a) * 44, 22 + Math.sin(a) * 54);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ecfccb";
       ctx.beginPath();
-      ctx.ellipse(36, 22, 26, 34, 0.12, 0, Math.PI * 2);
+      ctx.ellipse(36, 22, 24, 32, 0.12, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#0f172a";
@@ -182,11 +213,7 @@ export const TROPICAL_FRUITS = {
   },
 
   avocado(ctx, isSil, { blink }) {
-    const skinCol = pickCol(isSil, "#14532d");
-    const fleshCol = pickCol(isSil, "#bef264");
-    const pitCol = pickCol(isSil, "#78350f");
     const st = strokeCol(isSil);
-
     const trace = () => {
       ctx.beginPath();
       ctx.moveTo(0, -124);
@@ -196,7 +223,7 @@ export const TROPICAL_FRUITS = {
       ctx.bezierCurveTo(-62, -52, -44, -124, 0, -124);
       ctx.closePath();
     };
-    ctx.fillStyle = skinCol;
+    ctx.fillStyle = isSil ? SIL_FILL : "#14532d";
     ctx.strokeStyle = st;
     ctx.lineWidth = 6;
     trace();
@@ -204,7 +231,11 @@ export const TROPICAL_FRUITS = {
     ctx.stroke();
 
     if (!isSil) {
-      ctx.fillStyle = fleshCol;
+      const avoGrad = ctx.createRadialGradient(0, -18, 10, 0, 22, 124);
+      avoGrad.addColorStop(0, "#ecfccb");
+      avoGrad.addColorStop(0.55, "#bef264");
+      avoGrad.addColorStop(1, "#65a30d");
+      ctx.fillStyle = avoGrad;
       ctx.beginPath();
       ctx.moveTo(0, -108);
       ctx.bezierCurveTo(36, -108, 52, -44, 72, -2);
@@ -214,36 +245,30 @@ export const TROPICAL_FRUITS = {
       ctx.closePath();
       ctx.fill();
 
-      // Big signature brown seed pit
-      ctx.fillStyle = pitCol;
-      ctx.strokeStyle = OUTLINE;
+      const tracePit = () => {
+        ctx.beginPath();
+        ctx.arc(0, 42, 46, 0, Math.PI * 2);
+      };
+      fillFruitGradient(ctx, tracePit, false, "#78350f", "#b45309", "#78350f", "#451a03", -16, 22, 62);
+      ctx.strokeStyle = st;
       ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.arc(0, 42, 46, 0, Math.PI * 2);
-      ctx.fill();
+      tracePit();
       ctx.stroke();
-      drawGloss(ctx, -16, 24, 10, 14, -0.4, 0.42);
+      drawGloss(ctx, -16, 24, 10, 14, -0.4, 0.44);
     }
 
     drawFace(ctx, -42, 22, isSil, blink, 6.8, -28, 9.5, -26);
   },
 
   coconut(ctx, isSil, { blink }) {
-    const shellCol = pickCol(isSil, "#78350f");
-    const meatCol = pickCol(isSil, "#ffffff");
-    const waterCol = pickCol(isSil, "#e0f2fe");
     const st = strokeCol(isSil);
-
-    // Jagged cracked shell crown top + brown coconut half
     const trace = () => {
       ctx.beginPath();
       ctx.arc(0, 14, 108, 0, Math.PI * 2);
     };
-    ctx.fillStyle = shellCol;
+    fillFruitGradient(ctx, trace, isSil, "#78350f", "#92400e", "#78350f", "#451a03", -42, -32, 142);
     ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
-    trace();
-    ctx.fill();
     trace();
     ctx.stroke();
 
@@ -263,14 +288,13 @@ export const TROPICAL_FRUITS = {
     ctx.stroke();
 
     if (!isSil) {
-      // Snowy white meat inner ring
-      ctx.fillStyle = meatCol;
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.ellipse(0, 24, 86, 74, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = waterCol;
+      ctx.fillStyle = "#e0f2fe";
       ctx.beginPath();
       ctx.ellipse(0, 26, 62, 52, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -279,11 +303,8 @@ export const TROPICAL_FRUITS = {
   },
 
   papaya(ctx, isSil, { t, blink }) {
-    const skinCol = pickCol(isSil, "#65a30d");
-    const fleshCol = pickCol(isSil, "#f97316");
     const st = strokeCol(isSil);
-
-    drawStemAndLeaf(ctx, isSil, t, { stemX: 0, stemY: -102, stemH: 26, leafX: 8, leafY: -120, leafRx: 32, leafRy: 13 });
+    drawStemAndLeaf(ctx, isSil, t, { stemX: 0, stemY: -102, stemH: 26, leafX: 10, leafY: -118, leafRx: 32, leafRy: 13 });
 
     const trace = () => {
       ctx.beginPath();
@@ -294,30 +315,34 @@ export const TROPICAL_FRUITS = {
       ctx.bezierCurveTo(-102, -38, -64, -102, 0, -104);
       ctx.closePath();
     };
-    ctx.fillStyle = skinCol;
+    fillFruitGradient(ctx, trace, isSil, "#65a30d", "#bef264", "#65a30d", "#3f6212", -36, -34, 150);
     ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
-    trace();
-    ctx.fill();
     trace();
     ctx.stroke();
 
     if (!isSil) {
-      ctx.fillStyle = fleshCol;
+      const fleshGrad = ctx.createRadialGradient(-12, 0, 12, 0, 20, 96);
+      fleshGrad.addColorStop(0, "#fb923c");
+      fleshGrad.addColorStop(1, "#ea580c");
+      ctx.fillStyle = fleshGrad;
       ctx.beginPath();
       ctx.ellipse(0, 14, 76, 94, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Teardrop black seed cavity at lower center
       ctx.fillStyle = "#fef3c7";
       ctx.beginPath();
       ctx.ellipse(0, 56, 34, 44, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#1e293b";
       for (const [sx, sy] of [[-14, 38], [14, 38], [-18, 58], [0, 56], [18, 58], [-10, 76], [10, 76]]) {
+        ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.beginPath();
+        ctx.arc(sx - 1.5, sy - 1.5, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -325,30 +350,30 @@ export const TROPICAL_FRUITS = {
   },
 
   dragon_fruit(ctx, isSil, { blink }) {
-    const bodyCol = pickCol(isSil, "#ec4899");
     const finCol = pickCol(isSil, "#22c55e");
     const st = strokeCol(isSil);
 
-    // Flaming dragon scales jutting outward around pink oval (distinct silhouette!)
     ctx.strokeStyle = st;
     ctx.lineWidth = 5;
     ctx.lineJoin = "round";
-    ctx.fillStyle = finCol;
+
+    // Curving flame-like dragon fruit bracts
     const fins = [
-      [-58, -56, -118, -88, -72, -16],
-      [58, -56, 118, -88, 72, -16],
-      [-74, 4, -130, -8, -78, 42],
-      [74, 4, 130, -8, 78, 42],
-      [-28, -84, -38, -138, 0, -96],
-      [28, -84, 38, -138, 0, -96],
-      [-60, 56, -108, 76, -54, 92],
-      [60, 56, 108, 76, 54, 92],
+      [-58, -56, -118, -90, -72, -14, -92, -52],
+      [58, -56, 118, -90, 72, -14, 92, -52],
+      [-74, 4, -132, -8, -78, 42, -106, 22],
+      [74, 4, 132, -8, 78, 42, 106, 22],
+      [-28, -84, -40, -140, 0, -96, -24, -116],
+      [28, -84, 40, -140, 0, -96, 24, -116],
+      [-60, 56, -110, 78, -54, 92, -84, 72],
+      [60, 56, 110, 78, 54, 92, 84, 72],
     ];
-    for (const [x1, y1, tx, ty, x2, y2] of fins) {
+    for (const [x1, y1, tx, ty, x2, y2, cxp, cyp] of fins) {
+      ctx.fillStyle = finCol;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(x2, y2);
+      ctx.quadraticCurveTo((x1 + tx) * 0.5, (y1 + ty) * 0.5 - 8, tx, ty);
+      ctx.quadraticCurveTo(cxp, cyp, x2, y2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -358,14 +383,13 @@ export const TROPICAL_FRUITS = {
       ctx.beginPath();
       ctx.ellipse(0, 12, 82, 102, 0, 0, Math.PI * 2);
     };
-    ctx.fillStyle = bodyCol;
-    trace();
-    ctx.fill();
+    fillFruitGradient(ctx, trace, isSil, "#ec4899", "#f9a8d4", "#ec4899", "#be185d", -34, -26, 132);
     if (!isSil) {
-      drawGloss(ctx, -38, -32, 14, 30, 0.3, 0.36);
+      drawGloss(ctx, -38, -32, 14, 30, 0.3, 0.4);
     }
-    trace();
+    ctx.strokeStyle = st;
     ctx.lineWidth = 5.5;
+    trace();
     ctx.stroke();
     drawFace(ctx, 8, 28, isSil, blink, 7.5, 22, 12, 26);
   },

@@ -26,6 +26,41 @@ const EN_VOICE_POOL = [
   { id: "07_teen_boy_ryan_uk_energetic", label: "Ryan (UK Teen Boy)" },
 ];
 
+const MAX_BUILD_WORKERS = Math.max(1, parseInt(process.env.MAX_BUILD_WORKERS || "3", 10) || 3);
+let activeBuildWorkers = 0;
+const buildQueue = [];
+
+function spawnQueued(cmd, args) {
+  return new Promise((resolve) => {
+    const run = () => {
+      activeBuildWorkers++;
+      const proc = spawn(cmd, args);
+      let stdout = "";
+      let stderr = "";
+      proc.stdout?.on("data", (d) => (stdout += d.toString()));
+      proc.stderr?.on("data", (d) => (stderr += d.toString()));
+      proc.on("close", (code) => {
+        activeBuildWorkers = Math.max(0, activeBuildWorkers - 1);
+        const next = buildQueue.shift();
+        if (next) next();
+        resolve({ code: code ?? 1, stdout, stderr });
+      });
+      proc.on("error", (err) => {
+        activeBuildWorkers = Math.max(0, activeBuildWorkers - 1);
+        const next = buildQueue.shift();
+        if (next) next();
+        resolve({ code: 1, stdout, stderr: err?.message || String(err) });
+      });
+    };
+
+    if (activeBuildWorkers < MAX_BUILD_WORKERS) {
+      run();
+    } else {
+      buildQueue.push(run);
+    }
+  });
+}
+
 function attachCountingMiddleware(middlewares) {
   // Serve /counting-media/voices/<lang>/<vid>/<n>.mp3 from vois/<lang>/, and phrases/ & out/ from counting-train
   middlewares.use("/counting-media", (req, res) => {
@@ -82,12 +117,7 @@ function attachCountingMiddleware(middlewares) {
     }
 
     const scriptPath = path.resolve("projects/counting-train/scripts/make_intro.py");
-    const proc = spawn("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--step", String(stepMag), "--voice", voice, "--lang", lang]);
-    let stdout = "";
-    let stderr = "";
-    proc.stdout.on("data", (d) => (stdout += d.toString()));
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
+    spawnQueued("python3", [scriptPath, "--mode", "intro", "--from", String(fromNum), "--to", String(toNum), "--step", String(stepMag), "--voice", voice, "--lang", lang]).then(({ code, stdout, stderr }) => {
       if (code !== 0) {
         res.statusCode = 500;
         res.end(stderr || "Intro generation failed");
@@ -113,12 +143,7 @@ function attachCountingMiddleware(middlewares) {
     const voice = (url.searchParams.get("voice") || "random").replace(/[^a-zA-Z0-9_]/g, "");
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
     const scriptPath = path.resolve("projects/counting-train/scripts/make_intro.py");
-    const proc = spawn("python3", [scriptPath, "--mode", "word", "--num", String(num), "--voice", voice, "--lang", lang]);
-    let stdout = "";
-    let stderr = "";
-    proc.stdout.on("data", (d) => (stdout += d.toString()));
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
+    spawnQueued("python3", [scriptPath, "--mode", "word", "--num", String(num), "--voice", voice, "--lang", lang]).then(({ code, stdout, stderr }) => {
       if (code !== 0) {
         res.statusCode = 500;
         res.end(stderr || "Word generation failed");
@@ -142,12 +167,17 @@ function streamProtectedMediaFile(res, filePath) {
 
 function createWebAudioSessionStore(sessionsRoot) {
   const sessions = new Map();
+  const buildCache = new Map();
+  const inflight = new Map();
 
   function prune() {
     const now = Date.now();
     for (const [sid, meta] of sessions.entries()) {
-      if (now - meta.createdAt > WEB_SESSION_TTL_MS) {
+      if (now - meta.lastUsedAt > WEB_SESSION_TTL_MS) {
         sessions.delete(sid);
+        if (meta.cacheKey && buildCache.get(meta.cacheKey)?.sid === sid) {
+          buildCache.delete(meta.cacheKey);
+        }
         fs.rmSync(meta.dir, { recursive: true, force: true });
       }
     }
@@ -156,7 +186,7 @@ function createWebAudioSessionStore(sessionsRoot) {
       const dirPath = path.join(sessionsRoot, name);
       try {
         const stat = fs.statSync(dirPath);
-        if (stat.isDirectory() && now - stat.mtimeMs > WEB_SESSION_TTL_MS) {
+        if (stat.isDirectory() && now - stat.mtimeMs > WEB_SESSION_TTL_MS && !sessions.has(name)) {
           fs.rmSync(dirPath, { recursive: true, force: true });
         }
       } catch {
@@ -180,13 +210,37 @@ function createWebAudioSessionStore(sessionsRoot) {
     };
   }
 
-  function register(session) {
+  function register(session, cacheKey = null, payload = null) {
+    const now = Date.now();
     sessions.set(session.sid, {
+      sid: session.sid,
       dir: session.dir,
       mp3Path: session.mp3Path,
       token: session.token,
-      createdAt: Date.now(),
+      cacheKey,
+      lastUsedAt: now,
     });
+    if (cacheKey && payload) {
+      buildCache.set(cacheKey, { sid: session.sid, payload, cachedAt: now });
+    }
+  }
+
+  async function runCachedBuild(cacheKey, workerFn) {
+    if (cacheKey) {
+      const hit = buildCache.get(cacheKey);
+      if (hit && sessions.has(hit.sid) && fs.existsSync(sessions.get(hit.sid).mp3Path)) {
+        sessions.get(hit.sid).lastUsedAt = Date.now();
+        return hit.payload;
+      }
+      if (inflight.has(cacheKey)) {
+        return inflight.get(cacheKey);
+      }
+    }
+    const promise = workerFn().finally(() => {
+      if (cacheKey) inflight.delete(cacheKey);
+    });
+    if (cacheKey) inflight.set(cacheKey, promise);
+    return promise;
   }
 
   function handleAudioRequest(req, res) {
@@ -204,10 +258,11 @@ function createWebAudioSessionStore(sessionsRoot) {
       res.end("Session audio not found or expired");
       return;
     }
+    meta.lastUsedAt = Date.now();
     streamProtectedMediaFile(res, meta.mp3Path);
   }
 
-  return { allocate, register, handleAudioRequest };
+  return { allocate, register, runCachedBuild, handleAudioRequest };
 }
 
 function attachQuizMiddleware(middlewares) {
@@ -263,58 +318,55 @@ function attachQuizMiddleware(middlewares) {
     const colorsParam = (url.searchParams.get("colors") || "").replace(/[^a-zA-Z_,]/g, "");
     const fruitsParam = (url.searchParams.get("fruits") || "").replace(/[^a-zA-Z_,]/g, "");
 
-    const session = store.allocate();
+    const hasSeed = Boolean(seedParam && /^\d+$/.test(seedParam));
+    const cacheKey = hasSeed
+      ? `quiz:${topic}:${lang}:${count}:${pool}:${scene}:${fixedObjects ? 1 : 0}:${seedParam}:${animalsParam}:${colorsParam}:${fruitsParam}`
+      : null;
 
-    const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
-    const args = [
-      scriptPath,
-      "--topic", topic,
-      "--lang", lang,
-      "--count", String(count),
-      "--pool", pool,
-      "--scene", scene,
-      "--web-only",
-      "--timeline-out", session.timelinePath,
-      "--mp3-out", session.mp3Path,
-    ];
-    if (seedParam && /^\d+$/.test(seedParam)) {
-      args.push("--seed", seedParam);
-    }
-    if (topic === "animals" && animalsParam) {
-      args.push("--animals", animalsParam);
-    }
-    if (topic === "colors" && colorsParam) {
-      args.push("--colors", colorsParam);
-    }
-    if (topic === "fruits" && fruitsParam) {
-      args.push("--fruits", fruitsParam);
-    }
-    if (fixedObjects) {
-      args.push("--fixed-objects");
-    }
+    store
+      .runCachedBuild(cacheKey, async () => {
+        const session = store.allocate();
+        const scriptPath = path.resolve("projects/kids-quiz/scripts/build_audio.py");
+        const args = [
+          scriptPath,
+          "--topic", topic,
+          "--lang", lang,
+          "--count", String(count),
+          "--pool", pool,
+          "--scene", scene,
+          "--web-only",
+          "--timeline-out", session.timelinePath,
+          "--mp3-out", session.mp3Path,
+        ];
+        if (hasSeed) args.push("--seed", seedParam);
+        if (topic === "animals" && animalsParam) args.push("--animals", animalsParam);
+        if (topic === "colors" && colorsParam) args.push("--colors", colorsParam);
+        if (topic === "fruits" && fruitsParam) args.push("--fruits", fruitsParam);
+        if (fixedObjects) args.push("--fixed-objects");
 
-    const proc = spawn("python3", args);
-    let stderr = "";
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
-      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
-        fs.rmSync(session.dir, { recursive: true, force: true });
-        res.statusCode = 500;
-        res.end(stderr || "Quiz audio generation failed");
-        return;
-      }
-      store.register(session);
-      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", "no-store");
-      res.end(
-        JSON.stringify({
+        const { code, stderr } = await spawnQueued("python3", args);
+        if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+          fs.rmSync(session.dir, { recursive: true, force: true });
+          throw new Error(stderr || "Quiz audio generation failed");
+        }
+        const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+        const payload = {
           sessionId: session.sid,
           timeline,
           audioUrl: `/api/quiz-audio?sid=${session.sid}&token=${session.token}`,
-        })
-      );
-    });
+        };
+        store.register(session, cacheKey, payload);
+        return payload;
+      })
+      .then((payload) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify(payload));
+      })
+      .catch((err) => {
+        res.statusCode = 500;
+        res.end(err?.message || "Quiz audio generation failed");
+      });
   });
 }
 
@@ -327,44 +379,46 @@ function attachWorldCountriesMiddleware(middlewares) {
     const url = new URL(req.url || "", "http://localhost");
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
     const rawCountry = (url.searchParams.get("country") || "").replace(/[\r\n\0]/g, "").trim().slice(0, 64);
-    const countryArg =
-      !rawCountry || rawCountry.toLowerCase() === "random"
-        ? String(Math.floor(Math.random() * 195) + 1)
-        : rawCountry;
+    const isRandom = !rawCountry || rawCountry.toLowerCase() === "random";
+    const countryArg = isRandom ? String(Math.floor(Math.random() * 195) + 1) : rawCountry;
+    const cacheKey = isRandom ? null : `country:${countryArg.toUpperCase()}:${lang}`;
 
-    const session = store.allocate();
-    const scriptPath = path.resolve("projects/world-countries/scripts/build_audio.py");
-    const args = [
-      scriptPath,
-      "--lang", lang,
-      "--country", countryArg,
-      "--web-only",
-      "--timeline-out", session.timelinePath,
-      "--mp3-out", session.mp3Path,
-    ];
+    store
+      .runCachedBuild(cacheKey, async () => {
+        const session = store.allocate();
+        const scriptPath = path.resolve("projects/world-countries/scripts/build_audio.py");
+        const args = [
+          scriptPath,
+          "--lang", lang,
+          "--country", countryArg,
+          "--web-only",
+          "--timeline-out", session.timelinePath,
+          "--mp3-out", session.mp3Path,
+        ];
 
-    const proc = spawn("python3", args);
-    let stderr = "";
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
-      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
-        fs.rmSync(session.dir, { recursive: true, force: true });
-        res.statusCode = 500;
-        res.end(stderr || "Country audio generation failed");
-        return;
-      }
-      store.register(session);
-      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", "no-store");
-      res.end(
-        JSON.stringify({
+        const { code, stderr } = await spawnQueued("python3", args);
+        if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+          fs.rmSync(session.dir, { recursive: true, force: true });
+          throw new Error(stderr || "Country audio generation failed");
+        }
+        const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+        const payload = {
           sessionId: session.sid,
           timeline,
           audioUrl: `/api/country-audio?sid=${session.sid}&token=${session.token}`,
-        })
-      );
-    });
+        };
+        store.register(session, cacheKey, payload);
+        return payload;
+      })
+      .then((payload) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify(payload));
+      })
+      .catch((err) => {
+        res.statusCode = 500;
+        res.end(err?.message || "Country audio generation failed");
+      });
   });
 }
 
@@ -388,46 +442,54 @@ function attachMathMiddleware(middlewares) {
     const readOptions = url.searchParams.get("readOptions") === "1";
     const seedParam = url.searchParams.get("seed");
 
-    const session = store.allocate();
-    const scriptPath = path.resolve("projects/math-quiz/scripts/build_audio.py");
-    const args = [
-      scriptPath,
-      "--mode", mode,
-      "--aspect", aspect,
-      "--ops", ops || "mixed",
-      "--level", level,
-      "--choices-count", choicesCount,
-      "--min-duration", String(minDur),
-      "--lang", lang,
-      "--web-only",
-      "--timeline-out", session.timelinePath,
-      "--mp3-out", session.mp3Path,
-    ];
-    if (readOptions) args.push("--read-options");
-    if (seedParam && /^\d+$/.test(seedParam)) args.push("--seed", seedParam);
+    const hasSeed = Boolean(seedParam && /^\d+$/.test(seedParam));
+    const cacheKey = hasSeed
+      ? `math:${mode}:${aspect}:${ops}:${level}:${choicesCount}:${lang}:${minDur}:${readOptions ? 1 : 0}:${seedParam}`
+      : null;
 
-    const proc = spawn("python3", args);
-    let stderr = "";
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
-      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
-        fs.rmSync(session.dir, { recursive: true, force: true });
-        res.statusCode = 500;
-        res.end(stderr || "Math audio generation failed");
-        return;
-      }
-      store.register(session);
-      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", "no-store");
-      res.end(
-        JSON.stringify({
+    store
+      .runCachedBuild(cacheKey, async () => {
+        const session = store.allocate();
+        const scriptPath = path.resolve("projects/math-quiz/scripts/build_audio.py");
+        const args = [
+          scriptPath,
+          "--mode", mode,
+          "--aspect", aspect,
+          "--ops", ops || "mixed",
+          "--level", level,
+          "--choices-count", choicesCount,
+          "--min-duration", String(minDur),
+          "--lang", lang,
+          "--web-only",
+          "--timeline-out", session.timelinePath,
+          "--mp3-out", session.mp3Path,
+        ];
+        if (readOptions) args.push("--read-options");
+        if (hasSeed) args.push("--seed", seedParam);
+
+        const { code, stderr } = await spawnQueued("python3", args);
+        if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+          fs.rmSync(session.dir, { recursive: true, force: true });
+          throw new Error(stderr || "Math audio generation failed");
+        }
+        const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+        const payload = {
           sessionId: session.sid,
           timeline,
           audioUrl: `/api/math-audio?sid=${session.sid}&token=${session.token}`,
-        })
-      );
-    });
+        };
+        store.register(session, cacheKey, payload);
+        return payload;
+      })
+      .then((payload) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify(payload));
+      })
+      .catch((err) => {
+        res.statusCode = 500;
+        res.end(err?.message || "Math audio generation failed");
+      });
   });
 }
 
@@ -476,41 +538,64 @@ function attachSpotMiddleware(middlewares) {
     const lang = url.searchParams.get("lang") === "en" ? "en" : "uz";
     const seedParam = url.searchParams.get("seed");
 
-    const session = store.allocate();
-    const args = [
-      path.resolve("projects/spot-difference/scripts/web_build.mjs"),
-      "--scene", scene,
-      "--lang", lang,
-      "--out-dir", session.dir,
-      "--timeline-out", session.timelinePath,
-      "--mp3-out", session.mp3Path,
-    ];
-    if (seedParam && /^\d+$/.test(seedParam)) args.push("--seed", seedParam);
+    const hasSeed = Boolean(seedParam && /^\d+$/.test(seedParam));
+    const cacheKey = hasSeed && scene !== "random" ? `spot:${scene}:${lang}:${seedParam}` : null;
 
-    const proc = spawn("node", args);
-    let stderr = "";
-    proc.stderr.on("data", (d) => (stderr += d.toString()));
-    proc.on("close", (code) => {
-      if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
-        fs.rmSync(session.dir, { recursive: true, force: true });
-        res.statusCode = 500;
-        res.end(stderr || "Spot difference generation failed");
-        return;
-      }
-      store.register(session);
-      const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", "no-store");
-      res.end(
-        JSON.stringify({
+    store
+      .runCachedBuild(cacheKey, async () => {
+        const session = store.allocate();
+        const args = [
+          path.resolve("projects/spot-difference/scripts/web_build.mjs"),
+          "--scene", scene,
+          "--lang", lang,
+          "--out-dir", session.dir,
+          "--timeline-out", session.timelinePath,
+          "--mp3-out", session.mp3Path,
+        ];
+        if (hasSeed) args.push("--seed", seedParam);
+
+        const { code, stderr } = await spawnQueued("node", args);
+        if (code !== 0 || !fs.existsSync(session.timelinePath) || !fs.existsSync(session.mp3Path)) {
+          fs.rmSync(session.dir, { recursive: true, force: true });
+          throw new Error(stderr || "Spot difference generation failed");
+        }
+        const timeline = JSON.parse(fs.readFileSync(session.timelinePath, "utf8"));
+        const payload = {
           sessionId: session.sid,
           timeline,
           audioUrl: `/api/spot-audio?sid=${session.sid}&token=${session.token}`,
           frameAUrl: `/api/spot-frame?sid=${session.sid}&which=a`,
           frameBUrl: `/api/spot-frame?sid=${session.sid}&which=b`,
-        })
-      );
-    });
+        };
+        store.register(session, cacheKey, payload);
+        return payload;
+      })
+      .then((payload) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify(payload));
+      })
+      .catch((err) => {
+        res.statusCode = 500;
+        res.end(err?.message || "Spot difference generation failed");
+      });
+  });
+}
+
+function attachHealthMiddleware(middlewares) {
+  middlewares.use("/api/health", (_req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(
+      JSON.stringify({
+        ok: true,
+        status: "healthy",
+        activeBuildWorkers,
+        maxBuildWorkers: MAX_BUILD_WORKERS,
+        queueLength: buildQueue.length,
+        uptimeSec: Math.round(process.uptime()),
+      })
+    );
   });
 }
 
@@ -518,6 +603,7 @@ function countingGeneratorPlugin() {
   return {
     name: "counting-generator-api",
     configureServer(server) {
+      attachHealthMiddleware(server.middlewares);
       attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
@@ -526,6 +612,7 @@ function countingGeneratorPlugin() {
       attachSpotMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
+      attachHealthMiddleware(server.middlewares);
       attachStaticMp3DownloadGuard(server.middlewares);
       attachCountingMiddleware(server.middlewares);
       attachQuizMiddleware(server.middlewares);
@@ -537,7 +624,10 @@ function countingGeneratorPlugin() {
 }
 
 function getProjectInputs() {
-  const inputs = { hub: path.resolve("index.html") };
+  const inputs = {
+    hub: path.resolve("index.html"),
+    privacy: path.resolve("privacy.html"),
+  };
   const projectsRoot = path.resolve("projects");
   if (fs.existsSync(projectsRoot)) {
     for (const dir of fs.readdirSync(projectsRoot)) {

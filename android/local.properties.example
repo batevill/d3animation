@@ -1,0 +1,4 @@
+# Copy this file to `android/local.properties` and set your Android SDK path + production HTTPS domain.
+# sdk.dir=/home/dilshod/Android/Sdk
+PROD_BASE_URL=https://studio.example.com
+DEBUG_BASE_URL=http://172.16.129.132:5173
