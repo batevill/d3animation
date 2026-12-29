@@ -8,7 +8,8 @@
 	odd3d-next odd3d-next-en odd3d odd3d-en odd3d-auto odd3d-list odd3d-status odd3d-reset \
 	spot-next spot-next-en spot-img spot-img-en spot-img-all \
 	bot-check bot-preview bot-send bot-status bot-retry \
-	animal-sfx voicebank-quiz voicebank-numbers math-voicebank
+	animal-sfx voicebank-quiz voicebank-numbers math-voicebank \
+	apk apks
 
 # Global parameter (override on command line, e.g. make animals L=en COUNT=10)
 L ?= uz
@@ -84,6 +85,9 @@ help:
 	@echo "  make voicebank-quiz      Quiz TTS voicebank yaratish (TOPIC=animals|colors|fruits|all)"
 	@echo "  make voicebank-numbers   vois/ son ovoz bankini yaratish (FROM=0 TO=1000 VB_LANG=both|uz|en)"
 	@echo "  make math-voicebank      Matematika TTS voicebankini yaratish (L=all|uz|en)"
+	@echo ""
+	@echo "11. Android TV & Mobil Ilova (APK / AAB -> apks/):"
+	@echo "  make apk                 3 ta variantni (release APK, debug APK, Play Market AAB) apks/ ga yig'ish"
 
 dev:
 	npx vite --port 5173
@@ -286,3 +290,16 @@ voicebank-numbers:
 MATH_VB_LANG := $(if $(filter command line,$(origin L)),$(L),all)
 math-voicebank:
 	python3 projects/math-quiz/scripts/build_voicebank.py --lang $(MATH_VB_LANG)
+
+# --- 12. Android TV & Mobile APK / AAB ---
+apk:
+	cd android && ./gradlew :app:assembleRelease :app:assembleDebug :app:bundleRelease --no-daemon
+	@mkdir -p apks
+	@cp -f android/app/build/outputs/apk/release/app-release.apk apks/app-release.apk
+	@cp -f android/app/build/outputs/apk/debug/app-debug.apk apks/app-debug.apk
+	@cp -f android/app/build/outputs/bundle/release/app-release.aab apks/app-release.aab
+	@echo ""
+	@echo "Tayyor fayllar apks/ papkasiga yaratildi:"
+	@ls -lh apks/
+
+apks: apk

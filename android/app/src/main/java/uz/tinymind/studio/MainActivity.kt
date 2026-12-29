@@ -110,7 +110,6 @@ class MainActivity : AppCompatActivity() {
         val settings = webView.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
-        settings.databaseEnabled = true
         settings.mediaPlaybackRequiresUserGesture = false
         settings.useWideViewPort = true
         settings.loadWithOverviewMode = true
@@ -118,8 +117,14 @@ class MainActivity : AppCompatActivity() {
         settings.displayZoomControls = false
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-        settings.userAgentString = settings.userAgentString +
-            if (isTvDevice) " TinyMindStudioApp/1.0 AndroidTV" else " TinyMindStudioApp/1.0"
+        val isNgrokHost = allowedHost.contains("ngrok")
+        settings.userAgentString = if (isNgrokHost) {
+            if (isTvDevice) "TinyMindStudioApp/1.0 (Linux; AndroidTV)"
+            else "TinyMindStudioApp/1.0 (Linux; Android; Mobile)"
+        } else {
+            settings.userAgentString +
+                if (isTvDevice) " TinyMindStudioApp/1.0 AndroidTV" else " TinyMindStudioApp/1.0"
+        }
 
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
@@ -174,7 +179,11 @@ class MainActivity : AppCompatActivity() {
         hasMainFrameError = false
         offlinePanel.visibility = View.GONE
         loadingPanel.visibility = View.VISIBLE
-        webView.loadUrl(buildStartUrl())
+        if (allowedHost.contains("ngrok")) {
+            webView.loadUrl(buildStartUrl(), mapOf("ngrok-skip-browser-warning" to "1"))
+        } else {
+            webView.loadUrl(buildStartUrl())
+        }
     }
 
     private fun showOfflineState() {
