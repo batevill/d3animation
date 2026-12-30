@@ -387,7 +387,7 @@ CATEGORIES = [
                 "forest_cabin",
                 "O'rmon ichidagi yog'och kulba",
                 "Wooden Forest Cabin",
-                "bg_ready",
+                "ready",
                 "Cozy pine forest clearing with rustic log cabin porch in midground, empty wooden porch steps and clean grassy path in foreground",
                 [
                     p("axe_stump", "o'tin va bolta", "wood log with small axe", True, True, False),
@@ -421,7 +421,7 @@ CATEGORIES = [
                 "ski_lodge",
                 "Qorli tog'lar va chang'i bazasi",
                 "Snowy Ski Lodge",
-                "planned",
+                "ready",
                 "Bright snowy alpine mountain slope with cozy wooden ski chalet deck, clean snow bank in foreground, and pine trees dusted with snow",
                 [
                     p("snowman", "qorbobo (snowman)", "cute snowman with red scarf", True, True, False),

@@ -45,8 +45,8 @@ Hozir ilova vaqtinchalik `ngrok` tunnel orqali sinovdan o‘tmoqda. Doimiy ishla
 ```bash
 python3 -c 'import json; from collections import Counter; d=json.load(open("projects/spot-difference/data/themes_100.json")); ts=[t for c in d["categories"] for t in c["themes"]]; print(dict(Counter(t["status"] for t in ts))); print("bg_ready:", [t["id"] for t in ts if t["status"]=="bg_ready"]); print("next planned:", [t["id"] for t in ts if t["status"]=="planned"][:10])'
 ```
-*(2026-12-30 holatiga: `24` ta `ready`, `1` ta `bg_ready` (`forest_cabin`), `75` ta `planned` (`ski_lodge`, `autumn_park`, `sakura_garden`, ...)).*
-> **Keyingi qadam (server yuklamasi tushganda):** avval `forest_cabin` ning `4×2` prop rasmlarini (`propsSheetPrompt`) yaratib to‘liq tugatish, so‘ng `ski_lodge` dan davom ettirish.
+*(2026-12-30 holatiga: `26` ta `ready`, `0` ta `bg_ready`, `74` ta `planned` (`autumn_park`, `sakura_garden`, `rainy_street`, ...)).*
+> **Keyingi qadam:** navbatdagi `"planned"` mavzu — `autumn_park` (`bgPrompt` + `propsSheetPrompt`) dan davom ettirish.
 
 ---
 

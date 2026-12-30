@@ -1,7 +1,7 @@
 {
   "totalThemes": 100,
   "totalProps": 800,
-  "readyCount": 24,
+  "readyCount": 26,
   "categories": [
     {
       "id": 1,
@@ -1506,7 +1506,7 @@
           "id": "forest_cabin",
           "uz": "O'rmon ichidagi yog'och kulba",
           "en": "Wooden Forest Cabin",
-          "status": "bg_ready",
+          "status": "ready",
           "bgPrompt": "Cozy pine forest clearing with rustic log cabin porch in midground, empty wooden porch steps and clean grassy path in foreground. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) wood log with small axe, (2) basket of pinecones, (3) cute orange squirrel, (4) red spotted mushrooms, (5) hanging bird feeder, (6) forest green thermos, (7) brown hiking boots, (8) carved owl figurine.",
           "props": [
@@ -1654,7 +1654,7 @@
           "id": "ski_lodge",
           "uz": "Qorli tog'lar va chang'i bazasi",
           "en": "Snowy Ski Lodge",
-          "status": "planned",
+          "status": "ready",
           "bgPrompt": "Bright snowy alpine mountain slope with cozy wooden ski chalet deck, clean snow bank in foreground, and pine trees dusted with snow. 2.5D Pixar/storybook illustration style, landscape 3:2 aspect ratio, vibrant lighting, clean uncluttered foreground/surfaces ready for placing separate props on top, NO text, NO people, NO watermark.",
           "propsSheetPrompt": "16:9 4x2 grid of 8 isolated 2.5D Pixar/storybook objects on PURE SOLID WHITE (#FFFFFF) background, generous whitespace between items, zero overlap, no floor shadows, no text, no borders: (1) cute snowman with red scarf, (2) bright red skis and poles, (3) classic wooden snow sled, (4) colorful graphic snowboard, (5) red thermos with mug, (6) penguin wearing winter beanie, (7) pair of patterned mittens, (8) glowing cabin lantern.",
           "props": [

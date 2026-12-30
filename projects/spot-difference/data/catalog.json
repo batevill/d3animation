@@ -1698,6 +1698,157 @@
       ],
       "asym": false,
       "tilt": true
+    },
+    "forest_cabin/axe_stump": {
+      "uz": "o'tin va bolta",
+      "en": "log with small axe",
+      "hue": [
+        185,
+        1.08
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "forest_cabin/pinecone_basket": {
+      "uz": "g'o'za savati",
+      "en": "pinecone basket",
+      "hue": null,
+      "asym": false,
+      "tilt": false
+    },
+    "forest_cabin/squirrel": {
+      "uz": "olmaxon",
+      "en": "orange squirrel",
+      "hue": [
+        175,
+        1.08
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "forest_cabin/mushroom_cluster": {
+      "uz": "qo'ziqorinlar",
+      "en": "red mushrooms",
+      "hue": [
+        165,
+        1.1
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "forest_cabin/bird_feeder": {
+      "uz": "qush oziqlantirgich",
+      "en": "hanging bird feeder",
+      "hue": [
+        150,
+        1.08
+      ],
+      "asym": false,
+      "tilt": true
+    },
+    "forest_cabin/thermos_green": {
+      "uz": "yashil termos",
+      "en": "green thermos flask",
+      "hue": [
+        180,
+        1.1
+      ],
+      "asym": false,
+      "tilt": true
+    },
+    "forest_cabin/hiking_boots": {
+      "uz": "sayohat etiklari",
+      "en": "brown hiking boots",
+      "hue": null,
+      "asym": true,
+      "tilt": false
+    },
+    "forest_cabin/owl_wood": {
+      "uz": "yog'och boyqush",
+      "en": "carved wooden owl",
+      "hue": null,
+      "asym": true,
+      "tilt": false
+    },
+    "ski_lodge/snowman": {
+      "uz": "qorbobo (snowman)",
+      "en": "cute snowman",
+      "hue": [
+        185,
+        1.1
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "ski_lodge/ski_pair": {
+      "uz": "chang'ilar",
+      "en": "red skis and poles",
+      "hue": [
+        180,
+        1.1
+      ],
+      "asym": false,
+      "tilt": true
+    },
+    "ski_lodge/sled": {
+      "uz": "yog'och chana",
+      "en": "wooden snow sled",
+      "hue": [
+        175,
+        1.08
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "ski_lodge/snowboard": {
+      "uz": "snoubord",
+      "en": "graphic snowboard",
+      "hue": [
+        155,
+        1.1
+      ],
+      "asym": false,
+      "tilt": true
+    },
+    "ski_lodge/cocoa_thermos": {
+      "uz": "issiq kakao",
+      "en": "thermos with cocoa mug",
+      "hue": [
+        190,
+        1.1
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "ski_lodge/penguin_plush": {
+      "uz": "pingvincha",
+      "en": "penguin with beanie",
+      "hue": [
+        165,
+        1.1
+      ],
+      "asym": true,
+      "tilt": false
+    },
+    "ski_lodge/knit_mittens": {
+      "uz": "qishki qo'lqoplar",
+      "en": "knit winter mittens",
+      "hue": [
+        170,
+        1.1
+      ],
+      "asym": false,
+      "tilt": true
+    },
+    "ski_lodge/lantern_snow": {
+      "uz": "qishki fonus",
+      "en": "glowing cabin lantern",
+      "hue": [
+        195,
+        1.1
+      ],
+      "asym": false,
+      "tilt": false
     }
   },
   "scenes": [
@@ -5960,6 +6111,554 @@
           "maxWidth": 110,
           "shadow": 0.3,
           "zone": "BR"
+        }
+      ]
+    },
+    {
+      "id": "forest_cabin",
+      "title": {
+        "uz": "O'rmon ichidagi yog'och kulba",
+        "en": "Wooden Forest Cabin"
+      },
+      "bg": "forest_cabin.png",
+      "pool": [
+        "forest_cabin/axe_stump",
+        "forest_cabin/pinecone_basket",
+        "forest_cabin/squirrel",
+        "forest_cabin/mushroom_cluster",
+        "forest_cabin/bird_feeder",
+        "forest_cabin/thermos_green",
+        "forest_cabin/hiking_boots",
+        "forest_cabin/owl_wood",
+        "attic/lantern_old",
+        "farmers_market/honey_pot",
+        "balcony/watering_can",
+        "backyard/garden_gnome"
+      ],
+      "slots": [
+        {
+          "id": "eave_hang",
+          "x": 415,
+          "bottomY": 334,
+          "height": 80,
+          "maxWidth": 82,
+          "shadow": 0,
+          "zone": "TL",
+          "allow": [
+            "forest_cabin/bird_feeder"
+          ]
+        },
+        {
+          "id": "rail_l",
+          "x": 330,
+          "bottomY": 362,
+          "height": 68,
+          "maxWidth": 74,
+          "shadow": 0.22,
+          "zone": "TL",
+          "noTilt": true,
+          "allow": [
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old"
+          ]
+        },
+        {
+          "id": "rail_r",
+          "x": 652,
+          "bottomY": 354,
+          "height": 68,
+          "maxWidth": 74,
+          "shadow": 0.22,
+          "zone": "TR",
+          "noTilt": true,
+          "allow": [
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old"
+          ]
+        },
+        {
+          "id": "porch_step",
+          "x": 555,
+          "bottomY": 432,
+          "height": 78,
+          "maxWidth": 92,
+          "shadow": 0.28,
+          "zone": "C",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can"
+          ]
+        },
+        {
+          "id": "bench_l",
+          "x": 812,
+          "bottomY": 462,
+          "height": 82,
+          "maxWidth": 92,
+          "shadow": 0.28,
+          "zone": "TR",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can"
+          ]
+        },
+        {
+          "id": "bench_r",
+          "x": 895,
+          "bottomY": 470,
+          "height": 82,
+          "maxWidth": 92,
+          "shadow": 0.28,
+          "zone": "BR",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can"
+          ]
+        },
+        {
+          "id": "tree_base_l",
+          "x": 82,
+          "bottomY": 472,
+          "height": 86,
+          "maxWidth": 96,
+          "shadow": 0.28,
+          "zone": "TL",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome",
+            "forest_cabin/axe_stump"
+          ]
+        },
+        {
+          "id": "path_mid",
+          "x": 415,
+          "bottomY": 488,
+          "height": 86,
+          "maxWidth": 100,
+          "shadow": 0.28,
+          "zone": "C",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome",
+            "forest_cabin/axe_stump"
+          ]
+        },
+        {
+          "id": "stump_l",
+          "x": 172,
+          "bottomY": 506,
+          "height": 94,
+          "maxWidth": 108,
+          "shadow": 0.3,
+          "zone": "BL",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome"
+          ]
+        },
+        {
+          "id": "stump_r",
+          "x": 740,
+          "bottomY": 520,
+          "height": 94,
+          "maxWidth": 108,
+          "shadow": 0.3,
+          "zone": "BR",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome"
+          ]
+        },
+        {
+          "id": "grass_bl",
+          "x": 288,
+          "bottomY": 548,
+          "height": 96,
+          "maxWidth": 112,
+          "shadow": 0.32,
+          "zone": "BL",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome",
+            "forest_cabin/axe_stump"
+          ]
+        },
+        {
+          "id": "grass_fc",
+          "x": 465,
+          "bottomY": 572,
+          "height": 104,
+          "maxWidth": 122,
+          "shadow": 0.34,
+          "zone": "C",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome",
+            "forest_cabin/axe_stump"
+          ]
+        },
+        {
+          "id": "grass_br",
+          "x": 612,
+          "bottomY": 548,
+          "height": 98,
+          "maxWidth": 114,
+          "shadow": 0.32,
+          "zone": "BR",
+          "allow": [
+            "forest_cabin/pinecone_basket",
+            "forest_cabin/squirrel",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "attic/lantern_old",
+            "farmers_market/honey_pot",
+            "balcony/watering_can",
+            "forest_cabin/mushroom_cluster",
+            "backyard/garden_gnome",
+            "forest_cabin/axe_stump"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ski_lodge",
+      "title": {
+        "uz": "Qorli tog'lar va chang'i bazasi",
+        "en": "Snowy Ski Lodge"
+      },
+      "bg": "ski_lodge.png",
+      "pool": [
+        "ski_lodge/snowman",
+        "ski_lodge/ski_pair",
+        "ski_lodge/sled",
+        "ski_lodge/snowboard",
+        "ski_lodge/cocoa_thermos",
+        "ski_lodge/penguin_plush",
+        "ski_lodge/knit_mittens",
+        "ski_lodge/lantern_snow",
+        "forest_cabin/thermos_green",
+        "forest_cabin/hiking_boots",
+        "forest_cabin/owl_wood",
+        "forest_cabin/squirrel"
+      ],
+      "slots": [
+        {
+          "id": "rail_l",
+          "x": 385,
+          "bottomY": 368,
+          "height": 54,
+          "maxWidth": 62,
+          "shadow": 0.22,
+          "zone": "TL",
+          "noTilt": true,
+          "allow": [
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/knit_mittens",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "rail_r",
+          "x": 735,
+          "bottomY": 364,
+          "height": 54,
+          "maxWidth": 62,
+          "shadow": 0.22,
+          "zone": "TR",
+          "noTilt": true,
+          "allow": [
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/knit_mittens",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "table_l",
+          "x": 168,
+          "bottomY": 486,
+          "height": 68,
+          "maxWidth": 84,
+          "shadow": 0.28,
+          "zone": "BL",
+          "allow": [
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/knit_mittens",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "table_r",
+          "x": 256,
+          "bottomY": 478,
+          "height": 68,
+          "maxWidth": 84,
+          "shadow": 0.28,
+          "zone": "BL",
+          "allow": [
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/knit_mittens",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "porch_step",
+          "x": 638,
+          "bottomY": 458,
+          "height": 78,
+          "maxWidth": 96,
+          "shadow": 0.28,
+          "zone": "C",
+          "allow": [
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/knit_mittens",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel",
+            "forest_cabin/hiking_boots"
+          ]
+        },
+        {
+          "id": "snow_ml",
+          "x": 78,
+          "bottomY": 452,
+          "height": 86,
+          "maxWidth": 96,
+          "shadow": 0.28,
+          "zone": "TL",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_mr",
+          "x": 848,
+          "bottomY": 446,
+          "height": 88,
+          "maxWidth": 102,
+          "shadow": 0.28,
+          "zone": "TR",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_fl",
+          "x": 82,
+          "bottomY": 572,
+          "height": 112,
+          "maxWidth": 120,
+          "shadow": 0.34,
+          "zone": "BL",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_fc1",
+          "x": 418,
+          "bottomY": 546,
+          "height": 108,
+          "maxWidth": 124,
+          "shadow": 0.32,
+          "zone": "C",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_fc2",
+          "x": 565,
+          "bottomY": 572,
+          "height": 114,
+          "maxWidth": 130,
+          "shadow": 0.34,
+          "zone": "C",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_br1",
+          "x": 735,
+          "bottomY": 522,
+          "height": 106,
+          "maxWidth": 122,
+          "shadow": 0.32,
+          "zone": "BR",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
+        },
+        {
+          "id": "snow_fr",
+          "x": 888,
+          "bottomY": 566,
+          "height": 116,
+          "maxWidth": 134,
+          "shadow": 0.34,
+          "zone": "BR",
+          "allow": [
+            "ski_lodge/snowman",
+            "ski_lodge/ski_pair",
+            "ski_lodge/sled",
+            "ski_lodge/snowboard",
+            "ski_lodge/cocoa_thermos",
+            "ski_lodge/penguin_plush",
+            "ski_lodge/lantern_snow",
+            "forest_cabin/thermos_green",
+            "forest_cabin/hiking_boots",
+            "forest_cabin/owl_wood",
+            "forest_cabin/squirrel"
+          ]
         }
       ]
     }
