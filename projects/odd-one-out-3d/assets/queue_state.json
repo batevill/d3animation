@@ -7,9 +7,9 @@
     "lastCompleted": null
   },
   "en": {
-    "nextIndex": 37,
+    "nextIndex": 38,
     "cycle": 1,
-    "totalRendered": 37,
+    "totalRendered": 38,
     "completedInCycle": [
       {
         "num": 1,
@@ -269,14 +269,21 @@
         "diffType": "missing_prong",
         "cycle": 1,
         "fileStem": "037_chargers_c01_missing_prong"
+      },
+      {
+        "num": 38,
+        "item": "batteries",
+        "diffType": "no_terminal",
+        "cycle": 1,
+        "fileStem": "038_batteries_c01_no_terminal"
       }
     ],
     "lastCompleted": {
-      "num": 37,
-      "item": "chargers",
-      "diffType": "missing_prong",
+      "num": 38,
+      "item": "batteries",
+      "diffType": "no_terminal",
       "cycle": 1,
-      "fileStem": "037_chargers_c01_missing_prong"
+      "fileStem": "038_batteries_c01_no_terminal"
     }
   }
 }

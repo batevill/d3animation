@@ -295,7 +295,7 @@ CATEGORIES = [
                 "cake_shop",
                 "Shirinliklar va tortlar do'koni",
                 "Sweet Cake Boutique",
-                "planned",
+                "ready",
                 "Elegant pastel patisserie boutique with gold-trimmed wall panels, empty tiered glass counter, and clean white marble table in foreground",
                 [
                     p("wedding_cake", "qavatli tort", "3-tier pastel cake on stand", False, True, False),
@@ -312,7 +312,7 @@ CATEGORIES = [
                 "farmers_market",
                 "Meva-sabzavotlar terilgan dehqon bozori",
                 "Fresh Farmers Market",
-                "planned",
+                "ready",
                 "Cheerful sunny outdoor farmers market stall with striped canvas awning, empty rustic wooden crates and clean counter table in foreground",
                 [
                     p("carrot_crate", "sabzi yashigi", "crate of orange carrots", False, True, False),
@@ -329,7 +329,7 @@ CATEGORIES = [
                 "street_food",
                 "Ko'cha taomlari (Street food) furgoni",
                 "Street Food Truck",
-                "planned",
+                "ready",
                 "Vibrant street food truck parked on clean city plaza, open serving window with empty stainless counter ledge and warm string lights above",
                 [
                     p("taco_plate", "tako tarelkasi", "plate of crunchy tacos", True, True, False),
@@ -346,7 +346,7 @@ CATEGORIES = [
                 "dinner_table",
                 "Bayramona bezatilgan kechki ovqat stoli",
                 "Festive Dinner Table",
-                "planned",
+                "ready",
                 "Warm candlelit dining room with long empty wooden dinner table covered by crisp white runner in foreground and soft window curtains in back",
                 [
                     p("roast_dish", "bayram taomi", "golden platter dish", False, False, False),
@@ -363,7 +363,7 @@ CATEGORIES = [
                 "choyxona",
                 "Choyxona va sharqona dasturxon",
                 "Eastern Teahouse Feast",
-                "planned",
+                "ready",
                 "Traditional Uzbek choyxona patio with carved wooden pillars, turquoise tile wall, and empty low tapchan table with red-and-gold cloth in foreground",
                 [
                     p("paxta_teapot", "paxta gulli choynak", "blue-white Uzbek teapot", True, True, False),
@@ -387,7 +387,7 @@ CATEGORIES = [
                 "forest_cabin",
                 "O'rmon ichidagi yog'och kulba",
                 "Wooden Forest Cabin",
-                "planned",
+                "bg_ready",
                 "Cozy pine forest clearing with rustic log cabin porch in midground, empty wooden porch steps and clean grassy path in foreground",
                 [
                     p("axe_stump", "o'tin va bolta", "wood log with small axe", True, True, False),

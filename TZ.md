@@ -1,11 +1,41 @@
-# Texnik Topshiriq (TZ) — Rejalashtirilgan Ishlar
+# Texnik Topshiriq (TZ) — Qolgan va Rejalashtirilgan Ishlar
 
 > [!NOTE]
-> Tugallangan barcha tizimlar va imkoniyatlar (`counting-train`, `kids-quiz`, `world-countries`, `odd-one-out-3d`, `math-quiz`, `spot-difference`, `bot/` Telegram avto-post boti) hujjati [README.md](README.md) ga ko‘chirilgan. Ushbu faylda **faqat hali bajarilmagan** ishlar saqlanadi.
+> Tugallangan barcha tizimlar va imkoniyatlar (`counting-train`, `kids-quiz`, `world-countries`, `odd-one-out-3d`, `math-quiz`, `spot-difference`, `bot/` Telegram avto-post boti), TV (`16:9`) sahnalar, pult (D-pad) boshqaruvi, overscan, HiDPI canvas, `browserGuard` moslashuvi, server kesh/navbat himoyasi (`vite.config.js`), deploy skriptlari (`deploy/`), Play Market grafika/Privacy Policy (`privacy.html`, `public/`) hamda Android TV + Mobil `WebView` loyihasi (`android/`, shu jumladan URL ishlamasa qo‘lda URL kiritish oynasi) **bajarib bo‘lingan** va hujjati [README.md](README.md) da saqlanadi. Ushbu faylda **faqat hali bajarilmagan** ishlar yuritiladi.
 
 ---
 
-## 1. 100 talik "Spot the Difference" (`projects/spot-difference/`) — Qolgan Rasmlarni Generatsiya Qilish
+## 1. Android APK / AAB ni Oxirgi Kod Bilan Qayta Yig‘ish
+- [MainActivity.kt](android/app/src/main/java/uz/tinymind/studio/MainActivity.kt) ga qo‘shilgan **qo‘lda URL kiritish / xato ekrani** kodini kiritish uchun yangi APK yig‘ish:
+  ```bash
+  make apk
+  ```
+- *(Ixtiyoriy mayda tuzatish)* Agar real televizorda pastki/ustki burchakdagi `TinyMind123` yorlig‘i chetdan biroz qirqilsa, `projects/counting-train/src/drawWorld.js`, `projects/kids-quiz/src/quizScene.js` va `projects/math-quiz/src/mathScene.js` dagi `drawChannelBadge` koordinatasini TV overscan (`48px`) ga moslash.
+
+---
+
+## 2. Production VPS Serverga Chiqarish (`deploy/README.md` bo‘yicha)
+Hozir ilova vaqtinchalik `ngrok` tunnel orqali sinovdan o‘tmoqda. Doimiy ishlash uchun:
+- [ ] VPS (Ubuntu + Node.js 20+, Python 3, `ffmpeg`, `nginx`, `certbot`) tayyorlash.
+- [ ] Tayyor ovoz banklari (`vois/`, `projects/*/voicebank/`, `projects/*/assets/`, `projects/*/phrases/`) ni `rsync` bilan bir marta serverga yuklash.
+- [ ] [deploy/d3animation.service](deploy/d3animation.service) ichida `VITE_ALLOWED_HOSTS` ga haqiqiy domen nomini yozib `systemd` xizmatini yoqish (`curl http://127.0.0.1:5173/api/health`).
+- [ ] [deploy/nginx.conf](deploy/nginx.conf) ni domen bilan ulab, `certbot --nginx` orqali doimiy **HTTPS (SSL)** olish.
+
+---
+
+## 3. Release Imzo Kaliti, Real Qurilma Testi va Play Market Nashri
+- [ ] Play Market uchun `.jks` release kalitini (`keytool`) yaratish va [android/keystore.properties.example](android/keystore.properties.example) asosida `android/keystore.properties` ni to‘ldirish.
+- [ ] [android/local.properties](android/local.properties) dagi `PROD_BASE_URL` ni vaqtinchalik `ngrok` o‘rniga haqiqiy doimiy HTTPS domeningizga almashtirish (`versionCode` / `versionName` ni kerak bo‘lsa oshirish) va `make apk` orqali imzolangan `apks/app-release.aab` olish.
+- [ ] Real **Android TV** (yoki Android Studio 1080p/4K TV emulyatori) va telefonda pult (`↑ ↓ ← →`, `OK`, `Back`, `Play/Pause`), audio autoplay, qo‘lda URL kiritish hamda barcha 8 ta yo‘nalishni sinovdan o‘tkazish.
+- [ ] **Google Play Console** sozlamalarini to‘ldirib `apks/app-release.aab` ni yuklash:
+  - Privacy Policy URL (`https://<domeningiz>/privacy.html`)
+  - Target Audience (**Bolalar / Families Policy** — reklama va tracking yo‘q)
+  - Form factors → **Android TV** ni yoqish
+  - Telefon skrinshotlari + kamida `2` ta `1920×1080` Android TV skrinshoti, hamda [public/icons/](public/icons/) dagi `icon-512.png`, `tv-banner.png` (`320×180`) va `feature-graphic.png` (`1024×500`) ni yuklash.
+
+---
+
+## 4. 100 talik "Spot the Difference" (`projects/spot-difference/`) — Qolgan Rasmlarni Generatsiya Qilish
 
 > [!IMPORTANT]
 > Foydalanuvchi *"100 talik spot differensning qolgan rasmlarini generate qil"* (yoki *"keyingi mavzularni davom ettir"*) deganda, [themes_100.json](projects/spot-difference/data/themes_100.json) ichidagi hali `"ready"` bo‘lmagan (`"bg_ready"` va `"planned"`) mavzular uchun **Nano Banana (`image-generator` subagenti)** orqali fon va `4×2` prop rasmlarini yaratib, tizimga ulash tushuniladi.
@@ -15,7 +45,8 @@
 ```bash
 python3 -c 'import json; from collections import Counter; d=json.load(open("projects/spot-difference/data/themes_100.json")); ts=[t for c in d["categories"] for t in c["themes"]]; print(dict(Counter(t["status"] for t in ts))); print("bg_ready:", [t["id"] for t in ts if t["status"]=="bg_ready"]); print("next planned:", [t["id"] for t in ts if t["status"]=="planned"][:10])'
 ```
-*(2026-12-28 holatiga: `19` ta `ready`, `0` ta `bg_ready`, `81` ta `planned` (`cake_shop`, `farmers_market`, `street_food`, ...)).*
+*(2026-12-30 holatiga: `24` ta `ready`, `1` ta `bg_ready` (`forest_cabin`), `75` ta `planned` (`ski_lodge`, `autumn_park`, `sakura_garden`, ...)).*
+> **Keyingi qadam (server yuklamasi tushganda):** avval `forest_cabin` ning `4×2` prop rasmlarini (`propsSheetPrompt`) yaratib to‘liq tugatish, so‘ng `ski_lodge` dan davom ettirish.
 
 ---
 

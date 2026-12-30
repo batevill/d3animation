@@ -23,7 +23,7 @@
     ]
   },
   "en": {
-    "nextIndex": 27,
+    "nextIndex": 28,
     "completed": [
       {
         "num": 1,
@@ -186,6 +186,12 @@
         "iso3": "MMR",
         "uz": "Myanma",
         "fileStem": "027_MMR_myanmar"
+      },
+      {
+        "num": 28,
+        "iso3": "COL",
+        "uz": "Kolumbiya",
+        "fileStem": "028_COL_colombia"
       }
     ]
   }

@@ -17,7 +17,7 @@
 | 5 | **Dunyo Davlatlari** | `projects/world-countries/` | `195` davlat bo‘yicha 3D globus, xarita zoom, poytaxt, aholi, maydon va qiziqarli faktlar (`uz`/`en` alohida navbat) |
 | 6 | **Matematika Viktorinasi** | `projects/math-quiz/` | `0..1000` oralig‘ida `+`, `-`, `×`, `÷` variantli (`A/B/C[/D]`) `15s` Shorts va `3+ min` darslar (`9:16` / `16:9`) |
 | 7 | **Farqlisini Top (3D)** | `projects/odd-one-out-3d/` | `Three.js` da `100` ta realistik 3D predmet bo‘yicha navbatli vizual boshqotirma (`15s` Shorts va uzun loop) |
-| 8 | **5 ta Farqni Top** | `projects/spot-difference/` | `19` ta 2.5D sahna (`144` ta prop, `themes_100.json` da `100` talik reja) + `34` ta tayyor rasmdan `15s` javoblarsiz Shorts |
+| 8 | **5 ta Farqni Top** | `projects/spot-difference/` | `24` ta 2.5D sahna (`184` ta prop, `themes_100.json` da `100` talik reja) + `34` ta tayyor rasmdan `15s` javoblarsiz Shorts |
 
 ---
 
@@ -31,8 +31,7 @@ d3animation/
 ├── vite.config.js                    # Veb-server, /api/* audio/timeline builder, kesh va navbat
 ├── dunyo_davlatlari_statistikasi_195.xlsx
 ├── YouTube.md                        # Eksport qilingan videolar yonidagi .txt metadata shabloni
-├── TZ.md                             # 100 talik "Spot the Difference" qolgan rasmlar rejasi
-├── tz.md                             # VPS deploy va Play Market release uchun qolgan ishlar
+├── TZ.md                             # Qolgan ishlar: APK/VPS/Play Market va 100 talik "Spot the Difference" rejasi
 │
 ├── projects/                         # 6 ta loyiha moduli (yuqoridagi 8 ta yo‘nalish)
 │   ├── counting-train/
