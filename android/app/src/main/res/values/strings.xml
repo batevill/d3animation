@@ -1,7 +1,13 @@
 <resources>
     <string name="app_name">TinyMind Studio</string>
     <string name="loading_text">Yuklanmoqda…</string>
-    <string name="offline_title">Internet aloqasi yo‘q</string>
-    <string name="offline_desc">Darslar va videolarni ko‘rish uchun internetga ulanganingizni tekshiring.</string>
+    <string name="offline_title">Serverga ulanib bo‘lmadi</string>
+    <string name="offline_desc">Internet aloqasini tekshiring yoki ishlayotgan server URL manzilini kiriting.</string>
+    <string name="manual_url_desc">Kerak bo‘lsa yangi server URL manzilini kiriting va saqlang.</string>
+    <string name="url_label">Server URL manzili</string>
+    <string name="url_hint">https://example.com</string>
+    <string name="url_invalid">To‘g‘ri URL kiriting (masalan: https://... yoki http://192.168...)</string>
     <string name="retry_btn">Qayta urinish</string>
+    <string name="save_open_btn">Saqlash va ochish</string>
+    <string name="reset_url_btn">Asl manzilga tiklash</string>
 </resources>
